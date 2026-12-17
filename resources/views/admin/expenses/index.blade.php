@@ -74,15 +74,15 @@
         font-size: 12.5px;
         font-weight: 600;
         cursor: pointer;
-        background: #ffffff;
-        color: #334155;
-        border: 1px solid #cbd5e1;
+        background: #1d6fe8;
+        color: #ffffff;
+        border: 1px solid #1d6fe8;
         transition: all 0.15s ease;
     }
     .btn-simple-inc:hover {
-        background: #f8fafc;
-        border-color: #94a3b8;
-        color: #0f172a;
+        background: #175bc2;
+        border-color: #175bc2;
+        color: #ffffff;
     }
     .btn-simple-exp {
         height: 36px;
