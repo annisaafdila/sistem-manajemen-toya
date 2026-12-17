@@ -121,7 +121,19 @@
         </a>
 
     @elseif($isMbbManager)
-        {{-- Khusus Peran Manajemen (Read-Only): Laporan, Pengantar, Pesanan, Beranda, Lainnya --}}
+        {{-- Khusus Peran Manajemen (Read-Only): Arus Kas, Laporan, Beranda, Pesanan, Lainnya --}}
+        <a href="{{ route('admin.expenses.index') }}" class="mbb-item {{ request()->routeIs('admin.expenses.*') ? 'active' : '' }}" title="Pemasukan & Pengeluaran">
+            <div class="mbb-icon-wrapper">
+                <svg class="mbb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="17 1 21 5 17 9"></polyline>
+                    <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                    <polyline points="7 23 3 19 7 15"></polyline>
+                    <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+                </svg>
+            </div>
+            <span class="mbb-label">Arus Kas</span>
+        </a>
+
         <a href="{{ route('admin.reports.index') }}" class="mbb-item {{ request()->routeIs('admin.reports.*', 'admin.finance.*') ? 'active' : '' }}">
             <div class="mbb-icon-wrapper">
                 <svg class="mbb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -133,19 +145,14 @@
             <span class="mbb-label">Laporan</span>
         </a>
 
-        <a href="{{ route('admin.couriers.index') }}" class="mbb-item {{ request()->routeIs('admin.couriers.*') ? 'active' : '' }}">
+        <a href="{{ route('admin.dashboard') }}" class="mbb-item {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
             <div class="mbb-icon-wrapper">
                 <svg class="mbb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="1" y="3" width="15" height="13"></rect>
-                    <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
-                    <circle cx="5.5" cy="18.5" r="2.5"></circle>
-                    <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
                 </svg>
-                @if(($pendingDeliveriesCount ?? 0) > 0)
-                    <span class="mbb-badge" style="background:#0284c7;">{{ $pendingDeliveriesCount }}</span>
-                @endif
             </div>
-            <span class="mbb-label">Pengantar</span>
+            <span class="mbb-label">Beranda</span>
         </a>
 
         <a href="{{ route('admin.orders.index') }}" class="mbb-item {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}">
@@ -161,16 +168,6 @@
                 @endif
             </div>
             <span class="mbb-label">Pesanan</span>
-        </a>
-
-        <a href="{{ route('admin.dashboard') }}" class="mbb-item {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
-            <div class="mbb-icon-wrapper">
-                <svg class="mbb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
-                </svg>
-            </div>
-            <span class="mbb-label">Beranda</span>
         </a>
 
     @else
