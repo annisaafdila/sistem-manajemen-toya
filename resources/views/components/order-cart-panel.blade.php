@@ -1129,18 +1129,39 @@
                         @endif
                     </div>
 
+                    @php
+                        $bankCodeUpper = strtoupper(trim((string) ($bankInfo['bank_name'] ?? 'BRI')));
+                    @endphp
                     <div class="toya-payment-box" id="transferInfoBox" style="padding:12px 14px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;">
                         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
                             <div style="display:flex;align-items:center;gap:12px;min-width:0;">
-                                <div style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;background:#ffffff;border:1.5px solid #0e2744;border-radius:8px;flex-shrink:0;">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0e2744" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <rect x="2" y="5" width="20" height="14" rx="2"></rect>
-                                        <line x1="2" y1="10" x2="22" y2="10"></line>
-                                    </svg>
-                                    <span style="font-weight:800;font-size:13px;color:#0e2744;letter-spacing:0.3px;">{{ strtoupper($bankInfo['bank_name']) }}</span>
-                                </div>
+                                @if(str_contains($bankCodeUpper, 'BCA'))
+                                    <div style="display:inline-flex;align-items:center;gap:6px;padding:6px 11px;background:#ffffff;border:1.5px solid #bfdbfe;border-radius:9px;flex-shrink:0;" aria-label="Logo BCA">
+                                        <svg width="22" height="20" viewBox="0 0 36 32" fill="none" aria-hidden="true">
+                                            <circle cx="18" cy="16" r="13" stroke="#005DAA" stroke-width="2.4" fill="#eff6ff"/>
+                                            <path d="M18 6.5C15.5 10 15.5 22 18 25.5M18 6.5C20.5 10 20.5 22 18 25.5M8.5 16C12 13.5 24 13.5 27.5 16M8.5 16C12 18.5 24 18.5 27.5 16" stroke="#005DAA" stroke-width="1.8" stroke-linecap="round"/>
+                                        </svg>
+                                        <span style="font-family:'Plus Jakarta Sans','Inter',sans-serif;font-weight:900;font-style:italic;font-size:17px;color:#005DAA;letter-spacing:-0.4px;line-height:1;">BCA</span>
+                                    </div>
+                                @elseif(str_contains($bankCodeUpper, 'BRI'))
+                                    <div style="display:inline-flex;align-items:center;gap:6px;padding:6px 11px;background:#ffffff;border:1.5px solid #bfdbfe;border-radius:9px;flex-shrink:0;" aria-label="Logo BRI">
+                                        <svg width="20" height="20" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                                            <rect x="2" y="2" width="24" height="24" rx="5.5" stroke="#00529C" stroke-width="2.4" fill="#eff6ff"/>
+                                            <path d="M9 8h6.2a3.3 3.3 0 0 1 0 6.6H9V8Zm0 6.6h6.8a3.4 3.4 0 0 1 0 6.8H9v-6.8Z" stroke="#00529C" stroke-width="2.2" stroke-linejoin="round"/>
+                                        </svg>
+                                        <span style="font-family:'Plus Jakarta Sans','Inter',sans-serif;font-weight:900;font-size:16px;color:#00529C;letter-spacing:0.3px;line-height:1;">BRI</span>
+                                    </div>
+                                @else
+                                    <div style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;background:#ffffff;border:1.5px solid #0e2744;border-radius:8px;flex-shrink:0;">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0e2744" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                                            <line x1="2" y1="10" x2="22" y2="10"></line>
+                                        </svg>
+                                        <span style="font-weight:800;font-size:13px;color:#0e2744;letter-spacing:0.3px;">{{ $bankCodeUpper }}</span>
+                                    </div>
+                                @endif
                                 <div style="min-width:0;">
-                                    <div style="font-size:10.5px;font-weight:700;color:#64748b;letter-spacing:0.4px;text-transform:uppercase;">BANK {{ strtoupper($bankInfo['bank_name']) }}</div>
+                                    <div style="font-size:10.5px;font-weight:700;color:#64748b;letter-spacing:0.4px;text-transform:uppercase;">BANK {{ $bankCodeUpper }}</div>
                                     <div id="toyaTransferAccountNum" style="font-size:15.5px;font-weight:800;color:#0f172a;letter-spacing:0.4px;font-variant-numeric:tabular-nums;line-height:1.25;margin:2px 0;">{{ $bankInfo['account_number'] }}</div>
                                     <div style="font-size:11.5px;color:#475569;font-weight:500;">a.n {{ $bankInfo['account_holder'] }}</div>
                                 </div>
