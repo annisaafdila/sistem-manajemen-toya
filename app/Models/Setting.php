@@ -39,7 +39,7 @@ class Setting extends Model
             'qris_image' => (string) env('TOYA_QRIS_IMAGE', 'images/qris-toya.svg'),
             'payment_cod_active' => '1',
             'payment_transfer_active' => '1',
-            'payment_qris_active' => '1',
+            'payment_qris_active' => '0',
             'stock_water_ready' => '120',
             'stock_empty_gallons' => '85',
             'stock_min_alert' => '20',

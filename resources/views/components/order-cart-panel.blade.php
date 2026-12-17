@@ -1101,9 +1101,12 @@
                     <strong>Ambil Sendiri di Depot TOYA+:</strong> Bebas ongkir (Rp 0). Jangan lupa bawa galon kosong bila memesan Isi Ulang.
                 </div>
 
+                @php
+                    $qrisActive = \App\Models\Setting::getValue('payment_qris_active', '0') === '1';
+                @endphp
                 <div class="toya-field">
                     <label class="toya-label">Metode pembayaran</label>
-                    <div class="toya-pill-grid-3" role="radiogroup" aria-label="Metode pembayaran">
+                    <div class="toya-pill-grid-3" style="grid-template-columns:repeat({{ $qrisActive ? 3 : 2 }}, 1fr);" role="radiogroup" aria-label="Metode pembayaran">
                         <label class="toya-pill-option {{ old('payment_method', 'cod') === 'cod' ? 'active' : '' }}" for="pay_cod">
                             <input type="radio" id="pay_cod" name="payment_method" value="cod"
                                    @checked(old('payment_method', 'cod') === 'cod')>
@@ -1116,12 +1119,14 @@
                             <span class="toya-pill-title">Transfer</span>
                             <span class="toya-pill-sub">{{ $bankInfo['bank_name'] }}</span>
                         </label>
-                        <label class="toya-pill-option {{ old('payment_method') === 'qris' ? 'active' : '' }}" for="pay_qris">
-                            <input type="radio" id="pay_qris" name="payment_method" value="qris"
-                                   @checked(old('payment_method') === 'qris')>
-                            <span class="toya-pill-title">QRIS</span>
-                            <span class="toya-pill-sub">Scan QR</span>
-                        </label>
+                        @if($qrisActive)
+                            <label class="toya-pill-option {{ old('payment_method') === 'qris' ? 'active' : '' }}" for="pay_qris">
+                                <input type="radio" id="pay_qris" name="payment_method" value="qris"
+                                       @checked(old('payment_method') === 'qris')>
+                                <span class="toya-pill-title">QRIS</span>
+                                <span class="toya-pill-sub">Scan QR</span>
+                            </label>
+                        @endif
                     </div>
 
                     <div class="toya-payment-box" id="transferInfoBox" style="padding:12px 14px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;">
