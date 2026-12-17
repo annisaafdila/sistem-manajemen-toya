@@ -29,8 +29,12 @@ class AdminCourierController extends Controller
     /**
      * Halaman manajemen Staff / Pengantar, pembagian tugas antar, dan rekap pengiriman.
      */
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
+        if (Auth::user() && method_exists(Auth::user(), 'isStaff') && Auth::user()->isStaff()) {
+            return redirect()->route('admin.couriers.mobile');
+        }
+
         AdminBootstrap::ensureCatalogAndSettings();
 
         $activeTab = in_array((string) $request->query('tab', 'tim'), ['tim', 'tugas', 'upah', 'rekap'], true)
@@ -848,7 +852,7 @@ class AdminCourierController extends Controller
 
         $baseQuery = Order::query()
             ->where('delivery_method', 'diantar')
-            ->where('status', '!=', 'dibatalkan');
+            ->whereNotIn('status', ['dibatalkan', 'menunggu_konfirmasi']);
 
         if ($selectedCourier !== '' && $selectedCourier !== 'all') {
             $baseQuery->where('courier_name', $selectedCourier);

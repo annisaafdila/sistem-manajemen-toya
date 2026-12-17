@@ -464,9 +464,15 @@
                 </div>
             </a>
             <div style="display:flex;align-items:center;gap:6px;">
-                <a href="{{ route('admin.couriers.index') }}" class="btn-desktop-link">
-                    &larr; Panel Admin
-                </a>
+                @if(auth()->user() && method_exists(auth()->user(), 'isStaff') && auth()->user()->isStaff())
+                    <a href="{{ route('admin.orders.index') }}" class="btn-desktop-link">
+                        &larr; Kembali
+                    </a>
+                @else
+                    <a href="{{ route('admin.couriers.index') }}" class="btn-desktop-link">
+                        &larr; Panel Admin
+                    </a>
+                @endif
             </div>
         </div>
     </header>
