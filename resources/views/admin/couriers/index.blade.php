@@ -839,6 +839,9 @@
                         <tr class="courier-data-row">
                             <td style="color:#94a3b8;">{{ $idx + 1 }}</td>
                             <td>
+                                @php
+                                    $linkedAccount = ($courierAccountsMap ?? collect())->get(mb_strtolower(trim((string) $c->name)));
+                                @endphp
                                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                                     <span style="font-weight:700;color:#0f172a;font-size:13.5px;">{{ $c->name }}</span>
                                     @if($c->is_active)
@@ -849,6 +852,9 @@
                                 </div>
                                 @if($c->phone)
                                     <div style="font-size:11.5px;color:#64748b;margin-top:2px;">{{ $c->displayPhone() }}</div>
+                                @endif
+                                @if($linkedAccount)
+                                    <div style="font-size:11px;color:#0284c7;margin-top:2px;" title="Email login untuk akun pengantar ini">Akun: {{ $linkedAccount->email }}</div>
                                 @endif
                             </td>
                             <td>
@@ -986,6 +992,12 @@
                                         <div style="grid-column:1 / -1;">
                                             <div class="courier-mob-detail-lbl">Catatan</div>
                                             <div class="courier-mob-detail-val" style="font-weight:500;color:#475569;">{{ $c->notes }}</div>
+                                        </div>
+                                    @endif
+                                    @if($linkedAccount)
+                                        <div style="grid-column:1 / -1;">
+                                            <div class="courier-mob-detail-lbl">Akun Login</div>
+                                            <div class="courier-mob-detail-val" style="color:#0284c7;">{{ $linkedAccount->email }}</div>
                                         </div>
                                     @endif
                                 </div>
@@ -1620,9 +1632,24 @@
                     <input type="text" id="newCourierArea" name="assigned_area" class="courier-input" style="width:100%;" placeholder="Contoh: Dusun 1 / Sukamaju / Radius Depot">
                 </div>
 
-                <div class="courier-form-group" style="margin-bottom:0;">
+                <div class="courier-form-group">
                     <label class="courier-form-label" for="newCourierNotes">Catatan Tambahan (Opsional)</label>
                     <input type="text" id="newCourierNotes" name="notes" class="courier-input" style="width:100%;" placeholder="Contoh: Shift pagi / Pengantar rute timur">
+                </div>
+
+                <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;">
+                    <div style="font-size:12px;font-weight:700;color:#0f172a;margin-bottom:4px;">Akun Login Kurir / Staff (Otomatis Dibuat)</div>
+                    <div style="font-size:11.5px;color:#64748b;line-height:1.45;margin-bottom:10px;">
+                        Setiap kurir baru otomatis dibuatkan akun login supaya pesanan yang ditugaskan langsung masuk ke akun masing-masing. Kosongkan jika ingin memakai email &amp; password default (<strong>nama@toyaplus.id</strong> / <strong>staff123</strong>).
+                    </div>
+                    <div class="courier-form-group" style="margin-bottom:8px;">
+                        <label class="courier-form-label" for="newCourierEmail">Email Login (Opsional)</label>
+                        <input type="email" id="newCourierEmail" name="email" class="courier-input" style="width:100%;" placeholder="Otomatis: nama@toyaplus.id">
+                    </div>
+                    <div class="courier-form-group" style="margin-bottom:0;">
+                        <label class="courier-form-label" for="newCourierPassword">Password Login (Opsional)</label>
+                        <input type="text" id="newCourierPassword" name="password" class="courier-input" style="width:100%;" placeholder="Otomatis: staff123 (min. 6 karakter)">
+                    </div>
                 </div>
             </div>
             <div style="padding:14px 20px;background:#f8fafc;border-top:1px solid #eef2f6;display:flex;justify-content:flex-end;gap:8px;">

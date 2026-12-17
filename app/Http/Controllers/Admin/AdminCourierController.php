@@ -13,6 +13,7 @@ use App\Models\OrderStatusHistory;
 use App\Models\Setting;
 use App\Models\StaffAttendance;
 use App\Models\StockLog;
+use App\Models\User;
 use App\Support\AdminBootstrap;
 use App\Support\ChartFormatter;
 use Illuminate\Contracts\View\View;
@@ -21,7 +22,9 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class AdminCourierController extends Controller
@@ -535,12 +538,20 @@ class AdminCourierController extends Controller
             ? CourierPayroll::where('month', $selectedMonth)->where('year', $selectedYear)->get()->keyBy(fn (CourierPayroll $p): string => mb_strtolower(trim((string) $p->courier_name)))
             : collect();
 
+        $courierAccountsMap = Schema::hasTable('users')
+            ? User::query()
+                ->whereIn('role', ['staff', 'kasir'])
+                ->get(['id', 'name', 'email', 'role', 'is_active'])
+                ->keyBy(fn (User $u): string => mb_strtolower(trim((string) $u->name)))
+            : collect();
+
         return view('admin.couriers.index', [
             'activeTab' => $activeTab,
             'couriers' => $couriers,
             'allCouriers' => $allCouriers,
             'activeCourierOptions' => $activeCourierOptions,
             'courierStatsMap' => $courierStatsMap,
+            'courierAccountsMap' => $courierAccountsMap,
             'wageRate' => $wageRate,
             'dailyAllowanceRate' => $dailyAllowanceRate,
             'newCustomerFeeRate' => $newCustomerFeeRate,
@@ -580,9 +591,14 @@ class AdminCourierController extends Controller
             'vehicle_info' => ['nullable', 'string', 'max:100'],
             'assigned_area' => ['nullable', 'string', 'max:150'],
             'notes' => ['nullable', 'string', 'max:255'],
+            'email' => ['nullable', 'email', 'max:150', Rule::unique('users', 'email')],
+            'password' => ['nullable', 'string', 'min:6', 'max:100'],
         ], [
             'name.required' => 'Nama staff / pengantar wajib diisi.',
             'name.unique' => 'Nama staff / pengantar tersebut sudah terdaftar.',
+            'email.email' => 'Format email login tidak valid.',
+            'email.unique' => 'Email login tersebut sudah digunakan akun lain.',
+            'password.min' => 'Password login minimal 6 karakter.',
         ]);
 
         $phoneInput = trim((string) ($data['phone'] ?? ''));
@@ -597,16 +613,49 @@ class AdminCourierController extends Controller
             'notes' => trim((string) ($data['notes'] ?? '')) ?: null,
         ]);
 
+        $accountMsg = '';
+        if (Schema::hasTable('users')) {
+            $userRole = $this->resolveUserRoleFromCourierRole((string) $courier->role_title);
+            $customEmail = trim((string) ($data['email'] ?? ''));
+            $customPassword = trim((string) ($data['password'] ?? ''));
+            $existingUser = $customEmail === '' ? $this->findMatchingStaffUser((string) $courier->name) : null;
+
+            if ($existingUser) {
+                $existingUser->update([
+                    'phone' => $courier->phone ?? $existingUser->phone,
+                    'role' => $userRole,
+                    'is_active' => true,
+                ]);
+                $accountMsg = " Akun login terhubung: {$existingUser->email}.";
+            } else {
+                $email = $customEmail !== '' ? $customEmail : $this->generateUniqueCourierEmail((string) $courier->name);
+                $plainPassword = $customPassword !== ''
+                    ? $customPassword
+                    : ($userRole === 'kasir' ? 'kasir123' : 'staff123');
+
+                User::create([
+                    'name' => $courier->name,
+                    'email' => $email,
+                    'phone' => $courier->phone,
+                    'role' => $userRole,
+                    'password' => Hash::make($plainPassword),
+                    'is_active' => true,
+                ]);
+
+                $accountMsg = " Akun login otomatis dibuat (Email: {$email} | Password: {$plainPassword}).";
+            }
+        }
+
         ActivityLog::record(
             'pengantar',
             'Tambah Staff / Pengantar',
-            "Menambahkan {$courier->role_title} baru: {$courier->name}",
+            "Menambahkan {$courier->role_title} baru: {$courier->name}.{$accountMsg}",
             $courier->name
         );
 
         return redirect()
             ->route('admin.couriers.index', ['tab' => 'tim'])
-            ->with('success', "{$courier->role_title} {$courier->name} berhasil ditambahkan.");
+            ->with('success', "{$courier->role_title} {$courier->name} berhasil ditambahkan.{$accountMsg}");
     }
 
     /**
@@ -648,6 +697,19 @@ class AdminCourierController extends Controller
                 ->update(['courier_name' => $newName]);
         }
 
+        // Sinkronkan akun login Staff / Kasir yang terkait agar nama & status tetap konsisten
+        if (Schema::hasTable('users')) {
+            $linkedUser = $this->findMatchingStaffUser($oldName) ?? $this->findMatchingStaffUser($newName);
+            if ($linkedUser) {
+                $linkedUser->update([
+                    'name' => $newName,
+                    'phone' => $courier->phone ?? $linkedUser->phone,
+                    'role' => $this->resolveUserRoleFromCourierRole((string) $courier->role_title),
+                    'is_active' => (bool) $courier->is_active,
+                ]);
+            }
+        }
+
         ActivityLog::record(
             'pengantar',
             'Ubah Data Staff / Pengantar',
@@ -673,6 +735,13 @@ class AdminCourierController extends Controller
             Order::where('courier_name', $name)
                 ->whereIn('status', ['menunggu_konfirmasi', 'dikonfirmasi', 'diproses', 'dikirim'])
                 ->update(['courier_name' => null]);
+        }
+
+        if (Schema::hasTable('users')) {
+            $linkedUser = $this->findMatchingStaffUser($name);
+            if ($linkedUser) {
+                $linkedUser->update(['is_active' => false]);
+            }
         }
 
         $courier->delete();
@@ -1521,5 +1590,50 @@ class AdminCourierController extends Controller
             : 'https://wa.me/?text='.rawurlencode($msg);
 
         return redirect()->away($waUrl);
+    }
+
+    /**
+     * Memetakan jabatan pengantar/staff ke peran akun pengguna.
+     */
+    private function resolveUserRoleFromCourierRole(string $roleTitle): string
+    {
+        return strcasecmp(trim($roleTitle), 'Kasir') === 0 ? 'kasir' : 'staff';
+    }
+
+    /**
+     * Mencari akun pengguna staff/kasir yang namanya cocok dengan pengantar.
+     */
+    private function findMatchingStaffUser(string $name): ?User
+    {
+        $normalized = mb_strtolower(trim($name));
+        if ($normalized === '') {
+            return null;
+        }
+
+        return User::query()
+            ->whereIn('role', ['staff', 'kasir'])
+            ->whereRaw('LOWER(name) = ?', [$normalized])
+            ->first();
+    }
+
+    /**
+     * Membuat alamat email login unik untuk pengantar baru.
+     */
+    private function generateUniqueCourierEmail(string $name): string
+    {
+        $base = Str::slug($name, '.');
+        if ($base === '') {
+            $base = 'kurir';
+        }
+
+        $candidate = "{$base}@toyaplus.id";
+        $suffix = 2;
+
+        while (User::where('email', $candidate)->exists()) {
+            $candidate = "{$base}{$suffix}@toyaplus.id";
+            $suffix++;
+        }
+
+        return $candidate;
     }
 }
