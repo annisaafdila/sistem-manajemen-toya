@@ -10,17 +10,19 @@
     </div>
 
     <div class="header-right">
-        {{-- Tombol Cepat Beralih Peran & Keluar Sesuai Mockup Referensi --}}
+        {{-- Tombol Cepat Beralih Peran (khusus Admin) & Keluar --}}
         <div style="display:flex;align-items:center;gap:8px;">
-            <form action="{{ route('admin.switch-role') }}" method="POST" style="margin:0;display:inline-flex;" data-no-loading="true">
-                @csrf
-                <select name="target_role" onchange="this.form.submit()" style="height:34px;padding:0 26px 0 10px;border:1px solid #cbd5e1;border-radius:8px;background:#ffffff;font-size:12.5px;font-weight:600;color:#1e293b;cursor:pointer;">
-                    <option value="owner" {{ ($authUser?->isAdmin()) ? 'selected' : '' }}>Ganti ke Admin</option>
-                    <option value="staff" {{ ($authUser?->isStaff()) ? 'selected' : '' }}>Ganti ke Staf (Dedi)</option>
-                    <option value="manager" {{ ($authUser?->isManager()) ? 'selected' : '' }}>Ganti ke Manager</option>
-                    <option value="kasir" {{ ($authUser?->isKasir()) ? 'selected' : '' }}>Ganti ke Kasir (Rini)</option>
-                </select>
-            </form>
+            @if(($authUser && $authUser->isAdmin()) || session('role_switch_from_admin') === true)
+                <form action="{{ route('admin.switch-role') }}" method="POST" style="margin:0;display:inline-flex;" data-no-loading="true">
+                    @csrf
+                    <select name="target_role" onchange="this.form.submit()" style="height:34px;padding:0 26px 0 10px;border:1px solid #cbd5e1;border-radius:8px;background:#ffffff;font-size:12.5px;font-weight:600;color:#1e293b;cursor:pointer;">
+                        <option value="owner" {{ ($authUser?->isAdmin()) ? 'selected' : '' }}>Ganti ke Admin</option>
+                        <option value="staff" {{ ($authUser?->isStaff()) ? 'selected' : '' }}>Ganti ke Staf</option>
+                        <option value="manager" {{ ($authUser?->isManager()) ? 'selected' : '' }}>Ganti ke Manager</option>
+                        <option value="kasir" {{ ($authUser?->isKasir()) ? 'selected' : '' }}>Ganti ke Kasir</option>
+                    </select>
+                </form>
+            @endif
 
             <form action="{{ route('admin.logout') }}" method="POST" style="margin:0;display:inline-flex;">
                 @csrf

@@ -158,10 +158,17 @@ class AdminAuthController extends Controller
     }
 
     /**
-     * Beralih peran (switch role) cepat antara Admin, Staf, Manager, atau Kasir.
+     * Beralih peran (switch role) cepat antara Admin, Staf, Manager, atau Kasir (khusus Admin).
      */
     public function switchRole(Request $request): RedirectResponse
     {
+        $currentUser = Auth::user();
+        $canSwitchRole = ($currentUser && $currentUser->isAdmin()) || $request->session()->get('role_switch_from_admin') === true;
+
+        if (! $canSwitchRole) {
+            abort(403, 'Hanya Admin yang diizinkan beralih peran.');
+        }
+
         $role = (string) $request->input('target_role', 'owner');
         $targetEmail = match ($role) {
             'staff' => 'staff@toyaplus.id',
@@ -180,11 +187,17 @@ class AdminAuthController extends Controller
             Auth::login($targetUser);
             $request->session()->regenerate();
 
+            if ($targetUser->isAdmin()) {
+                $request->session()->forget('role_switch_from_admin');
+            } else {
+                $request->session()->put('role_switch_from_admin', true);
+            }
+
             if ($targetUser->isStaff()) {
-                return redirect()->route('admin.orders.index')->with('success', 'Beralih ke peran Staf ('.$targetUser->name.').');
+                return redirect()->route('admin.orders.index')->with('success', 'Beralih ke peran Staf.');
             }
             if ($targetUser->isKasir()) {
-                return redirect()->route('admin.kasir.index')->with('success', 'Beralih ke peran Kasir ('.$targetUser->name.').');
+                return redirect()->route('admin.kasir.index')->with('success', 'Beralih ke peran Kasir.');
             }
 
             return redirect()->route('admin.dashboard')->with('success', 'Beralih ke peran '.$targetUser->roleLabel().'.');
