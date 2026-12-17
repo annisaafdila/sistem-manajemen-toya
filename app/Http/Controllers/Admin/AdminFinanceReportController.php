@@ -1167,9 +1167,10 @@ class AdminFinanceReportController extends Controller
 
         if ($exportType === 'backup_toya') {
             $includeSales = $request->query('include_sales', '1') === '1';
-            $includeCashflow = $request->query('include_cashflow', '1') === '1';
+            $includeIncomes = $request->query('include_incomes', '1') === '1';
+            $includeExpenses = $request->query('include_expenses', '1') === '1';
 
-            return ToyaExcelReportBuilder::downloadBackupWorkbook($includeSales, $includeCashflow, $dateFrom, $dateTo);
+            return ToyaExcelReportBuilder::downloadBackupWorkbook($includeSales, $includeIncomes, $includeExpenses, $dateFrom, $dateTo);
         }
 
         if ($format === 'xlsx') {

@@ -322,30 +322,44 @@
             <input type="hidden" name="date_from" id="ieHiddenDateFrom" value="{{ now()->startOfMonth()->toDateString() }}">
             <input type="hidden" name="date_to" id="ieHiddenDateTo" value="{{ now()->endOfMonth()->toDateString() }}">
             <input type="hidden" name="include_sales" id="ieHiddenIncludeSales" value="1">
-            <input type="hidden" name="include_cashflow" id="ieHiddenIncludeCashflow" value="1">
+            <input type="hidden" name="include_incomes" id="ieHiddenIncludeIncomes" value="1">
+            <input type="hidden" name="include_expenses" id="ieHiddenIncludeExpenses" value="1">
 
             <select id="ieExportDataset" class="ie-select" onchange="syncExportDataForm()" aria-label="Pilih jenis data ekspor">
-                <option value="backup_toya" selected>Backup Excel Format TOYA+ (Pesanan &amp; Arus Kas)</option>
+                <option value="backup_toya" selected>Backup Excel Format TOYA+ (Pesanan, Pemasukan Lain &amp; Pengeluaran)</option>
                 <option value="sales">Transaksi penjualan (Laporan Pivot)</option>
                 <option value="cashflow">Semua transaksi (Pemasukan &amp; Pengeluaran Pivot)</option>
                 <option value="expenses">Pengeluaran operasional</option>
                 <option value="customers">Data pelanggan</option>
             </select>
 
-            <div id="ieBackupChecklist" style="display:flex;flex-direction:column;gap:7px;padding:10px 12px;background:#f8fbff;border:1px solid #dbeafe;border-radius:8px;">
-                <div style="font-size:11.5px;font-weight:700;color:#1e40af;">Pilih sheet yang ingin diunduh:</div>
+            <div id="ieBackupChecklist" style="display:flex;flex-direction:column;gap:8px;padding:10px 12px;background:#f8fbff;border:1px solid #dbeafe;border-radius:8px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:6px;border-bottom:1px solid #dbeafe;">
+                    <span style="font-size:11.5px;font-weight:700;color:#1e40af;">Pilih data yang ingin diunduh:</span>
+                    <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:#1d6fe8;cursor:pointer;margin:0;">
+                        <input type="checkbox" id="ieCheckAllBackup" checked onchange="toggleAllBackupSheets(this.checked)">
+                        <span>Pilih Semua</span>
+                    </label>
+                </div>
                 <label style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:#0f172a;cursor:pointer;margin:0;">
                     <input type="checkbox" id="ieCheckSales" checked onchange="syncExportDataForm()" style="margin-top:2px;">
                     <span>
                         <strong>Pesanan / Penjualan</strong>
-                        <span style="display:block;font-size:11px;color:#64748b;">No, Tanggal, Customer ID, Nama Customer, Kode &amp; Nama Barang, Qty, Harga Beli/Jual, Profit</span>
+                        <span style="display:block;font-size:11px;color:#64748b;">Format 13 kolom: No, Tanggal, Customer ID, Nama, Kode &amp; Nama Barang, Qty, Harga Beli/Jual, Profit</span>
                     </span>
                 </label>
                 <label style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:#0f172a;cursor:pointer;margin:0;">
-                    <input type="checkbox" id="ieCheckCashflow" checked onchange="syncExportDataForm()" style="margin-top:2px;">
+                    <input type="checkbox" id="ieCheckIncomes" checked onchange="syncExportDataForm()" style="margin-top:2px;">
                     <span>
-                        <strong>Pemasukan &amp; Pengeluaran</strong>
-                        <span style="display:block;font-size:11px;color:#64748b;">Rekap pemasukan penjualan, pemasukan lain, pengeluaran operasional &amp; saldo bersih</span>
+                        <strong>Pemasukan Lain</strong>
+                        <span style="display:block;font-size:11px;color:#64748b;">No, Tanggal, Kategori, Keterangan, Metode Bayar, Nominal &amp; Total</span>
+                    </span>
+                </label>
+                <label style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:#0f172a;cursor:pointer;margin:0;">
+                    <input type="checkbox" id="ieCheckExpenses" checked onchange="syncExportDataForm()" style="margin-top:2px;">
+                    <span>
+                        <strong>Pengeluaran</strong>
+                        <span style="display:block;font-size:11px;color:#64748b;">No, Tanggal, Kategori, Keterangan, Metode Bayar, Nominal &amp; Total</span>
                     </span>
                 </label>
             </div>
@@ -712,10 +726,13 @@
         const fromEl = document.getElementById('ieHiddenDateFrom');
         const toEl = document.getElementById('ieHiddenDateTo');
         const incSalesHidden = document.getElementById('ieHiddenIncludeSales');
-        const incCashHidden = document.getElementById('ieHiddenIncludeCashflow');
+        const incIncomesHidden = document.getElementById('ieHiddenIncludeIncomes');
+        const incExpensesHidden = document.getElementById('ieHiddenIncludeExpenses');
         const checklistBox = document.getElementById('ieBackupChecklist');
+        const checkAll = document.getElementById('ieCheckAllBackup');
         const checkSales = document.getElementById('ieCheckSales');
-        const checkCash = document.getElementById('ieCheckCashflow');
+        const checkIncomes = document.getElementById('ieCheckIncomes');
+        const checkExpenses = document.getElementById('ieCheckExpenses');
         const periodSubRow = document.getElementById('iePeriodSubRow');
         const dlBtn = document.getElementById('ieBtnDownloadExport');
         if (!datasetEl || !yearEl || !form) return;
@@ -735,8 +752,14 @@
         if (checkSales && incSalesHidden) {
             incSalesHidden.value = checkSales.checked ? '1' : '0';
         }
-        if (checkCash && incCashHidden) {
-            incCashHidden.value = checkCash.checked ? '1' : '0';
+        if (checkIncomes && incIncomesHidden) {
+            incIncomesHidden.value = checkIncomes.checked ? '1' : '0';
+        }
+        if (checkExpenses && incExpensesHidden) {
+            incExpensesHidden.value = checkExpenses.checked ? '1' : '0';
+        }
+        if (checkAll && checkSales && checkIncomes && checkExpenses) {
+            checkAll.checked = checkSales.checked && checkIncomes.checked && checkExpenses.checked;
         }
         if (formatEl) {
             if (isBackupToya) {
@@ -810,12 +833,32 @@
         syncExportDataForm();
     });
 
+    function toggleAllBackupSheets(checked) {
+        const checkSales = document.getElementById('ieCheckSales');
+        const checkIncomes = document.getElementById('ieCheckIncomes');
+        const checkExpenses = document.getElementById('ieCheckExpenses');
+        if (checkSales) checkSales.checked = checked;
+        if (checkIncomes) checkIncomes.checked = checked;
+        if (checkExpenses) checkExpenses.checked = checked;
+        syncExportDataForm();
+    }
+
     function handleExportDataSubmit() {
         const datasetEl = document.getElementById('ieExportDataset');
         const checkSales = document.getElementById('ieCheckSales');
-        const checkCash = document.getElementById('ieCheckCashflow');
-        if (datasetEl && datasetEl.value === 'backup_toya' && checkSales && checkCash && !checkSales.checked && !checkCash.checked) {
-            alert('Pilih minimal satu sheet (Pesanan atau Pemasukan & Pengeluaran) terlebih dahulu.');
+        const checkIncomes = document.getElementById('ieCheckIncomes');
+        const checkExpenses = document.getElementById('ieCheckExpenses');
+        if (
+            datasetEl &&
+            datasetEl.value === 'backup_toya' &&
+            checkSales &&
+            checkIncomes &&
+            checkExpenses &&
+            !checkSales.checked &&
+            !checkIncomes.checked &&
+            !checkExpenses.checked
+        ) {
+            alert('Pilih minimal satu data (Pesanan, Pemasukan Lain, atau Pengeluaran) terlebih dahulu.');
             return false;
         }
         syncExportDataForm();

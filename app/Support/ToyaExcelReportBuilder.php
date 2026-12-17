@@ -111,34 +111,44 @@ class ToyaExcelReportBuilder
 
     /**
      * Mengekspor workbook backup Excel (.xlsx) dengan format resmi TOYA+:
-     * Sheet 1: Pesanan Penjualan (13 kolom: No, Tanggal, Customer ID, Nama Customer, Kode Barang, Nama Barang, Qty, Satuan, Harga Beli, Harga Jual, Total Harga Beli, Total Harga Jual, Total Profit)
-     * Sheet 2: Pemasukan & Pengeluaran (Arus Kas bulanan/periode).
+     * - Sheet Pesanan Penjualan (13 kolom standar pembukuan TOYA+)
+     * - Sheet Pemasukan Lain (dari tabel incomes)
+     * - Sheet Pengeluaran (dari tabel expenses)
      */
     public static function downloadBackupWorkbook(
         bool $includeSales,
-        bool $includeCashflow,
+        bool $includeIncomes,
+        bool $includeExpenses,
         string $dateFrom,
         string $dateTo
     ): StreamedResponse {
-        if (! $includeSales && ! $includeCashflow) {
+        if (! $includeSales && ! $includeIncomes && ! $includeExpenses) {
             $includeSales = true;
+            $includeIncomes = true;
+            $includeExpenses = true;
         }
 
         $isAll = empty($dateFrom) || empty($dateTo) || $dateFrom === 'all' || $dateTo === 'all';
         $sheets = [];
+        $parts = [];
 
         if ($includeSales) {
             $sheets[] = self::buildToyaSalesBackupSheet($isAll, $dateFrom, $dateTo);
+            $parts[] = 'pesanan';
         }
 
-        if ($includeCashflow) {
-            $sheets[] = self::buildToyaCashflowBackupSheet($isAll, $dateFrom, $dateTo);
+        if ($includeIncomes) {
+            $sheets[] = self::buildToyaOtherIncomesBackupSheet($isAll, $dateFrom, $dateTo);
+            $parts[] = 'pemasukan-lain';
         }
 
-        $partLabel = ($includeSales && $includeCashflow)
-            ? 'pesanan-dan-arus-kas'
-            : ($includeSales ? 'pesanan' : 'pemasukan-pengeluaran');
-        $dateSuffix = $isAll ? 'semua-data' : "{$dateFrom}-sd-{$dateTo}";
+        if ($includeExpenses) {
+            $sheets[] = self::buildToyaExpensesBackupSheet($isAll, $dateFrom, $dateTo);
+            $parts[] = 'pengeluaran';
+        }
+
+        $partLabel = count($parts) === 3 ? 'semua-data' : implode('-', $parts);
+        $dateSuffix = $isAll ? 'semua-periode' : "{$dateFrom}-sd-{$dateTo}";
         $filename = "backup-toya-{$partLabel}-{$dateSuffix}.xlsx";
 
         $periodLog = $isAll ? 'Semua Data' : "{$dateFrom} s/d {$dateTo}";
@@ -289,95 +299,19 @@ class ToyaExcelReportBuilder
     }
 
     /**
-     * Sheet Pemasukan & Pengeluaran (Arus Kas) periode terpilih.
+     * Sheet Pemasukan Lain (dari tabel incomes) pada periode terpilih.
      *
      * @return array<string, mixed>
      */
-    private static function buildToyaCashflowBackupSheet(bool $isAll, string $dateFrom, string $dateTo): array
+    private static function buildToyaOtherIncomesBackupSheet(bool $isAll, string $dateFrom, string $dateTo): array
     {
-        $entries = [];
-
-        // 1. Pemasukan dari penjualan (lunas / dibayar)
-        $orderQuery = Order::with('customer')
-            ->whereNotIn('status', ['dibatalkan', 'menunggu_konfirmasi']);
-        if (! $isAll) {
-            $orderQuery->whereDate('created_at', '>=', $dateFrom)
-                ->whereDate('created_at', '<=', $dateTo);
-        }
-        foreach ($orderQuery->orderBy('created_at')->orderBy('id')->get() as $ord) {
-            $paid = max(0, (int) $ord->total - (int) $ord->remainingReceivable());
-            if ($paid <= 0) {
-                continue;
-            }
-            $dt = $ord->created_at ?: now();
-            $custName = (string) ($ord->customer?->name ?: $ord->customer_name ?: '-');
-            $entries[] = [
-                'sort' => $dt->format('Y-m-d H:i:s'),
-                'date' => $dt->format('d/m/Y'),
-                'kind' => 'Pemasukan',
-                'category' => 'Penjualan Galon',
-                'desc' => "{$custName} ({$ord->quantity} galon)",
-                'method' => $ord->paymentMethodLabel(),
-                'in' => $paid,
-                'out' => 0,
-            ];
-        }
-
-        // 2. Pemasukan lain (incomes)
-        if (Schema::hasTable('incomes')) {
-            $incQuery = Income::query();
-            if (! $isAll) {
-                $incQuery->whereDate('income_date', '>=', $dateFrom)
-                    ->whereDate('income_date', '<=', $dateTo);
-            }
-            foreach ($incQuery->orderBy('income_date')->orderBy('id')->get() as $inc) {
-                $dt = $inc->income_date ?: now();
-                $entries[] = [
-                    'sort' => $dt->format('Y-m-d 12:00:00'),
-                    'date' => $dt->format('d/m/Y'),
-                    'kind' => 'Pemasukan',
-                    'category' => (string) ($inc->category ?: 'Pemasukan Lain'),
-                    'desc' => (string) ($inc->description ?: '-'),
-                    'method' => ucfirst((string) ($inc->payment_method ?: 'Tunai')),
-                    'in' => (int) $inc->amount,
-                    'out' => 0,
-                ];
-            }
-        }
-
-        // 3. Pengeluaran operasional (expenses)
-        if (Schema::hasTable('expenses')) {
-            $expQuery = Expense::query();
-            if (! $isAll) {
-                $expQuery->whereDate('expense_date', '>=', $dateFrom)
-                    ->whereDate('expense_date', '<=', $dateTo);
-            }
-            foreach ($expQuery->orderBy('expense_date')->orderBy('id')->get() as $exp) {
-                $dt = $exp->expense_date ?: now();
-                $entries[] = [
-                    'sort' => $dt->format('Y-m-d 23:59:59'),
-                    'date' => $dt->format('d/m/Y'),
-                    'kind' => 'Pengeluaran',
-                    'category' => $exp->categoryLabel(),
-                    'desc' => (string) ($exp->description ?: $exp->categoryLabel()),
-                    'method' => ucfirst((string) ($exp->payment_method ?: 'Tunai')),
-                    'in' => 0,
-                    'out' => (int) $exp->amount,
-                ];
-            }
-        }
-
-        usort($entries, fn (array $a, array $b): int => strcmp($a['sort'], $b['sort']));
-
         $headers = [
             'No',
             'Tanggal',
-            'Jenis',
             'Kategori',
             'Keterangan',
             'Metode Bayar',
-            'Pemasukan',
-            'Pengeluaran',
+            'Nominal',
         ];
 
         $sheetRows = [
@@ -385,50 +319,107 @@ class ToyaExcelReportBuilder
         ];
 
         $no = 0;
-        foreach ($entries as $e) {
-            $no++;
-            $sheetRows[] = [
-                ['v' => $no, 'type' => 'n', 's' => 14],
-                ['v' => $e['date'], 's' => 14],
-                ['v' => $e['kind'], 's' => 14],
-                ['v' => $e['category'], 's' => 2],
-                ['v' => $e['desc'], 's' => 2],
-                ['v' => $e['method'], 's' => 14],
-                ['v' => $e['in'], 'type' => 'n', 's' => 12],
-                ['v' => $e['out'], 'type' => 'n', 's' => 12],
-            ];
+        if (Schema::hasTable('incomes')) {
+            $incQuery = Income::query();
+            if (! $isAll) {
+                $incQuery->whereDate('income_date', '>=', $dateFrom)
+                    ->whereDate('income_date', '<=', $dateTo);
+            }
+
+            foreach ($incQuery->orderBy('income_date')->orderBy('id')->get() as $inc) {
+                $no++;
+                $dtStr = $inc->income_date ? $inc->income_date->format('d/m/Y') : '-';
+                $sheetRows[] = [
+                    ['v' => $no, 'type' => 'n', 's' => 14],
+                    ['v' => $dtStr, 's' => 14],
+                    ['v' => (string) ($inc->category ?: 'Pemasukan Lain'), 's' => 2],
+                    ['v' => (string) ($inc->description ?: '-'), 's' => 2],
+                    ['v' => ucfirst((string) ($inc->payment_method ?: 'Tunai')), 's' => 14],
+                    ['v' => (int) $inc->amount, 'type' => 'n', 's' => 12],
+                ];
+            }
         }
 
         $lastDataRow = max(2, count($sheetRows));
         if ($no > 0) {
-            $totalRowNum = $lastDataRow + 1;
             $sheetRows[] = [
                 ['v' => '', 's' => 4],
                 ['v' => 'TOTAL', 's' => 4],
-                ['v' => '', 's' => 4],
                 ['v' => $no.' catatan', 's' => 4],
                 ['v' => '', 's' => 4],
                 ['v' => '', 's' => 4],
-                ['f' => "SUM(G2:G{$lastDataRow})", 's' => 13],
-                ['f' => "SUM(H2:H{$lastDataRow})", 's' => 13],
-            ];
-            $sheetRows[] = [
-                ['v' => '', 's' => 4],
-                ['v' => 'SALDO BERSIH', 's' => 4],
-                ['v' => '', 's' => 4],
-                ['v' => 'Pemasukan - Pengeluaran', 's' => 4],
-                ['v' => '', 's' => 4],
-                ['v' => '', 's' => 4],
-                ['f' => "G{$totalRowNum}-H{$totalRowNum}", 's' => 13],
-                ['v' => '', 's' => 4],
+                ['f' => "SUM(F2:F{$lastDataRow})", 's' => 13],
             ];
         }
 
         return [
-            'name' => 'Pemasukan & Pengeluaran',
+            'name' => 'Pemasukan Lain',
             'freeze_row' => 1,
-            'auto_filter' => "A1:H{$lastDataRow}",
-            'col_widths' => [6, 13, 14, 24, 34, 15, 17, 17],
+            'auto_filter' => "A1:F{$lastDataRow}",
+            'col_widths' => [6, 13, 24, 38, 16, 18],
+            'rows' => $sheetRows,
+        ];
+    }
+
+    /**
+     * Sheet Pengeluaran Operasional (dari tabel expenses) pada periode terpilih.
+     *
+     * @return array<string, mixed>
+     */
+    private static function buildToyaExpensesBackupSheet(bool $isAll, string $dateFrom, string $dateTo): array
+    {
+        $headers = [
+            'No',
+            'Tanggal',
+            'Kategori',
+            'Keterangan',
+            'Metode Bayar',
+            'Nominal',
+        ];
+
+        $sheetRows = [
+            array_map(fn (string $h): array => ['v' => $h, 's' => 1], $headers),
+        ];
+
+        $no = 0;
+        if (Schema::hasTable('expenses')) {
+            $expQuery = Expense::query();
+            if (! $isAll) {
+                $expQuery->whereDate('expense_date', '>=', $dateFrom)
+                    ->whereDate('expense_date', '<=', $dateTo);
+            }
+
+            foreach ($expQuery->orderBy('expense_date')->orderBy('id')->get() as $exp) {
+                $no++;
+                $dtStr = $exp->expense_date ? $exp->expense_date->format('d/m/Y') : '-';
+                $sheetRows[] = [
+                    ['v' => $no, 'type' => 'n', 's' => 14],
+                    ['v' => $dtStr, 's' => 14],
+                    ['v' => $exp->categoryLabel(), 's' => 2],
+                    ['v' => (string) ($exp->description ?: $exp->categoryLabel()), 's' => 2],
+                    ['v' => ucfirst((string) ($exp->payment_method ?: 'Tunai')), 's' => 14],
+                    ['v' => (int) $exp->amount, 'type' => 'n', 's' => 12],
+                ];
+            }
+        }
+
+        $lastDataRow = max(2, count($sheetRows));
+        if ($no > 0) {
+            $sheetRows[] = [
+                ['v' => '', 's' => 4],
+                ['v' => 'TOTAL', 's' => 4],
+                ['v' => $no.' catatan', 's' => 4],
+                ['v' => '', 's' => 4],
+                ['v' => '', 's' => 4],
+                ['f' => "SUM(F2:F{$lastDataRow})", 's' => 13],
+            ];
+        }
+
+        return [
+            'name' => 'Pengeluaran',
+            'freeze_row' => 1,
+            'auto_filter' => "A1:F{$lastDataRow}",
+            'col_widths' => [6, 13, 24, 38, 16, 18],
             'rows' => $sheetRows,
         ];
     }
