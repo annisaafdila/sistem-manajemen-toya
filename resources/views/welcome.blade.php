@@ -1791,7 +1791,7 @@
                 <div>
                     <div class="footer-brand">
                         <div class="footer-brand-badge" style="background:#ffffff;width:54px;height:42px;padding:4px 6px;overflow:hidden;">
-                            <img src="{{ asset('images/toya.webp') }}" alt="Logo TOYA+" style="width:100%;height:100%;object-fit:contain;">
+                            <img src="{{ asset('images/TOYA.webp') }}" alt="Logo TOYA+" style="width:100%;height:100%;object-fit:contain;">
                         </div>
                         <div>
                             <div class="footer-brand-title">Depot Air Minum TOYA+</div>

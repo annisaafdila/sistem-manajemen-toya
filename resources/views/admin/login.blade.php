@@ -55,7 +55,7 @@
             color: #0f172a;
             margin-bottom: 6px;
         }
-        input[type="email"], input[type="password"] {
+        input[type="email"], input[type="password"], input[type="text"] {
             width: 100%;
             padding: 10px 14px;
             border: 1px solid #e2e8f0;
@@ -64,6 +64,39 @@
             font-size: 14px;
             min-height: 42px;
             transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .password-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .password-wrap input {
+            padding-right: 44px;
+        }
+        .btn-toggle-password {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: transparent;
+            color: #64748b;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: color 0.15s ease, background 0.15s ease;
+        }
+        .btn-toggle-password:hover {
+            color: #0f172a;
+            background: #f1f5f9;
+        }
+        .btn-toggle-password svg {
+            width: 18px;
+            height: 18px;
         }
         input:focus {
             outline: none;
@@ -145,7 +178,21 @@
 
             <div class="form-group">
                 <label for="password">Password</label>
-                <input type="password" id="password" name="password" value="admin123" required placeholder="Masukkan password">
+                <div class="password-wrap">
+                    <input type="password" id="password" name="password" value="admin123" required placeholder="Masukkan password">
+                    <button type="button" class="btn-toggle-password" id="togglePasswordBtn" aria-label="Lihat password" title="Lihat password">
+                        <svg id="eyeOpenIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                        <svg id="eyeClosedIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                            <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/>
+                            <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/>
+                            <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/>
+                            <line x1="2" y1="2" x2="22" y2="22"/>
+                        </svg>
+                    </button>
+                </div>
             </div>
 
             <div class="form-group" style="display:flex;align-items:center;gap:8px;">
@@ -184,6 +231,24 @@
     </div>
 
     <script>
+        (function () {
+            const passwordInput = document.getElementById('password');
+            const toggleBtn = document.getElementById('togglePasswordBtn');
+            const eyeOpen = document.getElementById('eyeOpenIcon');
+            const eyeClosed = document.getElementById('eyeClosedIcon');
+
+            if (passwordInput && toggleBtn) {
+                toggleBtn.addEventListener('click', function () {
+                    const isHidden = passwordInput.type === 'password';
+                    passwordInput.type = isHidden ? 'text' : 'password';
+                    eyeOpen.style.display = isHidden ? 'none' : 'block';
+                    eyeClosed.style.display = isHidden ? 'block' : 'none';
+                    toggleBtn.setAttribute('aria-label', isHidden ? 'Sembunyikan password' : 'Lihat password');
+                    toggleBtn.setAttribute('title', isHidden ? 'Sembunyikan password' : 'Lihat password');
+                });
+            }
+        })();
+
         document.getElementById('loginForm').addEventListener('submit', function () {
             const btn = document.getElementById('loginSubmitBtn');
             btn.disabled = true;
