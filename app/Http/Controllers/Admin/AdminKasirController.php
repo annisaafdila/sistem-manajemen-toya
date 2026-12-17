@@ -52,10 +52,19 @@ class AdminKasirController extends Controller
 
         foreach ($rawCustomers as $c) {
             $lastOrder = null;
+            $hasAnyOrder = false;
             try {
-                $lastOrder = $c->ordersById()->latest('created_at')->first()
-                    ?: $c->orders()->latest('created_at')->first();
+                $lastOrder = $c->ordersById()->whereNotIn('status', ['menunggu_konfirmasi', 'dibatalkan'])->latest('created_at')->first()
+                    ?: $c->orders()->whereNotIn('status', ['menunggu_konfirmasi', 'dibatalkan'])->latest('created_at')->first();
+                if (! $lastOrder) {
+                    $hasAnyOrder = $c->ordersById()->exists() || $c->orders()->exists();
+                }
             } catch (\Throwable) {
+            }
+
+            // Jangan tampilkan pelanggan yang seluruh pesanannya masih menunggu ACC / dibatalkan
+            if (! $lastOrder && $hasAnyOrder) {
+                continue;
             }
 
             $lastOrderDiff = $lastOrder && $lastOrder->created_at

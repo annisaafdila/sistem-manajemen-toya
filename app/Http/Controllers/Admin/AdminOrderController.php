@@ -1175,6 +1175,7 @@ class AdminOrderController extends Controller
         ]);
 
         $this->applyStockTransition('menunggu_konfirmasi', $newStatus, $order);
+        $this->ensureCustomerAndLoanOnApproval($order);
         $this->recalculateCustomerOrderTotals($order);
 
         try {
@@ -1216,6 +1217,10 @@ class AdminOrderController extends Controller
             'cancel_reason' => $reason,
         ]);
 
+        if (Schema::hasTable('gallon_loans')) {
+            GallonLoan::where('order_id', $order->id)->delete();
+        }
+
         $this->recalculateCustomerOrderTotals($order);
 
         try {
@@ -1238,6 +1243,62 @@ class AdminOrderController extends Controller
         );
 
         return back()->with('success', "Pesanan {$order->order_number} a.n. {$order->customer_name} telah ditolak.");
+    }
+
+    /**
+     * Pastikan data pelanggan & pinjaman galon baru dibuat/ditautkan setelah pesanan masuk resmi diterima (ACC) Admin.
+     */
+    protected function ensureCustomerAndLoanOnApproval(Order $order): void
+    {
+        $customer = null;
+        if (Schema::hasTable('customers')) {
+            if (! empty($order->customer_id)) {
+                $customer = Customer::find($order->customer_id);
+            }
+
+            if (! $customer && ! empty($order->customer_phone)) {
+                $customer = Customer::firstOrNew(['phone' => $order->customer_phone]);
+                if (empty($customer->name)) {
+                    $customer->name = $order->customer_name;
+                }
+                if ($order->delivery_method === 'diantar') {
+                    if (empty($customer->service_area)) {
+                        $customer->service_area = $order->service_area;
+                    }
+                    if (empty($customer->address) || $customer->address === 'Ambil sendiri di depot') {
+                        $customer->address = $order->address;
+                    }
+                    if (empty($customer->landmark)) {
+                        $customer->landmark = $order->landmark;
+                    }
+                    if (empty($customer->maps_link)) {
+                        $customer->maps_link = $order->maps_link;
+                    }
+                }
+                $customer->save();
+
+                if (Schema::hasColumn('orders', 'customer_id')) {
+                    $order->update(['customer_id' => $customer->id]);
+                }
+            }
+        }
+
+        if ($order->qty_galon_baru > 0 && Schema::hasTable('gallon_loans')) {
+            $alreadyExists = GallonLoan::where('order_id', $order->id)->exists();
+            if (! $alreadyExists) {
+                GallonLoan::create([
+                    'customer_id' => $customer?->id ?? $order->customer_id,
+                    'order_id' => $order->id,
+                    'customer_name' => $order->customer_name,
+                    'customer_phone' => $order->customer_phone,
+                    'quantity_loaned' => $order->qty_galon_baru,
+                    'quantity_returned' => 0,
+                    'loan_date' => $order->delivery_date ?? now()->toDateString(),
+                    'status' => 'dipinjam',
+                    'notes' => 'Otomatis dari pesanan '.$order->order_number.' (Beli Kemasan)',
+                ]);
+            }
+        }
     }
 
     /**

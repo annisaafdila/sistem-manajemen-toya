@@ -433,12 +433,12 @@ class Customer extends Model
     {
         $orders = $this->relationLoaded('orders') && $this->relationLoaded('ordersById')
             ? $this->orders->merge($this->ordersById)->unique('id')
-            : $this->ordersById()->where('status', '!=', 'dibatalkan')->get()
-                ->merge($this->orders()->where('status', '!=', 'dibatalkan')->get())
+            : $this->ordersById()->whereNotIn('status', ['dibatalkan', 'menunggu_konfirmasi'])->get()
+                ->merge($this->orders()->whereNotIn('status', ['dibatalkan', 'menunggu_konfirmasi'])->get())
                 ->unique('id');
 
         return (int) $orders->sum(function (Order $o): int {
-            if ($o->status === 'dibatalkan') {
+            if (in_array($o->status, ['dibatalkan', 'menunggu_konfirmasi'], true)) {
                 return 0;
             }
 
@@ -456,12 +456,12 @@ class Customer extends Model
     {
         $orders = $this->relationLoaded('orders') && $this->relationLoaded('ordersById')
             ? $this->orders->merge($this->ordersById)->unique('id')
-            : $this->ordersById()->where('status', '!=', 'dibatalkan')->get()
-                ->merge($this->orders()->where('status', '!=', 'dibatalkan')->get())
+            : $this->ordersById()->whereNotIn('status', ['dibatalkan', 'menunggu_konfirmasi'])->get()
+                ->merge($this->orders()->whereNotIn('status', ['dibatalkan', 'menunggu_konfirmasi'])->get())
                 ->unique('id');
 
         return $orders->filter(function (Order $o): bool {
-            if ($o->status === 'dibatalkan') {
+            if (in_array($o->status, ['dibatalkan', 'menunggu_konfirmasi'], true)) {
                 return false;
             }
 

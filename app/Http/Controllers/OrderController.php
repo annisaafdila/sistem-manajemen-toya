@@ -450,33 +450,40 @@ class OrderController extends Controller
         try {
             $customer = null;
             if (Schema::hasTable('customers')) {
-                $customer = Customer::firstOrNew(['phone' => $order->customer_phone]);
-                // Kunci data pelanggan lama: jika profil sudah ada, jangan timpa nama & alamat utama
-                if (empty($customer->name)) {
-                    $customer->name = $order->customer_name;
-                }
-                if ($order->delivery_method === 'diantar') {
-                    if (empty($customer->service_area)) {
-                        $customer->service_area = $order->service_area;
+                if ($order->status === 'menunggu_konfirmasi') {
+                    // Jangan buat data pelanggan baru sebelum pesanan diterima (ACC) Admin.
+                    // Jika pelanggan lama sudah terdaftar, cukup tautkan customer_id tanpa mengubah statistiknya.
+                    $customer = Customer::where('phone', $order->customer_phone)->first();
+                    if ($customer && Schema::hasColumn('orders', 'customer_id')) {
+                        $order->update(['customer_id' => $customer->id]);
                     }
-                    if (empty($customer->address) || $customer->address === 'Ambil sendiri di depot') {
-                        $customer->address = $order->address;
+                } else {
+                    $customer = Customer::firstOrNew(['phone' => $order->customer_phone]);
+                    // Kunci data pelanggan lama: jika profil sudah ada, jangan timpa nama & alamat utama
+                    if (empty($customer->name)) {
+                        $customer->name = $order->customer_name;
                     }
-                    if (empty($customer->landmark)) {
-                        $customer->landmark = $order->landmark;
+                    if ($order->delivery_method === 'diantar') {
+                        if (empty($customer->service_area)) {
+                            $customer->service_area = $order->service_area;
+                        }
+                        if (empty($customer->address) || $customer->address === 'Ambil sendiri di depot') {
+                            $customer->address = $order->address;
+                        }
+                        if (empty($customer->landmark)) {
+                            $customer->landmark = $order->landmark;
+                        }
+                        if (empty($customer->maps_link)) {
+                            $customer->maps_link = $order->maps_link;
+                        }
                     }
-                    if (empty($customer->maps_link)) {
-                        $customer->maps_link = $order->maps_link;
-                    }
-                }
-                if ($order->status !== 'menunggu_konfirmasi') {
                     $customer->total_orders = (int) $customer->total_orders + 1;
                     $customer->total_spent = (int) $customer->total_spent + (int) $order->total;
-                }
-                $customer->save();
+                    $customer->save();
 
-                if (Schema::hasColumn('orders', 'customer_id')) {
-                    $order->update(['customer_id' => $customer->id]);
+                    if (Schema::hasColumn('orders', 'customer_id')) {
+                        $order->update(['customer_id' => $customer->id]);
+                    }
                 }
             }
 
@@ -526,7 +533,7 @@ class OrderController extends Controller
                 ]);
             }
 
-            if ($order->qty_galon_baru > 0 && Schema::hasTable('gallon_loans')) {
+            if ($order->status !== 'menunggu_konfirmasi' && $order->qty_galon_baru > 0 && Schema::hasTable('gallon_loans')) {
                 GallonLoan::create([
                     'customer_id' => $customer?->id,
                     'order_id' => $order->id,
