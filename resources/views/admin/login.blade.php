@@ -156,7 +156,15 @@
 </head>
 <body>
     <div class="login-container">
-        <div class="brand">TOYA<span>+</span></div>
+        <div class="brand" style="display:flex;justify-content:center;align-items:center;margin-bottom:8px;">
+            @php
+                $loginLogo = \App\Models\Setting::getValue('app_logo', 'images/logo-toya-transparan.png');
+                $loginLogoUrl = \Illuminate\Support\Str::startsWith((string) $loginLogo, ['http://', 'https://', '/'])
+                    ? $loginLogo
+                    : asset((string) $loginLogo);
+            @endphp
+            <img src="{{ $loginLogoUrl }}" alt="Logo TOYA+" style="height:54px;max-width:190px;object-fit:contain;display:block;">
+        </div>
         <p class="subtitle">Masuk ke Panel Administrasi TOYA+</p>
 
         @if(session('success'))
@@ -173,13 +181,13 @@
             @csrf
             <div class="form-group">
                 <label for="email">Email Admin</label>
-                <input type="email" id="email" name="email" value="{{ old('email', 'admin@toya.id') }}" required autofocus placeholder="admin@toya.id">
+                <input type="email" id="email" name="email" value="{{ old('email') }}" required autofocus placeholder="Masukkan email">
             </div>
 
             <div class="form-group">
                 <label for="password">Password</label>
                 <div class="password-wrap">
-                    <input type="password" id="password" name="password" value="admin123" required placeholder="Masukkan password">
+                    <input type="password" id="password" name="password" value="" required placeholder="Masukkan password">
                     <button type="button" class="btn-toggle-password" id="togglePasswordBtn" aria-label="Lihat password" title="Lihat password">
                         <svg id="eyeOpenIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
@@ -202,30 +210,6 @@
 
             <button type="submit" class="btn-submit" id="loginSubmitBtn">Masuk</button>
         </form>
-
-        <div class="cred-box">
-            <strong style="display:block;margin-bottom:8px;font-size:13px;color:#1e3a8a;">Akun Login 4 Role TOYA+:</strong>
-            <div style="margin-bottom:6px;">
-                <span style="font-weight:700;color:#1e3a8a;">1. Admin (Akses Penuh):</span><br>
-                Email: <code>admin@toyaplus.id</code> <i>(atau <code>admin@toya.id</code> / <code>owner@toyaplus.id</code>)</i><br>
-                Password: <code>admin123</code>
-            </div>
-            <div style="margin-bottom:6px;">
-                <span style="font-weight:700;color:#1e3a8a;">2. Manager (Monitoring / Read-Only):</span><br>
-                Email: <code>manager@toyaplus.id</code><br>
-                Password: <code>manager123</code>
-            </div>
-            <div style="margin-bottom:6px;">
-                <span style="font-weight:700;color:#1e3a8a;">3. Staff (Operasional &amp; Gudang):</span><br>
-                Email: <code>staff@toyaplus.id</code><br>
-                Password: <code>staff123</code>
-            </div>
-            <div>
-                <span style="font-weight:700;color:#1e3a8a;">4. Kasir (POS Kasir &amp; Transaksi):</span><br>
-                Email: <code>kasir@toyaplus.id</code><br>
-                Password: <code>kasir123</code>
-            </div>
-        </div>
 
         <a href="{{ route('home') }}" class="back-link">&larr; Kembali ke Halaman Pelanggan</a>
     </div>
