@@ -169,18 +169,44 @@ class AdminAuthController extends Controller
             abort(403, 'Hanya Admin yang diizinkan beralih peran.');
         }
 
-        $role = (string) $request->input('target_role', 'owner');
-        $targetEmail = match ($role) {
-            'staff' => 'staff@toyaplus.id',
-            'manager' => 'manager@toyaplus.id',
-            'kasir' => 'kasir@toyaplus.id',
-            default => 'admin@toyaplus.id',
-        };
+        $originalAdminId = ($currentUser && $currentUser->isAdmin())
+            ? $currentUser->id
+            : $request->session()->get('role_switch_admin_id');
 
-        $targetUser = User::where('email', $targetEmail)->first();
-        if (! $targetUser) {
-            AdminBootstrap::ensureCatalogAndSettings();
+        $role = (string) $request->input('target_role', 'owner');
+        $targetUser = null;
+
+        if (in_array($role, ['owner', 'admin'], true)) {
+            if ($originalAdminId) {
+                $candidate = User::find($originalAdminId);
+                if ($candidate && $candidate->isAdmin() && ($candidate->is_active ?? true)) {
+                    $targetUser = $candidate;
+                }
+            }
+
+            if (! $targetUser) {
+                $targetUser = User::whereIn('email', ['admin@toyaplus.id', 'admin@toya.id', 'owner@toyaplus.id'])
+                    ->where('is_active', true)
+                    ->first()
+                    ?? User::whereIn('role', ['admin', 'owner'])
+                        ->where('is_active', true)
+                        ->orderBy('id')
+                        ->first();
+            }
+        } else {
+            $targetEmail = match ($role) {
+                'staff' => 'staff@toyaplus.id',
+                'manager' => 'manager@toyaplus.id',
+                'kasir' => 'kasir@toyaplus.id',
+                default => 'admin@toyaplus.id',
+            };
+
             $targetUser = User::where('email', $targetEmail)->first();
+            if (! $targetUser) {
+                AdminBootstrap::ensureCatalogAndSettings();
+                $targetUser = User::where('email', $targetEmail)->first()
+                    ?? User::where('role', $role)->where('is_active', true)->orderBy('id')->first();
+            }
         }
 
         if ($targetUser) {
@@ -188,9 +214,12 @@ class AdminAuthController extends Controller
             $request->session()->regenerate();
 
             if ($targetUser->isAdmin()) {
-                $request->session()->forget('role_switch_from_admin');
+                $request->session()->forget(['role_switch_from_admin', 'role_switch_admin_id']);
             } else {
                 $request->session()->put('role_switch_from_admin', true);
+                if ($originalAdminId) {
+                    $request->session()->put('role_switch_admin_id', $originalAdminId);
+                }
             }
 
             if ($targetUser->isStaff()) {
@@ -203,6 +232,6 @@ class AdminAuthController extends Controller
             return redirect()->route('admin.dashboard')->with('success', 'Beralih ke peran '.$targetUser->roleLabel().'.');
         }
 
-        return back();
+        return back()->with('error', 'Akun peran tujuan tidak ditemukan.');
     }
 }
