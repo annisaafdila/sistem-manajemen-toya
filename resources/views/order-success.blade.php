@@ -407,7 +407,7 @@
                     @if($order->delivery_method !== 'diantar')
                         Rp 0 (Ambil Sendiri)
                     @elseif($order->shipping_cost === 0)
-                        GRATIS (Promo &ge; {{ \App\Models\Order::freeShippingMinQty() }} galon)
+                        Gratis (Rp 0)
                     @else
                         Rp {{ number_format($order->shipping_cost, 0, ',', '.') }}
                     @endif

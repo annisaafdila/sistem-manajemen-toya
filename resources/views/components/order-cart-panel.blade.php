@@ -977,14 +977,11 @@
                 </div>
                 <div class="toya-summary-row">
                     <span id="labelShipping">Ongkir</span>
-                    <span class="val" id="sumShipping">Rp {{ number_format($baseShippingCost, 0, ',', '.') }}</span>
+                    <span class="val is-free" id="sumShipping">Gratis (Rp 0)</span>
                 </div>
                 <div class="toya-summary-total">
                     <span>Total</span>
-                    <span id="sumTotal">Rp {{ number_format($priceIsiUlang + $baseShippingCost, 0, ',', '.') }}</span>
-                </div>
-                <div class="toya-shipping-tip" id="shippingPromoTip">
-                    Tambah {{ max(1, $freeShippingMinQty - 1) }} galon lagi untuk gratis ongkir (min. {{ $freeShippingMinQty }} galon).
+                    <span id="sumTotal">Rp {{ number_format($priceIsiUlang, 0, ',', '.') }}</span>
                 </div>
             </div>
 
@@ -1027,13 +1024,11 @@
                             <input type="radio" id="del_diantar" name="delivery_method" value="diantar"
                                    @checked(old('delivery_method', 'diantar') === 'diantar')>
                             <span class="toya-pill-title">Antar ke Alamat</span>
-                            <span class="toya-pill-sub">Gratis &ge;{{ $freeShippingMinQty }} galon</span>
                         </label>
                         <label class="toya-pill-option {{ old('delivery_method') === 'ambil_sendiri' ? 'active' : '' }}" for="del_ambil_sendiri">
                             <input type="radio" id="del_ambil_sendiri" name="delivery_method" value="ambil_sendiri"
                                    @checked(old('delivery_method') === 'ambil_sendiri')>
                             <span class="toya-pill-title">Ambil Sendiri</span>
-                            <span class="toya-pill-sub">Gratis ongkir (Rp 0)</span>
                         </label>
                     </div>
                 </div>
@@ -1098,7 +1093,7 @@
                 </div>
 
                 <div class="toya-pickup-note" id="pickupNote" style="display:{{ old('delivery_method') === 'ambil_sendiri' ? 'block' : 'none' }}">
-                    <strong>Ambil Sendiri di Depot TOYA+:</strong> Bebas ongkir (Rp 0). Jangan lupa bawa galon kosong bila memesan Isi Ulang.
+                    <strong>Ambil Sendiri di Depot TOYA+:</strong> Jangan lupa bawa galon kosong bila memesan Isi Ulang.
                 </div>
 
                 @php
@@ -1372,44 +1367,14 @@
         $lineTotalIsiUlang.textContent = fmt(subIsi);
         $lineTotalGalonBaru.textContent = fmt(subBaru);
 
-        const delRadio = document.querySelector('input[name="delivery_method"]:checked');
-        const isDiantar = !delRadio || delRadio.value === 'diantar';
-
-        let shipping = 0;
-        if (isDiantar && totalQty > 0 && totalQty < FREE_SHIPPING_MIN_QTY) {
-            shipping = getShippingRateForSelectedArea();
-        }
-
-        const total = subtotal + shipping;
+        const shipping = 0;
+        const total = subtotal;
         $sumSubtotal.textContent = fmt(subtotal);
-        $sumShipping.classList.remove('is-free');
-
-        if (totalQty < 1) {
-            $labelShipping.textContent = 'Ongkir';
-            $sumShipping.textContent = `Gratis mulai ${FREE_SHIPPING_MIN_QTY} galon`;
-            $shippingPromoTip.className = 'toya-shipping-tip';
-            $shippingPromoTip.textContent = `Gratis ongkir otomatis untuk minimal ${FREE_SHIPPING_MIN_QTY} galon.`;
-        } else if (!isDiantar) {
-            $labelShipping.textContent = 'Ongkir';
-            $sumShipping.textContent = 'Rp 0 (Ambil sendiri)';
-            $sumShipping.classList.add('is-free');
-            $shippingPromoTip.className = 'toya-shipping-tip is-free';
-            $shippingPromoTip.textContent = 'Ambil Sendiri di Depot TOYA+: bebas ongkos kirim (Rp 0).';
-        } else if (totalQty >= FREE_SHIPPING_MIN_QTY) {
-            $labelShipping.textContent = 'Ongkir';
-            $sumShipping.textContent = `GRATIS (min. ${FREE_SHIPPING_MIN_QTY} galon)`;
-            $sumShipping.classList.add('is-free');
-            $shippingPromoTip.className = 'toya-shipping-tip is-free';
-            $shippingPromoTip.textContent = `Gratis ongkir aktif! Pesanan memenuhi minimal ${FREE_SHIPPING_MIN_QTY} galon.`;
-        } else {
-            const diff = Math.max(1, FREE_SHIPPING_MIN_QTY - totalQty);
-            $labelShipping.textContent = 'Ongkir';
-            $sumShipping.textContent = shipping === 0 ? 'GRATIS' : fmt(shipping);
-            if (shipping === 0) {
-                $sumShipping.classList.add('is-free');
-            }
-            $shippingPromoTip.className = 'toya-shipping-tip';
-            $shippingPromoTip.textContent = `Tambah ${diff} galon lagi untuk gratis ongkir (min. ${FREE_SHIPPING_MIN_QTY} galon).`;
+        $labelShipping.textContent = 'Ongkir';
+        $sumShipping.textContent = 'Gratis (Rp 0)';
+        $sumShipping.classList.add('is-free');
+        if ($shippingPromoTip) {
+            $shippingPromoTip.style.display = 'none';
         }
 
         $sumTotal.textContent = fmt(total);

@@ -55,8 +55,8 @@ class OrderFlowTest extends TestCase
         $this->assertSame('campuran', $order->product_type);
         $this->assertSame('Pagar hijau sebelah Masjid Al-Ikhlas', $order->landmark);
         $this->assertSame('https://maps.google.com/?q=-7.257472,112.752088', $order->maps_link);
-        $this->assertSame(2000, $order->shipping_cost);
-        $this->assertSame(28000, $order->total);
+        $this->assertSame(0, $order->shipping_cost);
+        $this->assertSame(26000, $order->total);
 
         // Pastikan diarahkan ke halaman sukses dulu, bukan langsung ke wa.me
         $response->assertRedirect(route('order.success', ['orderNumber' => $order->order_number]));

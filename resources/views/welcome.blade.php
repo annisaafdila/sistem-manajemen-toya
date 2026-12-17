@@ -1845,7 +1845,7 @@
                 <div>
                     <div class="footer-col-title">Akses &amp; Layanan</div>
                     <p class="footer-reg-text">
-                        Pemesanan dan pengantaran galon dilayani setiap hari sesuai wilayah layanan dengan jaminan air higienis, segar, serta gratis ongkos kirim untuk pemesanan minimal {{ \App\Models\Order::freeShippingMinQty() }} galon.
+                        Pemesanan dan pengantaran galon dilayani setiap hari sesuai wilayah layanan dengan jaminan air higienis, segar, serta gratis ongkos kirim.
                     </p>
                     <div style="margin-top:16px;display:inline-flex;align-items:center;gap:10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);padding:8px 12px;border-radius:10px;">
                         <img src="{{ asset('images/logo-gsc.png') }}" alt="Logo Gerak Sedekah Cilacap" style="width:42px;height:42px;object-fit:contain;background:#fff;border-radius:6px;padding:2px;">

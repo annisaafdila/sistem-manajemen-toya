@@ -213,15 +213,7 @@ class Order extends Model
      */
     public static function calculateShippingCost(string $deliveryMethod, int $totalQty, ?string $serviceArea = null): int
     {
-        if ($deliveryMethod !== 'diantar' || $totalQty <= 0) {
-            return 0;
-        }
-
-        if ($totalQty >= self::freeShippingMinQty()) {
-            return 0;
-        }
-
-        return self::baseShippingCost($serviceArea);
+        return 0;
     }
 
     /**
@@ -680,7 +672,7 @@ class Order extends Model
         if ($this->delivery_method !== 'diantar') {
             $shippingLabel = 'Rp 0 (Ambil Sendiri)';
         } elseif ($this->shipping_cost === 0) {
-            $shippingLabel = 'GRATIS (Promo ≥ '.self::freeShippingMinQty().' galon)';
+            $shippingLabel = 'Gratis (Rp 0)';
         } else {
             $shippingLabel = 'Rp '.number_format($this->shipping_cost, 0, ',', '.');
         }
