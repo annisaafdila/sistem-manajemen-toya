@@ -1,0 +1,43 @@
+name: Auto Deploy TOYA+ ke VPS
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Cek konfigurasi secret VPS
+        id: check_secrets
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PASSWORD: ${{ secrets.VPS_PASSWORD }}
+        run: |
+          if [ -z "$VPS_HOST" ] || [ -z "$VPS_USER" ] || [ -z "$VPS_PASSWORD" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Secret VPS belum diisi di GitHub Settings > Secrets > Actions. Lewati deploy otomatis."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy ke VPS Hostinger via SSH
+        if: steps.check_secrets.outputs.ready == 'true'
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          password: ${{ secrets.VPS_PASSWORD }}
+          port: 22
+          script: |
+            set -e
+            cd /var/www/toya
+            git pull origin main
+            php artisan migrate --force
+            php artisan view:clear
+            rm -f /var/www/toya/storage/framework/views/*.php
+            chmod -R a+rwX /var/www/toya/storage /var/www/toya/bootstrap/cache
