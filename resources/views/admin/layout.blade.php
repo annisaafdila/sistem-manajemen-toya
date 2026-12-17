@@ -1002,11 +1002,6 @@
             if (\Illuminate\Support\Facades\Schema::hasTable('orders') && \Illuminate\Support\Facades\Schema::hasColumn('orders', 'courier_name')) {
                 $pendingDeliveriesCount = \App\Models\Order::where('delivery_method', 'diantar')
                     ->whereIn('status', ['menunggu_konfirmasi', 'dikonfirmasi', 'diproses', 'dikirim'])
-                    ->where(function ($q): void {
-                        $q->whereNull('courier_name')
-                            ->orWhere('courier_name', '')
-                            ->orWhere('courier_name', 'Belum ditentukan');
-                    })
                     ->count();
             }
         } catch (\Throwable) {

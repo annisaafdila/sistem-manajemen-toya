@@ -83,6 +83,9 @@
     }
     .cm-wrap .courier-pills::-webkit-scrollbar { display: none; }
     .cm-wrap .pill-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
         padding: 7px 14px;
         border-radius: 24px;
         font-size: 12.5px;
@@ -99,6 +102,24 @@
         color: #ffffff;
         border-color: var(--cm-blue-dark);
         box-shadow: 0 2px 8px rgba(8,123,208,0.22);
+    }
+    .cm-wrap .pill-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        border-radius: 999px;
+        font-size: 10.5px;
+        font-weight: 800;
+        background: #0284c7;
+        color: #ffffff;
+        line-height: 1;
+    }
+    .cm-wrap .pill-item.active .pill-badge {
+        background: #ffffff;
+        color: var(--cm-blue-dark);
     }
 
     /* Summary Badges (KPI Ringkas) */
@@ -458,12 +479,21 @@
             <div class="courier-pills">
                 <a href="{{ route('admin.couriers.mobile', array_merge(request()->query(), ['courier' => 'all'])) }}" 
                    class="pill-item {{ ($selectedCourier === '' || $selectedCourier === 'all') ? 'active' : '' }}">
-                   Semua Kurir
+                   <span>Semua Kurir</span>
+                   @if(($allPendingDeliveryCount ?? 0) > 0)
+                       <span class="pill-badge">{{ $allPendingDeliveryCount }}</span>
+                   @endif
                 </a>
                 @foreach($couriers as $c)
+                    @php
+                        $cPendingCount = (int) ($courierPendingCounts[$c->name] ?? 0);
+                    @endphp
                     <a href="{{ route('admin.couriers.mobile', array_merge(request()->query(), ['courier' => $c->name])) }}" 
                        class="pill-item {{ (strcasecmp($selectedCourier, $c->name) === 0) ? 'active' : '' }}">
-                       {{ $c->name }}
+                       <span>{{ $c->name }}</span>
+                       @if($cPendingCount > 0)
+                           <span class="pill-badge">{{ $cPendingCount }}</span>
+                       @endif
                     </a>
                 @endforeach
             </div>

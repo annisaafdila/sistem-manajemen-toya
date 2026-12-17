@@ -171,6 +171,9 @@
                                 </svg>
                                 <span>Pesanan</span>
                             </span>
+                            @if(($pendingOrdersCount ?? 0) > 0)
+                                <span class="sidebar-badge">{{ $pendingOrdersCount }}</span>
+                            @endif
                         </a>
 
                         <a href="{{ route('admin.agents.index') }}"

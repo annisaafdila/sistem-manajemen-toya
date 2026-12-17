@@ -964,6 +964,26 @@ class AdminCourierController extends Controller
             }
         }
 
+        $activeAllDeliveryOrders = Order::query()
+            ->where('delivery_method', 'diantar')
+            ->whereIn('status', $activeStatuses)
+            ->get(['id', 'courier_name']);
+
+        $allPendingDeliveryCount = $activeAllDeliveryOrders->count();
+        $unassignedPendingCount = $activeAllDeliveryOrders->filter(function (Order $order): bool {
+            $name = trim((string) ($order->courier_name ?? ''));
+
+            return $name === '' || strcasecmp($name, 'Belum ditentukan') === 0;
+        })->count();
+
+        $courierPendingCounts = [];
+        foreach ($allCouriers as $courierItem) {
+            $assignedCount = $activeAllDeliveryOrders->filter(
+                fn (Order $order): bool => strcasecmp(trim((string) ($order->courier_name ?? '')), (string) $courierItem->name) === 0
+            )->count();
+            $courierPendingCounts[$courierItem->name] = $assignedCount + $unassignedPendingCount;
+        }
+
         return view('admin.couriers.mobile', [
             'couriers' => $allCouriers,
             'selectedCourier' => $selectedCourier,
@@ -976,6 +996,8 @@ class AdminCourierController extends Controller
             'completedTodayCount' => $completedTodayCount,
             'codCollectedToday' => $codCollectedToday,
             'codPendingTotal' => $codPendingTotal,
+            'allPendingDeliveryCount' => $allPendingDeliveryCount,
+            'courierPendingCounts' => $courierPendingCounts,
         ]);
     }
 
