@@ -611,20 +611,13 @@
 <div class="dash-card" style="margin-top:22px;margin-bottom:0;">
     <div class="card-header" style="margin-bottom:10px;">
         <h2 class="dash-card-title" style="margin:0;">Pesanan Terbaru</h2>
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            @if(! $isManagerReadOnly)
-                <a href="{{ route('admin.orders.create') }}" class="dash-action-btn" style="height:32px;padding:0 12px;font-size:12px;">
-                    + Input Penjualan
-                </a>
-            @endif
-            <a href="{{ route('admin.orders.index', array_filter(['month' => $selectedMonth, 'year' => $selectedYear])) }}" class="view-all-link">
-                <span>Lihat Semua</span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                    <polyline points="12 5 19 12 12 19"></polyline>
-                </svg>
-            </a>
-        </div>
+        <a href="{{ route('admin.orders.index', array_filter(['month' => $selectedMonth, 'year' => $selectedYear])) }}" class="view-all-link">
+            <span>Lihat Semua</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+        </a>
     </div>
 
     @if($recentOrders->isEmpty())
@@ -636,53 +629,25 @@
             <table class="admin-table">
                 <thead>
                     <tr>
-                        <th>Nomor Order</th>
-                        <th>Sumber</th>
                         <th>Pelanggan</th>
                         <th>Tanggal</th>
                         <th>Total</th>
                         <th>Status</th>
-                        <th style="text-align:right;">Aksi</th>
+                        <th style="text-align:right;">Detail</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach($recentOrders as $order)
+                        @php
+                            $dashCustomerName = $order->customer?->name ?: $order->customer_name;
+                        @endphp
                         <tr>
-                            <td style="font-weight:600;color:#0f172a;">
-                                <div>{{ $order->order_number }}</div>
-                                @if($order->invoice_number)
-                                    <div style="font-size:11px;color:#1d6fe8;font-weight:600;">{{ $order->invoice_number }}</div>
-                                @endif
-                            </td>
-                            <td>
-                                @php $srcKey = $order->orderSourceKey(); @endphp
-                                <span class="badge {{ $srcKey === 'website' ? 'badge-dikonfirmasi' : ($srcKey === 'whatsapp' ? 'badge-selesai' : 'badge-diproses') }}">
-                                    {{ $order->orderSourceLabel() }}
-                                </span>
-                            </td>
-                            @php
-                                $dashCustomerCode = $order->customer?->customer_code;
-                                $dashCustomerName = $order->customer?->name ?: $order->customer_name;
-                                $dashItemCode = $order->items->pluck('product_code')->first(fn ($c) => str_starts_with((string) $c, 'TY-'));
-                            @endphp
                             <td>
                                 <div style="font-weight:600;color:#0f172a;">{{ $dashCustomerName }}</div>
-                                @if($dashCustomerCode || $dashItemCode)
-                                    <div style="font-size:11px;color:#64748b;margin-top:2px;">
-                                        @if($dashCustomerCode)
-                                            <span>{{ $dashCustomerCode }}</span>
-                                        @endif
-                                        @if($dashCustomerCode && $dashItemCode)
-                                            <span> · </span>
-                                        @endif
-                                        @if($dashItemCode)
-                                            <span>{{ $dashItemCode }}</span>
-                                        @endif
-                                    </div>
-                                @endif
+                                <div style="font-size:11.5px;color:#64748b;margin-top:2px;">{{ (int) $order->quantity }} galon</div>
                             </td>
-                            <td>{{ $order->created_at ? $order->created_at->format('d/m/Y H:i') : '-' }}</td>
-                            <td style="font-weight:600;color:#0f172a;">Rp {{ number_format($order->total, 0, ',', '.') }}</td>
+                            <td style="color:#475569;white-space:nowrap;">{{ $order->created_at ? $order->created_at->format('d/m/Y') : '-' }}</td>
+                            <td style="font-weight:600;color:#0f172a;white-space:nowrap;">Rp {{ number_format($order->total, 0, ',', '.') }}</td>
                             <td>
                                 @include('admin.partials.status-badge', ['status' => $order->status])
                             </td>
