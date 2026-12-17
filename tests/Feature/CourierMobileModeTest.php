@@ -242,5 +242,18 @@ class CourierMobileModeTest extends TestCase
         $asepView->assertOk();
         $asepView->assertSee('Pelanggan Untuk Asep');
         $asepView->assertDontSee('Pelanggan Untuk Eko');
+        $asepView->assertSee('Kembali ke Tampilan Admin');
+
+        $staff = User::create([
+            'name' => 'Kurir Staff',
+            'email' => 'kurir.staff@toya.id',
+            'password' => Hash::make('password123'),
+            'role' => 'staff',
+            'is_active' => true,
+        ]);
+
+        $staffView = $this->actingAs($staff)->get(route('admin.couriers.mobile'));
+        $staffView->assertOk();
+        $staffView->assertDontSee('Kembali ke Tampilan Admin');
     }
 }

@@ -42,15 +42,24 @@
         margin-top: 2px;
     }
     .cm-admin-mode-link {
-        font-size: 12px;
-        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12.5px;
+        font-weight: 700;
         color: #1d6fe8;
-        background: #eff6ff;
+        background: #ffffff;
         border: 1px solid #bfdbfe;
-        padding: 7px 12px;
-        border-radius: 8px;
+        padding: 8px 14px;
+        border-radius: 10px;
         text-decoration: none;
         white-space: nowrap;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        transition: all 0.15s ease;
+    }
+    .cm-admin-mode-link:hover {
+        background: #eff6ff;
+        border-color: #93c5fd;
     }
 
     /* Courier Horizontal Pills */
@@ -434,7 +443,11 @@
         </div>
         @if(auth()->user() && ! (method_exists(auth()->user(), 'isStaff') && auth()->user()->isStaff()))
             <a href="{{ route('admin.couriers.index') }}" class="cm-admin-mode-link">
-                Tampilan Lengkap Admin
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M19 12H5"></path>
+                    <path d="m12 19-7-7 7-7"></path>
+                </svg>
+                <span>Kembali ke Tampilan Admin</span>
             </a>
         @endif
     </div>
