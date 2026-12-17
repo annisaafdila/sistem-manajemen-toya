@@ -87,9 +87,12 @@ class RoleAccessFlowTest extends TestCase
             ->get(route('admin.dashboard'))
             ->assertRedirect(route('admin.orders.index'));
 
+        $this->actingAs($staff)
+            ->get(route('admin.couriers.index'))
+            ->assertRedirect(route('admin.couriers.mobile'));
+
         $allowed = [
             route('admin.orders.index'),
-            route('admin.couriers.index'),
             route('admin.couriers.mobile'),
             route('admin.attendance.index'),
             route('admin.agents.index'),
@@ -102,7 +105,18 @@ class RoleAccessFlowTest extends TestCase
         }
 
         $this->actingAs($staff)
-            ->get(route('admin.couriers.index'))
+            ->get(route('admin.orders.index'))
+            ->assertOk()
+            ->assertSee('+ Tambah pesanan')
+            ->assertDontSee('Total Pesanan')
+            ->assertDontSee('Total Transaksi')
+            ->assertDontSee('Total Piutang')
+            ->assertDontSee('Ekspor Excel')
+            ->assertDontSee('Kirim Kurir');
+
+        $this->actingAs($staff)
+            ->get(route('admin.couriers.mobile'))
+            ->assertOk()
             ->assertSee('Pengantar')
             ->assertSee('Presensi')
             ->assertSee('Pesanan')

@@ -5,6 +5,7 @@
 @section('content')
 @php
     $isManagerReadOnly = auth()->user() && method_exists(auth()->user(), 'isManager') && auth()->user()->isManager();
+    $isStaffUser = auth()->user() && method_exists(auth()->user(), 'isStaff') && auth()->user()->isStaff();
     $canCreateOrder = auth()->user() && method_exists(auth()->user(), 'canCreateOrder') ? auth()->user()->canCreateOrder() : ! $isManagerReadOnly;
     $canEditOrder = auth()->user() && method_exists(auth()->user(), 'canEditOrder') ? auth()->user()->canEditOrder() : ! $isManagerReadOnly;
     $canDeleteOrder = auth()->user() && method_exists(auth()->user(), 'canDeleteOrder') ? auth()->user()->canDeleteOrder() : (auth()->user()?->isAdmin() ?? false);
@@ -1353,14 +1354,16 @@
     </div>
 
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        @if($canCreateOrder)
+        @if($canCreateOrder && ! $isStaffUser)
             <a href="{{ route('admin.couriers.whatsapp-manifest', ['courier' => 'Eko', 'date' => now()->toDateString()]) }}" target="_blank" class="ord-add-btn" style="background:#f0fdf4;color:#166534;border:1.5px solid #86efac;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;" title="Kirim daftar pesanan antar hari ini ke WhatsApp kurir">
                 Kirim Kurir
             </a>
         @endif
-        <a href="{{ route('admin.orders.export', request()->query()) }}" class="ord-add-btn" style="background:#ffffff;color:#1e293b;border:1.5px solid #cbd5e1;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;" title="Unduh data pesanan ke berkas Excel / CSV">
-            Ekspor Excel
-        </a>
+        @if(! $isStaffUser)
+            <a href="{{ route('admin.orders.export', request()->query()) }}" class="ord-add-btn" style="background:#ffffff;color:#1e293b;border:1.5px solid #cbd5e1;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;" title="Unduh data pesanan ke berkas Excel / CSV">
+                Ekspor Excel
+            </a>
+        @endif
         @if($canCreateOrder)
             <button type="button" id="toggleNewOrderBtn" class="ord-add-btn" onclick="toggleNewOrderPanel()">
                 + Tambah pesanan
@@ -1856,7 +1859,7 @@
 @endif
 
 {{-- Ringkasan Box Pesanan & Pelanggan (Mengikuti Filter Bulan / Tahun / Status) --}}
-@if(isset($orderSummary))
+@if(isset($orderSummary) && ! $isStaffUser)
     <div class="ord-summary-grid">
         <div class="ord-summary-card accent-blue">
             <div class="ord-summary-label">Total Pesanan</div>
