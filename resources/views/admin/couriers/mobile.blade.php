@@ -376,6 +376,31 @@
             box-shadow: 0 2px 6px rgba(22,163,74,0.25);
         }
 
+        /* Tombol Mulai Antar (Dikirim) Full Width */
+        .btn-ship-full {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            min-height: 46px;
+            background: #1d6fe8;
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(29, 111, 232, 0.3);
+            touch-action: manipulation;
+            margin-bottom: 10px;
+        }
+        .btn-ship-full:active {
+            transform: scale(0.98);
+            background: #1558c0;
+        }
+
         /* Tombol Selesai Diantar Full Width */
         .btn-complete-full {
             display: flex;
@@ -672,11 +697,35 @@
                     </a>
                 </div>
 
-                <!-- 3. TOMBOL 1-KLIK SELESAI DIANTAR -->
+                <!-- 3. TOMBOL DIKIRIM & SELESAI DIANTAR -->
                 @if(!$isDone)
+                    @php
+                        $activeCourierForOrder = ($selectedCourier && $selectedCourier !== 'all')
+                            ? $selectedCourier
+                            : ($order->courier_name ?: (auth()->user()?->name ?: 'Eko'));
+                    @endphp
+
+                    @if($order->status !== 'dikirim')
+                        <form action="{{ route('admin.couriers.assign') }}" method="POST" style="margin:0;">
+                            @csrf
+                            <input type="hidden" name="order_id" value="{{ $order->id }}">
+                            <input type="hidden" name="courier_name" value="{{ $activeCourierForOrder }}">
+                            <input type="hidden" name="next_status" value="dikirim">
+                            <button type="submit" class="btn-ship-full">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="1" y="3" width="15" height="13"></rect>
+                                    <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                                    <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                                    <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                                </svg>
+                                <span>Dikirim (Mulai Antar)</span>
+                            </button>
+                        </form>
+                    @endif
+
                     <form action="{{ route('admin.couriers.mobile.complete', $order) }}" method="POST" onsubmit="return confirmSelesai(event, '{{ $order->order_number }}', '{{ $order->customer_name }}', '{{ $isCod ? 'Rp ' . number_format($order->total, 0, ',', '.') : 'Lunas' }}')">
                         @csrf
-                        <input type="hidden" name="courier_name" value="{{ $selectedCourier ?: ($order->courier_name ?: 'Eko') }}">
+                        <input type="hidden" name="courier_name" value="{{ $activeCourierForOrder }}">
 
                         <!-- Opsi Pinjam Galon Kosong jika pelanggan belum tukar -->
                         <div style="background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:10px;padding:9px 12px;margin-bottom:10px;">
