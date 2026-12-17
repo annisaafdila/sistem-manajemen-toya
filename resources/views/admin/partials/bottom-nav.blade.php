@@ -198,6 +198,16 @@
             <span class="mbb-label">Laporan</span>
         </a>
 
+        <a href="{{ route('admin.dashboard') }}" class="mbb-item {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+            <div class="mbb-icon-wrapper">
+                <svg class="mbb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+            </div>
+            <span class="mbb-label">Beranda</span>
+        </a>
+
         <a href="{{ route('admin.orders.index') }}" class="mbb-item {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}">
             <div class="mbb-icon-wrapper">
                 <svg class="mbb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -211,16 +221,6 @@
                 @endif
             </div>
             <span class="mbb-label">Pesanan</span>
-        </a>
-
-        <a href="{{ route('admin.dashboard') }}" class="mbb-item {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
-            <div class="mbb-icon-wrapper">
-                <svg class="mbb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
-                </svg>
-            </div>
-            <span class="mbb-label">Beranda</span>
         </a>
     @endif
 
