@@ -11,6 +11,7 @@ use App\Support\ToyaExcelReportBuilder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -462,6 +463,10 @@ class AdminCustomerController extends Controller
 
     public function store(Request $request)
     {
+        if (Auth::user() && method_exists(Auth::user(), 'canManageCustomers') && ! Auth::user()->canManageCustomers()) {
+            return back()->with('error', 'Akses ditolak: Anda tidak memiliki izin untuk menambah, mengubah, atau menghapus data pelanggan.');
+        }
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'phone' => ['required', 'string', 'max:25'],
@@ -508,6 +513,10 @@ class AdminCustomerController extends Controller
 
     public function update(Request $request, Customer $customer)
     {
+        if (Auth::user() && method_exists(Auth::user(), 'canManageCustomers') && ! Auth::user()->canManageCustomers()) {
+            return back()->with('error', 'Akses ditolak: Anda tidak memiliki izin untuk menambah, mengubah, atau menghapus data pelanggan.');
+        }
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'phone' => ['nullable', 'string', 'max:25'],
@@ -567,6 +576,10 @@ class AdminCustomerController extends Controller
 
     public function destroy(Customer $customer)
     {
+        if (Auth::user() && method_exists(Auth::user(), 'canManageCustomers') && ! Auth::user()->canManageCustomers()) {
+            return back()->with('error', 'Akses ditolak: Anda tidak memiliki izin untuk menambah, mengubah, atau menghapus data pelanggan.');
+        }
+
         $name = $customer->name;
         $phone = $customer->phone;
 

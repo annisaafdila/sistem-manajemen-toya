@@ -5,6 +5,7 @@
 @section('content')
 @php
     $isManagerReadOnly = auth()->user() && method_exists(auth()->user(), 'isManager') && auth()->user()->isManager();
+    $canManageCustomers = auth()->user() && method_exists(auth()->user(), 'canManageCustomers') ? auth()->user()->canManageCustomers() : ! $isManagerReadOnly;
     $activeSegment = in_array($segment ?? '', ['berutang', 'loyal', 'aktif', 'follow_up'], true) ? $segment : 'all';
     $keepParams = array_filter([
         'q' => request('q'),
@@ -656,7 +657,7 @@
         <a href="{{ route('admin.customers.export', request()->query()) }}" class="cust-add-btn" style="background:#ffffff;color:#1e293b;border:1.5px solid #cbd5e1;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;" title="Unduh data pelanggan ke berkas Excel / CSV">
             Ekspor Excel
         </a>
-        @if(! $isManagerReadOnly)
+        @if($canManageCustomers)
             <button type="button" class="cust-add-btn" onclick="toggleAddCustomerForm()">
                 + Tambah pelanggan
             </button>
@@ -665,7 +666,7 @@
 </div>
 
 {{-- Modal Pop-up Tambah Pelanggan Baru (Ringkas) --}}
-@if(! $isManagerReadOnly)
+@if($canManageCustomers)
     <div id="addCustomerCard"
          style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.48);backdrop-filter:blur(2px);align-items:center;justify-content:center;z-index:1200;padding:16px;"
          onclick="if (event.target === this) toggleAddCustomerForm(false);">
@@ -1155,7 +1156,7 @@
                                         <span class="sr-only">Riwayat</span>
                                     </a>
 
-                                    @if(! $isManagerReadOnly)
+                                    @if($canManageCustomers)
                                         {{-- 3. Pensil (Edit) - di sebelah kiri tong sampah --}}
                                         <button type="button"
                                                 class="cust-btn-icon cust-btn-icon-edit"
@@ -1245,7 +1246,7 @@
                                        class="cust-btn-wa">
                                         Riwayat
                                     </a>
-                                    @if(! $isManagerReadOnly)
+                                    @if($canManageCustomers)
                                         <button type="button"
                                                 class="cust-btn-edit"
                                                 onclick="toggleEditCustomer({{ $customer->id }})">
@@ -1262,7 +1263,7 @@
                         </tr>
 
                         {{-- Form Ubah Data Pelanggan (Inline Drawer) --}}
-                        @if(! $isManagerReadOnly)
+                        @if($canManageCustomers)
                             <tr id="editCustomerRow-{{ $customer->id }}" style="display:none;background:#f8fafc;">
                                 <td colspan="10" style="padding:16px 18px;">
                                     <form action="{{ route('admin.customers.update', $customer) }}" method="POST">

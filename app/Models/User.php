@@ -58,17 +58,22 @@ class User extends Authenticatable
 
     public function canCreateOrder(): bool
     {
-        return ! $this->isManager();
+        return ! $this->isManager() && ! $this->isKasir();
     }
 
     public function canEditOrder(): bool
     {
-        return ! $this->isManager() && ! $this->isStaff();
+        return ! $this->isManager() && ! $this->isStaff() && ! $this->isKasir();
     }
 
     public function canDeleteOrder(): bool
     {
         return $this->isAdmin();
+    }
+
+    public function canManageCustomers(): bool
+    {
+        return ! $this->isManager() && ! $this->isKasir();
     }
 
     public function roleLabel(): string
