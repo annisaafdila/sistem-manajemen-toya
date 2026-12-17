@@ -197,6 +197,10 @@ class AdminAgentController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        if (Auth::user() && method_exists(Auth::user(), 'canManageAgents') && ! Auth::user()->canManageAgents()) {
+            return back()->with('error', 'Akses ditolak: Anda tidak memiliki izin untuk menambah data agen.');
+        }
+
         foreach (['special_price', 'debt', 'monthly_gallons', 'loaned_gallons'] as $numField) {
             if ($request->has($numField)) {
                 $cleaned = (int) preg_replace('/[^\d]/', '', (string) $request->input($numField));
@@ -272,6 +276,10 @@ class AdminAgentController extends Controller
      */
     public function update(Request $request, Agent $agent): RedirectResponse
     {
+        if (Auth::user() && method_exists(Auth::user(), 'canManageAgents') && ! Auth::user()->canManageAgents()) {
+            return back()->with('error', 'Akses ditolak: Anda tidak memiliki izin untuk mengubah data agen.');
+        }
+
         foreach (['special_price', 'debt', 'monthly_gallons', 'loaned_gallons'] as $numField) {
             if ($request->has($numField)) {
                 $cleaned = (int) preg_replace('/[^\d]/', '', (string) $request->input($numField));
@@ -318,6 +326,10 @@ class AdminAgentController extends Controller
      */
     public function destroy(Agent $agent): RedirectResponse
     {
+        if (Auth::user() && method_exists(Auth::user(), 'canManageAgents') && ! Auth::user()->canManageAgents()) {
+            return back()->with('error', 'Akses ditolak: Anda tidak memiliki izin untuk menghapus data agen.');
+        }
+
         $name = $agent->name;
         $agent->delete();
 
@@ -336,6 +348,10 @@ class AdminAgentController extends Controller
      */
     public function storeOrder(Request $request): RedirectResponse
     {
+        if (Auth::user() && method_exists(Auth::user(), 'canManageAgents') && ! Auth::user()->canManageAgents()) {
+            return back()->with('error', 'Akses ditolak: Anda tidak memiliki izin untuk menambah pesanan agen.');
+        }
+
         $validated = $request->validate([
             'agent_id' => ['required', 'exists:agents,id'],
             'qty_isi_ulang' => ['required', 'integer', 'min:0'],
@@ -473,6 +489,10 @@ class AdminAgentController extends Controller
      */
     public function updateStatus(Request $request, AgentRegistration $agent): RedirectResponse
     {
+        if (Auth::user() && method_exists(Auth::user(), 'canManageAgents') && ! Auth::user()->canManageAgents()) {
+            return back()->with('error', 'Akses ditolak: Anda tidak memiliki izin untuk memproses permohonan agen.');
+        }
+
         $data = $request->validate([
             'status' => ['required', Rule::in(array_keys(AgentRegistration::STATUSES))],
             'admin_notes' => ['nullable', 'string', 'max:255'],
@@ -536,6 +556,10 @@ class AdminAgentController extends Controller
      */
     public function updateRegistration(Request $request, AgentRegistration $registration): RedirectResponse
     {
+        if (Auth::user() && method_exists(Auth::user(), 'canManageAgents') && ! Auth::user()->canManageAgents()) {
+            return back()->with('error', 'Akses ditolak: Anda tidak memiliki izin untuk mengubah permohonan agen.');
+        }
+
         $data = $request->validate([
             'business_name' => ['required', 'string', 'max:120'],
             'applicant_name' => ['required', 'string', 'max:120'],
@@ -572,6 +596,10 @@ class AdminAgentController extends Controller
      */
     public function destroyRegistration(AgentRegistration $registration): RedirectResponse
     {
+        if (Auth::user() && method_exists(Auth::user(), 'canManageAgents') && ! Auth::user()->canManageAgents()) {
+            return back()->with('error', 'Akses ditolak: Anda tidak memiliki izin untuk menghapus permohonan agen.');
+        }
+
         $code = $registration->registration_code;
         $businessName = $registration->business_name;
         $adminName = Auth::user()?->name ?? 'Admin';
@@ -594,8 +622,8 @@ class AdminAgentController extends Controller
     public function reset(Request $request): RedirectResponse
     {
         $user = Auth::user();
-        if ($user && method_exists($user, 'isManager') && $user->isManager()) {
-            return back()->with('error', 'Akun Manager hanya memiliki akses baca saja.');
+        if ($user && method_exists($user, 'canManageAgents') && ! $user->canManageAgents()) {
+            return back()->with('error', 'Akses ditolak: Anda tidak memiliki izin untuk mereset data agen.');
         }
 
         $scope = (string) $request->input('scope', 'all_agents');

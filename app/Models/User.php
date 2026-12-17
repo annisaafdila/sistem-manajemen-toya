@@ -76,6 +76,11 @@ class User extends Authenticatable
         return ! $this->isManager() && ! $this->isKasir();
     }
 
+    public function canManageAgents(): bool
+    {
+        return ! $this->isManager() && ! $this->isStaff();
+    }
+
     public function roleLabel(): string
     {
         return match ($this->role ?? 'admin') {

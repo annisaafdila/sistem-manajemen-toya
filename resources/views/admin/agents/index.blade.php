@@ -5,6 +5,7 @@
 @section('content')
 @php
     $isManagerReadOnly = auth()->user() && method_exists(auth()->user(), 'isManager') && auth()->user()->isManager();
+    $canManageAgents = auth()->user() && method_exists(auth()->user(), 'canManageAgents') ? auth()->user()->canManageAgents() : ! $isManagerReadOnly;
 @endphp
 
 <style>
@@ -340,7 +341,7 @@
         <h1 class="agent-title">Agen</h1>
         <p class="agent-subtitle" style="font-size:13px;color:#64748b;margin-top:4px;">Daftar agen (pengecer) dengan harga khusus per galon.</p>
     </div>
-    @if(! $isManagerReadOnly)
+    @if($canManageAgents)
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <button type="button"
                     class="agent-btn-add"
@@ -493,7 +494,7 @@
                                     </svg>
                                 </a>
 
-                                @if(! $isManagerReadOnly)
+                                @if($canManageAgents)
                                     {{-- 2. Tombol Ubah (Pensil) --}}
                                     <button type="button"
                                             class="agent-btn-icon agent-btn-edit"
@@ -530,7 +531,7 @@
                 @empty
                     <tr>
                         <td colspan="8" style="text-align:center;padding:24px;color:#64748b;">
-                            Belum ada data agen. Silakan klik tombol <strong>+ Tambah agen</strong> di atas.
+                            Belum ada data agen.@if($canManageAgents) Silakan klik tombol <strong>+ Tambah agen</strong> di atas.@endif
                         </td>
                     </tr>
                 @endforelse
@@ -581,7 +582,7 @@
                             </td>
                             <td class="is-right">
                                 <div style="display:inline-flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;">
-                                    @if(! $isManagerReadOnly && $reg->status === 'menunggu_verifikasi')
+                                    @if($canManageAgents && $reg->status === 'menunggu_verifikasi')
                                         <form action="{{ route('admin.agents.status', $reg) }}" method="POST" style="margin:0;">
                                             @csrf
                                             <input type="hidden" name="status" value="disetujui">
@@ -596,7 +597,7 @@
                                         <span style="font-size:12px;color:#64748b;margin-right:4px;">{{ $reg->statusLabel() }}</span>
                                     @endif
 
-                                    @if(! $isManagerReadOnly)
+                                    @if($canManageAgents)
                                         <button type="button"
                                                 class="btn-table-action btn-table-edit"
                                                 style="width:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;"
@@ -725,7 +726,7 @@
                                     </svg>
                                 </a>
 
-                                @if(! $isManagerReadOnly)
+                                @if($canManageAgents)
                                     {{-- Edit Pelanggan (Pensil) --}}
                                     <button type="button"
                                             class="agent-btn-icon agent-btn-edit"
@@ -920,7 +921,7 @@
                                     </svg>
                                 </a>
 
-                                @if(! $isManagerReadOnly)
+                                @if($canManageAgents)
                                     {{-- 3. Ubah Pesanan (Pensil) --}}
                                     <button type="button"
                                             class="agent-btn-icon agent-btn-edit"
@@ -989,7 +990,7 @@
 @endif
 
 {{-- Modal Tambah / Edit Agen --}}
-@if(! $isManagerReadOnly)
+@if($canManageAgents)
 <div id="agentModal" class="agent-modal-backdrop">
     <div class="agent-modal-box">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">

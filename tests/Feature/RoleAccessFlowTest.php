@@ -128,6 +128,35 @@ class RoleAccessFlowTest extends TestCase
             ->assertSessionHas('error');
 
         $this->actingAs($staff)
+            ->get(route('admin.agents.index'))
+            ->assertOk()
+            ->assertDontSee('+ Tambah agen')
+            ->assertDontSee('+ Pesanan agen')
+            ->assertDontSee('Reset agen');
+
+        $this->actingAs($staff)
+            ->post(route('admin.agents.store'), [
+                'name' => 'Agen Ditolak',
+                'phone' => '081234567890',
+                'special_price' => 6000,
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('error');
+
+        $this->actingAs($staff)
+            ->post(route('admin.agents.orders.store'), [
+                'agent_id' => 1,
+                'qty_isi_ulang' => 10,
+                'unit_price' => 6000,
+                'delivery_method' => 'diantar',
+                'payment_method' => 'tunai',
+                'payment_status' => 'lunas',
+                'status' => 'selesai',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('error');
+
+        $this->actingAs($staff)
             ->get(route('admin.couriers.mobile'))
             ->assertOk()
             ->assertSee('Pengantar')
