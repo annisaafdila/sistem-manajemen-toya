@@ -58,7 +58,7 @@ class User extends Authenticatable
 
     public function canCreateOrder(): bool
     {
-        return ! $this->isManager();
+        return ! $this->isManager() && ! $this->isStaff();
     }
 
     public function canEditOrder(): bool

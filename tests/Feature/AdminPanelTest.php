@@ -3035,7 +3035,7 @@ class AdminPanelTest extends TestCase
         $staffView->assertDontSee('Menunggu ACC Admin');
         $staffView->assertDontSee('incomingOrdersBox');
 
-        // 2. Staff menambahkan pesanan -> otomatis status 'menunggu_konfirmasi' & sumber 'staff'
+        // 2. Staff tidak diizinkan menambahkan pesanan secara langsung
         $storeStaffRes = $this->actingAs($staff)->post(route('admin.orders.store'), [
             'is_quick_order' => 1,
             'customer_mode' => 'new',
@@ -3048,19 +3048,12 @@ class AdminPanelTest extends TestCase
             'payment_method' => 'tunai',
             'order_source' => 'whatsapp',
         ]);
-        $storeStaffRes->assertSessionDoesntHaveErrors();
-        $storeStaffRes->assertRedirect(route('admin.orders.index'));
+        $storeStaffRes->assertRedirect();
+        $storeStaffRes->assertSessionHas('error');
 
-        $this->assertDatabaseHas('orders', [
+        $this->assertDatabaseMissing('orders', [
             'customer_name' => 'Pelanggan Baru Staff',
-            'status' => 'menunggu_konfirmasi',
-            'order_source' => 'staff',
         ]);
-
-        // Admin kini melihat pesanan dari staff dengan pembeda label 'Staf Pengantar'
-        $adminViewAfterStaff = $this->actingAs($owner)->get(route('admin.orders.index'));
-        $adminViewAfterStaff->assertSee('Pelanggan Baru Staff');
-        $adminViewAfterStaff->assertSee('Staf Pengantar');
 
         // 3. Admin menerima pesanan (ACC / Terima)
         $acceptRes = $this->actingAs($owner)->post(route('admin.orders.accept', $orderPending));

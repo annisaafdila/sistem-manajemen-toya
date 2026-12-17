@@ -107,12 +107,25 @@ class RoleAccessFlowTest extends TestCase
         $this->actingAs($staff)
             ->get(route('admin.orders.index'))
             ->assertOk()
-            ->assertSee('+ Tambah pesanan')
+            ->assertDontSee('+ Tambah pesanan')
             ->assertDontSee('Total Pesanan')
             ->assertDontSee('Total Transaksi')
             ->assertDontSee('Total Piutang')
             ->assertDontSee('Ekspor Excel')
             ->assertDontSee('Kirim Kurir');
+
+        $this->actingAs($staff)
+            ->post(route('admin.orders.store'), [
+                'is_quick_order' => 1,
+                'customer_mode' => 'new',
+                'customer_name' => 'Ditolak Staf',
+                'qty_galon' => 1,
+                'unit_price' => 8000,
+                'delivery_method' => 'diantar',
+                'payment_method' => 'tunai',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('error');
 
         $this->actingAs($staff)
             ->get(route('admin.couriers.mobile'))
