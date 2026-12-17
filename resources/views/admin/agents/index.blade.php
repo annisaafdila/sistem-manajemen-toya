@@ -85,14 +85,19 @@
         gap: 16px;
         margin-bottom: 20px;
     }
+    .agent-kpi-row-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
     @media (max-width: 992px) {
-        .agent-kpi-row {
+        .agent-kpi-row,
+        .agent-kpi-row-3 {
             grid-template-columns: repeat(2, 1fr);
         }
     }
     @media (max-width: 576px) {
-        .agent-kpi-row {
-            grid-template-columns: 1fr;
+        .agent-kpi-row,
+        .agent-kpi-row-3 {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
     /* Tabs Navigasi Agen */
@@ -334,6 +339,268 @@
         border-color: #1d6fe8;
         box-shadow: 0 0 0 3px rgba(29, 111, 232, 0.12);
     }
+    .agent-mob-toggle-btn,
+    .agent-mobile-detail-row {
+        display: none;
+    }
+    .agent-search-form {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+        flex-wrap: wrap;
+    }
+    .agent-search-input-cust {
+        width: 240px;
+    }
+    .agent-search-input-ord {
+        width: 200px;
+    }
+
+    @media (max-width: 768px) {
+        .agent-title {
+            font-size: 20px;
+        }
+        .agent-kpi-row,
+        .agent-kpi-row-3 {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .agent-kpi-box {
+            padding: 11px 12px;
+        }
+        .agent-kpi-lbl {
+            font-size: 11px;
+            margin-bottom: 4px;
+        }
+        .agent-kpi-val {
+            font-size: 16.5px;
+            line-height: 1.25;
+        }
+        .agent-tabs-nav {
+            gap: 4px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            margin-bottom: 14px;
+        }
+        .agent-tabs-nav::-webkit-scrollbar {
+            display: none;
+        }
+        .agent-tab-item {
+            padding: 8px 10px;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+        .agent-table-card {
+            padding: 12px 10px;
+        }
+        .agent-search-form {
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+        }
+        .agent-search-form select {
+            flex: 1 1 100%;
+            min-width: 0;
+        }
+        .agent-search-input-cust,
+        .agent-search-input-ord {
+            flex: 1 1 0;
+            width: auto !important;
+            min-width: 0;
+        }
+        .agent-table-scroll {
+            overflow-x: visible !important;
+        }
+        table.agent-table-agen,
+        table.agent-table-pelanggan,
+        table.agent-table-pesanan {
+            width: 100% !important;
+            table-layout: fixed;
+        }
+        table.agent-table-agen thead th,
+        table.agent-table-pelanggan thead th,
+        table.agent-table-pesanan thead th {
+            padding: 8px 4px !important;
+            font-size: 10.5px;
+            width: auto !important;
+            min-width: 0 !important;
+            white-space: normal !important;
+        }
+        table.agent-table-agen tbody tr.agent-data-row > td,
+        table.agent-table-pelanggan tbody tr.agent-data-row > td,
+        table.agent-table-pesanan tbody tr.agent-data-row > td {
+            padding: 9px 4px !important;
+            font-size: 11.5px !important;
+            width: auto !important;
+            min-width: 0 !important;
+            white-space: normal !important;
+            word-break: break-word;
+            vertical-align: middle;
+        }
+
+        /* Tab 1: Daftar Agen (8 col -> tampil No, Nama Agen, Bulan Ini, Piutang, v) */
+        table.agent-table-agen thead th:nth-child(3),
+        table.agent-table-agen thead th:nth-child(4),
+        table.agent-table-agen thead th:nth-child(5),
+        table.agent-table-agen tbody tr.agent-data-row > td:nth-child(3),
+        table.agent-table-agen tbody tr.agent-data-row > td:nth-child(4),
+        table.agent-table-agen tbody tr.agent-data-row > td:nth-child(5) {
+            display: none !important;
+        }
+        table.agent-table-agen thead th:nth-child(8) { font-size: 0 !important; text-align: center !important; }
+        table.agent-table-agen thead th:nth-child(1),
+        table.agent-table-agen tbody tr.agent-data-row > td:nth-child(1) { width: 9% !important; text-align: center !important; }
+        table.agent-table-agen thead th:nth-child(2),
+        table.agent-table-agen tbody tr.agent-data-row > td:nth-child(2) { width: 37% !important; }
+        table.agent-table-agen thead th:nth-child(6),
+        table.agent-table-agen tbody tr.agent-data-row > td:nth-child(6) { width: 20% !important; text-align: center !important; }
+        table.agent-table-agen thead th:nth-child(7),
+        table.agent-table-agen tbody tr.agent-data-row > td:nth-child(7) { width: 22% !important; text-align: right !important; }
+        table.agent-table-agen thead th:nth-child(8),
+        table.agent-table-agen tbody tr.agent-data-row > td:nth-child(8) { width: 12% !important; text-align: center !important; }
+
+        /* Tab 2: Pelanggan Agen (8 col -> tampil No, Pelanggan, Pesanan, Total Belanja, v) */
+        table.agent-table-pelanggan thead th:nth-child(2),
+        table.agent-table-pelanggan thead th:nth-child(4),
+        table.agent-table-pelanggan thead th:nth-child(5),
+        table.agent-table-pelanggan tbody tr.agent-data-row > td:nth-child(2),
+        table.agent-table-pelanggan tbody tr.agent-data-row > td:nth-child(4),
+        table.agent-table-pelanggan tbody tr.agent-data-row > td:nth-child(5) {
+            display: none !important;
+        }
+        table.agent-table-pelanggan thead th:nth-child(8) { font-size: 0 !important; text-align: center !important; }
+        table.agent-table-pelanggan thead th:nth-child(1),
+        table.agent-table-pelanggan tbody tr.agent-data-row > td:nth-child(1) { width: 9% !important; text-align: center !important; }
+        table.agent-table-pelanggan thead th:nth-child(3),
+        table.agent-table-pelanggan tbody tr.agent-data-row > td:nth-child(3) { width: 39% !important; }
+        table.agent-table-pelanggan thead th:nth-child(6),
+        table.agent-table-pelanggan tbody tr.agent-data-row > td:nth-child(6) { width: 16% !important; text-align: center !important; }
+        table.agent-table-pelanggan thead th:nth-child(7),
+        table.agent-table-pelanggan tbody tr.agent-data-row > td:nth-child(7) { width: 24% !important; text-align: right !important; }
+        table.agent-table-pelanggan thead th:nth-child(8),
+        table.agent-table-pelanggan tbody tr.agent-data-row > td:nth-child(8) { width: 12% !important; text-align: center !important; }
+
+        /* Tab 3: Pesanan Agen (9 col -> tampil No, Pelanggan / Agen, Total, Status, v) */
+        table.agent-table-pesanan thead th:nth-child(2),
+        table.agent-table-pesanan thead th:nth-child(4),
+        table.agent-table-pesanan thead th:nth-child(5),
+        table.agent-table-pesanan thead th:nth-child(6),
+        table.agent-table-pesanan tbody tr.agent-data-row > td:nth-child(2),
+        table.agent-table-pesanan tbody tr.agent-data-row > td:nth-child(4),
+        table.agent-table-pesanan tbody tr.agent-data-row > td:nth-child(5),
+        table.agent-table-pesanan tbody tr.agent-data-row > td:nth-child(6) {
+            display: none !important;
+        }
+        table.agent-table-pesanan thead th:nth-child(9) { font-size: 0 !important; text-align: center !important; }
+        table.agent-table-pesanan thead th:nth-child(1),
+        table.agent-table-pesanan tbody tr.agent-data-row > td:nth-child(1) { width: 9% !important; text-align: center !important; }
+        table.agent-table-pesanan thead th:nth-child(3),
+        table.agent-table-pesanan tbody tr.agent-data-row > td:nth-child(3) { width: 35% !important; }
+        table.agent-table-pesanan thead th:nth-child(7),
+        table.agent-table-pesanan tbody tr.agent-data-row > td:nth-child(7) { width: 24% !important; text-align: right !important; }
+        table.agent-table-pesanan thead th:nth-child(8),
+        table.agent-table-pesanan tbody tr.agent-data-row > td:nth-child(8) { width: 20% !important; text-align: center !important; }
+        table.agent-table-pesanan thead th:nth-child(9),
+        table.agent-table-pesanan tbody tr.agent-data-row > td:nth-child(9) { width: 12% !important; text-align: center !important; }
+
+        .agent-actions-group {
+            display: none !important;
+        }
+        .agent-mob-toggle-btn {
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #475569;
+            cursor: pointer;
+            padding: 0;
+            transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+        .agent-mob-toggle-btn svg {
+            transition: transform 0.2s ease;
+        }
+        .agent-mob-toggle-btn.is-open {
+            background: #eff6ff;
+            border-color: #93c5fd;
+            color: #1d6fe8;
+        }
+        .agent-mob-toggle-btn.is-open svg {
+            transform: rotate(180deg);
+        }
+        .agent-mobile-detail-row.is-open {
+            display: table-row !important;
+        }
+        .agent-mobile-detail-cell {
+            background: #f8fafc;
+            padding: 10px 12px !important;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .agent-mob-detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px 12px;
+            margin-bottom: 10px;
+            font-size: 11.5px;
+        }
+        .agent-mob-detail-lbl {
+            font-size: 10px;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-bottom: 2px;
+        }
+        .agent-mob-detail-val {
+            font-size: 12px;
+            font-weight: 600;
+            color: #0f172a;
+            word-break: break-word;
+        }
+        .agent-mob-detail-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding-top: 8px;
+            border-top: 1px dashed #cbd5e1;
+        }
+        .agent-mob-action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            height: 30px;
+            padding: 0 10px;
+            border-radius: 7px;
+            font-size: 11.5px;
+            font-weight: 600;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .agent-mob-action-wa {
+            border-color: #86efac;
+            color: #16a34a;
+            background: #f0fdf4;
+        }
+        .agent-mob-action-detail {
+            border-color: #bae6fd;
+            color: #0369a1;
+            background: #f0f9ff;
+        }
+        .agent-mob-action-del {
+            border-color: #fca5a5;
+            color: #dc2626;
+            background: #fef2f2;
+        }
+    }
 </style>
 
 <div class="agent-header">
@@ -430,8 +697,8 @@
 
 {{-- Tabel Data Agen --}}
 <div class="agent-table-card">
-    <div style="overflow-x:auto;">
-        <table class="agent-table">
+    <div class="agent-table-scroll" style="overflow-x:auto;">
+        <table class="agent-table agent-table-agen">
             <thead>
                 <tr>
                     <th style="width:34px;text-align:center;">No</th>
@@ -446,7 +713,10 @@
             </thead>
             <tbody>
                 @forelse($agents as $agent)
-                    <tr>
+                    @php
+                        $agentDisplayDebt = (int) ($agent->calculated_debt ?? $agent->debt);
+                    @endphp
+                    <tr class="agent-data-row">
                         <td style="text-align:center;color:#64748b;font-weight:600;font-size:11.5px;padding:8px 4px;width:34px;">{{ $loop->iteration }}</td>
                         <td>
                             <div style="font-weight:600;color:#0f172a;font-size:12px;line-height:1.25;">{{ $agent->name }}</div>
@@ -469,9 +739,6 @@
                             {{ $agent->monthly_gallons }} galon
                         </td>
                         <td class="is-right" style="white-space:nowrap;">
-                            @php
-                                $agentDisplayDebt = (int) ($agent->calculated_debt ?? $agent->debt);
-                            @endphp
                             @if($agentDisplayDebt > 0)
                                 <span style="font-weight:700;color:#b91c1c;font-size:11.5px;">
                                     Rp {{ number_format($agentDisplayDebt, 0, ',', '.') }}
@@ -524,6 +791,61 @@
                                             </svg>
                                         </button>
                                     </form>
+                                @endif
+                            </div>
+
+                            <button type="button"
+                                    class="agent-mob-toggle-btn"
+                                    onclick="toggleAgentMobDetail('agentMobDetail-{{ $agent->id }}', this)"
+                                    aria-expanded="false"
+                                    aria-label="Lihat detail agen"
+                                    title="Lihat detail">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="6 9 12 15 18 9"></polyline>
+                                </svg>
+                            </button>
+                        </td>
+                    </tr>
+
+                    <tr id="agentMobDetail-{{ $agent->id }}" class="agent-mobile-detail-row">
+                        <td colspan="8" class="agent-mobile-detail-cell">
+                            <div class="agent-mob-detail-grid">
+                                <div>
+                                    <div class="agent-mob-detail-lbl">Area</div>
+                                    <div class="agent-mob-detail-val">{{ $agent->service_area ?: '-' }}</div>
+                                </div>
+                                <div>
+                                    <div class="agent-mob-detail-lbl">Harga Khusus</div>
+                                    <div class="agent-mob-detail-val">Rp {{ number_format($agent->special_price, 0, ',', '.') }}</div>
+                                </div>
+                                <div>
+                                    <div class="agent-mob-detail-lbl">Galon Dititipkan</div>
+                                    <div class="agent-mob-detail-val" style="color:#0284c7;">{{ (int) $agent->loaned_gallons }} galon</div>
+                                </div>
+                                <div>
+                                    <div class="agent-mob-detail-lbl">Piutang</div>
+                                    <div class="agent-mob-detail-val" style="color:{{ $agentDisplayDebt > 0 ? '#b91c1c' : '#64748b' }};">
+                                        {{ $agentDisplayDebt > 0 ? 'Rp '.number_format($agentDisplayDebt, 0, ',', '.') : '-' }}
+                                    </div>
+                                </div>
+                                @if($agent->address || $agent->notes)
+                                    <div style="grid-column:1 / -1;">
+                                        <div class="agent-mob-detail-lbl">Alamat / Catatan</div>
+                                        <div class="agent-mob-detail-val" style="font-weight:500;color:#475569;">{{ $agent->address ?: $agent->notes }}</div>
+                                    </div>
+                                @endif
+                            </div>
+                            <div class="agent-mob-detail-actions">
+                                <a href="{{ $agent->whatsappUrl() }}" target="_blank" rel="noopener noreferrer" class="agent-mob-action-btn agent-mob-action-wa">
+                                    Chat WA
+                                </a>
+                                @if($canManageAgents)
+                                    <button type="button" class="agent-mob-action-btn" onclick="openEditAgentModal({{ json_encode($agent) }})">
+                                        Ubah
+                                    </button>
+                                    <button type="button" class="agent-mob-action-btn agent-mob-action-del" onclick="confirmDeleteAgent({{ $agent->id }}, '{{ addslashes($agent->name) }}')">
+                                        Hapus
+                                    </button>
                                 @endif
                             </div>
                         </td>
@@ -655,9 +977,9 @@
             <h3 style="font-size:15px;font-weight:700;color:#0f172a;margin:0;">Daftar Pelanggan Agen</h3>
             <p style="font-size:12.5px;color:#64748b;margin:3px 0 0;">Daftar akun pelanggan toko/warung mitra agen yang terhubung di sistem database.</p>
         </div>
-        <form method="GET" action="{{ route('admin.agents.index') }}" style="display:inline-flex;align-items:center;gap:6px;margin:0;">
+        <form method="GET" action="{{ route('admin.agents.index') }}" class="agent-search-form">
             <input type="hidden" name="tab" value="pelanggan">
-            <input type="text" name="q_customer" value="{{ request('q_customer') }}" placeholder="Cari nama, nomor HP, kode..." class="form-control" style="height:34px;font-size:12.5px;width:240px;padding:0 10px;border:1px solid #cbd5e1;border-radius:6px;">
+            <input type="text" name="q_customer" value="{{ request('q_customer') }}" placeholder="Cari nama, nomor HP, kode..." class="form-control agent-search-input-cust" style="height:34px;font-size:12.5px;padding:0 10px;border:1px solid #cbd5e1;border-radius:6px;">
             <button type="submit" class="btn btn-sm btn-primary" style="height:34px;padding:0 12px;font-size:12.5px;border-radius:6px;">Cari</button>
             @if(request('q_customer'))
                 <a href="{{ route('admin.agents.index', ['tab' => 'pelanggan']) }}" class="btn btn-sm btn-outline" style="height:34px;padding:0 10px;font-size:12px;border-radius:6px;">Reset</a>
@@ -665,8 +987,8 @@
         </form>
     </div>
 
-    <div style="overflow-x:auto;">
-        <table class="agent-table">
+    <div class="agent-table-scroll" style="overflow-x:auto;">
+        <table class="agent-table agent-table-pelanggan">
             <thead>
                 <tr>
                     <th style="width:34px;text-align:center;">No</th>
@@ -681,7 +1003,7 @@
             </thead>
             <tbody>
                 @forelse($agentCustomers as $cust)
-                    <tr>
+                    <tr class="agent-data-row">
                         <td style="text-align:center;color:#64748b;font-weight:600;font-size:11.5px;padding:8px 4px;width:34px;">{{ $loop->iteration + ($agentCustomers->currentPage() - 1) * $agentCustomers->perPage() }}</td>
                         <td style="white-space:nowrap;">
                             <span style="font-size:10.5px;padding:2px 6px;font-family:monospace;font-weight:700;color:#0284c7;background:#f0f9ff;border:1px solid #bae6fd;border-radius:4px;">
@@ -758,6 +1080,56 @@
                                     </form>
                                 @endif
                             </div>
+
+                            <button type="button"
+                                    class="agent-mob-toggle-btn"
+                                    onclick="toggleAgentMobDetail('agentCustMobDetail-{{ $cust->id }}', this)"
+                                    aria-expanded="false"
+                                    aria-label="Lihat detail pelanggan agen"
+                                    title="Lihat detail">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="6 9 12 15 18 9"></polyline>
+                                </svg>
+                            </button>
+                        </td>
+                    </tr>
+
+                    <tr id="agentCustMobDetail-{{ $cust->id }}" class="agent-mobile-detail-row">
+                        <td colspan="8" class="agent-mobile-detail-cell">
+                            <div class="agent-mob-detail-grid">
+                                <div>
+                                    <div class="agent-mob-detail-lbl">ID Pelanggan</div>
+                                    <div class="agent-mob-detail-val">{{ $cust->customer_code ?: '-' }}</div>
+                                </div>
+                                <div>
+                                    <div class="agent-mob-detail-lbl">Area Layanan</div>
+                                    <div class="agent-mob-detail-val">{{ $cust->service_area ?: '-' }}</div>
+                                </div>
+                                @if($cust->special_notes)
+                                    <div style="grid-column:1 / -1;">
+                                        <div class="agent-mob-detail-lbl">Catatan Khusus</div>
+                                        <div class="agent-mob-detail-val" style="font-weight:500;color:#475569;">{{ $cust->special_notes }}</div>
+                                    </div>
+                                @endif
+                            </div>
+                            <div class="agent-mob-detail-actions">
+                                @if($cust->phone)
+                                    <a href="https://wa.me/{{ preg_replace('/^0/', '62', preg_replace('/[^\d]/', '', $cust->phone)) }}" target="_blank" rel="noopener" class="agent-mob-action-btn agent-mob-action-wa">
+                                        Chat WA
+                                    </a>
+                                @endif
+                                <a href="{{ route('admin.customers.index', ['customer_id' => $cust->id]) }}" class="agent-mob-action-btn agent-mob-action-detail">
+                                    Detail
+                                </a>
+                                @if($canManageAgents)
+                                    <button type="button" class="agent-mob-action-btn" onclick="openEditCustomerModal({{ json_encode($cust) }})">
+                                        Ubah
+                                    </button>
+                                    <button type="button" class="agent-mob-action-btn agent-mob-action-del" onclick="confirmDeleteCustomer({{ $cust->id }}, '{{ addslashes($cust->name) }}')">
+                                        Hapus
+                                    </button>
+                                @endif
+                            </div>
                         </td>
                     </tr>
                 @empty
@@ -783,7 +1155,7 @@
 {{-- TAB 3: PESANAN AGEN                                                       --}}
 {{-- ========================================================================= --}}
 {{-- 3 KPI Singkat Pesanan Agen --}}
-<div class="agent-kpi-row" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+<div class="agent-kpi-row agent-kpi-row-3">
     <div class="agent-kpi-box">
         <div class="agent-kpi-lbl">Total pesanan agen</div>
         <div class="agent-kpi-val">{{ number_format($agentOrderStats['total_orders'], 0, ',', '.') }}</div>
@@ -804,7 +1176,7 @@
             <h3 style="font-size:15px;font-weight:700;color:#0f172a;margin:0;">Riwayat Pesanan Agen</h3>
             <p style="font-size:12.5px;color:#64748b;margin:3px 0 0;">Daftar seluruh transaksi pemesanan galon oleh agen atau melalui agen.</p>
         </div>
-        <form method="GET" action="{{ route('admin.agents.index') }}" style="display:inline-flex;align-items:center;gap:6px;margin:0;flex-wrap:wrap;">
+        <form method="GET" action="{{ route('admin.agents.index') }}" class="agent-search-form">
             <input type="hidden" name="tab" value="pesanan">
             <select name="order_status" class="form-control" style="height:34px;font-size:12px;padding:0 8px;border:1px solid #cbd5e1;border-radius:6px;" onchange="this.form.submit()">
                 <option value="">Semua Status</option>
@@ -813,7 +1185,7 @@
                 <option value="menunggu" {{ request('order_status') === 'menunggu' ? 'selected' : '' }}>Menunggu</option>
                 <option value="dibatalkan" {{ request('order_status') === 'dibatalkan' ? 'selected' : '' }}>Dibatalkan</option>
             </select>
-            <input type="text" name="q_order" value="{{ request('q_order') }}" placeholder="Cari no. order / nama..." class="form-control" style="height:34px;font-size:12.5px;width:200px;padding:0 10px;border:1px solid #cbd5e1;border-radius:6px;">
+            <input type="text" name="q_order" value="{{ request('q_order') }}" placeholder="Cari no. order / nama..." class="form-control agent-search-input-ord" style="height:34px;font-size:12.5px;padding:0 10px;border:1px solid #cbd5e1;border-radius:6px;">
             <button type="submit" class="btn btn-sm btn-primary" style="height:34px;padding:0 12px;font-size:12.5px;border-radius:6px;">Cari</button>
             @if(request('q_order') || request('order_status'))
                 <a href="{{ route('admin.agents.index', ['tab' => 'pesanan']) }}" class="btn btn-sm btn-outline" style="height:34px;padding:0 10px;font-size:12px;border-radius:6px;">Reset</a>
@@ -821,8 +1193,8 @@
         </form>
     </div>
 
-    <div style="overflow-x:auto;">
-        <table class="agent-table">
+    <div class="agent-table-scroll" style="overflow-x:auto;">
+        <table class="agent-table agent-table-pesanan">
             <thead>
                 <tr>
                     <th style="width:34px;text-align:center;">No</th>
@@ -838,7 +1210,7 @@
             </thead>
             <tbody>
                 @forelse($agentOrders as $ord)
-                    <tr>
+                    <tr class="agent-data-row">
                         <td style="text-align:center;color:#64748b;font-weight:600;font-size:11.5px;padding:8px 4px;width:34px;">{{ $loop->iteration + ($agentOrders->currentPage() - 1) * $agentOrders->perPage() }}</td>
                         <td style="white-space:nowrap;">
                             <a href="{{ route('admin.orders.show', $ord) }}" style="font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-weight:700;color:#0284c7;text-decoration:none;font-size:11.5px;" title="Lihat detail pesanan">
@@ -966,6 +1338,89 @@
                                             </svg>
                                         </button>
                                     </form>
+                                @endif
+                            </div>
+
+                            <button type="button"
+                                    class="agent-mob-toggle-btn"
+                                    onclick="toggleAgentMobDetail('agentOrdMobDetail-{{ $ord->id }}', this)"
+                                    aria-expanded="false"
+                                    aria-label="Lihat detail pesanan agen"
+                                    title="Lihat detail">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="6 9 12 15 18 9"></polyline>
+                                </svg>
+                            </button>
+                        </td>
+                    </tr>
+
+                    <tr id="agentOrdMobDetail-{{ $ord->id }}" class="agent-mobile-detail-row">
+                        <td colspan="9" class="agent-mobile-detail-cell">
+                            <div class="agent-mob-detail-grid">
+                                <div>
+                                    <div class="agent-mob-detail-lbl">No. Pesanan &amp; Waktu</div>
+                                    <div class="agent-mob-detail-val">{{ $ord->order_number }}</div>
+                                    <div style="font-size:10.5px;color:#64748b;">{{ $ord->created_at ? $ord->created_at->format('d/m/Y H:i') : '-' }}</div>
+                                </div>
+                                <div>
+                                    <div class="agent-mob-detail-lbl">Pesanan</div>
+                                    <div class="agent-mob-detail-val">
+                                        Isi Ulang &times; {{ (int) ($ord->qty_isi_ulang ?: $ord->quantity) }}
+                                        @if($ord->qty_galon_baru > 0)
+                                            <span style="font-weight:500;color:#64748b;">(+ Baru &times; {{ $ord->qty_galon_baru }})</span>
+                                        @endif
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="agent-mob-detail-lbl">Pengiriman</div>
+                                    <div class="agent-mob-detail-val">
+                                        {{ $ord->delivery_method === 'diantar' ? 'Antar' : 'Ambil Sendiri' }}
+                                        @if($ord->delivery_method === 'diantar')
+                                            &middot; {{ ($ord->courier_name && $ord->courier_name !== 'Belum ditentukan') ? $ord->courier_name : 'Eko' }}
+                                        @endif
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="agent-mob-detail-lbl">Pembayaran</div>
+                                    <div class="agent-mob-detail-val">
+                                        {{ strtoupper($ord->payment_method ?: 'Tunai') }} &middot;
+                                        <span style="color:{{ $ord->payment_status === 'lunas' ? '#16a34a' : '#dc2626' }};">
+                                            {{ $ord->payment_status === 'lunas' ? 'Lunas' : 'Piutang' }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="agent-mob-detail-actions">
+                                <a href="{{ route('admin.orders.print-invoice', ['order' => $ord->id, 'format' => 'thermal58']) }}" target="_blank" rel="noopener" class="agent-mob-action-btn">
+                                    Nota
+                                </a>
+                                <a href="{{ route('admin.orders.show', $ord) }}" class="agent-mob-action-btn agent-mob-action-detail">
+                                    Detail
+                                </a>
+                                @if($canManageAgents)
+                                    <button type="button"
+                                            class="agent-mob-action-btn"
+                                            onclick="openEditOrderModal({{ json_encode([
+                                                'id' => $ord->id,
+                                                'order_number' => $ord->order_number,
+                                                'customer_name' => $ord->customer_name,
+                                                'customer_phone' => $ord->customer_phone,
+                                                'qty_isi_ulang' => (int) ($ord->qty_isi_ulang ?: $ord->quantity),
+                                                'unit_price' => (int) ($ord->unit_price ?: 6000),
+                                                'qty_galon_baru' => (int) ($ord->qty_galon_baru ?: 0),
+                                                'delivery_method' => $ord->delivery_method ?: 'diantar',
+                                                'courier_name' => $ord->courier_name ?: 'Belum ditentukan',
+                                                'payment_method' => $ord->payment_method ?: 'tunai',
+                                                'payment_status' => $ord->payment_status ?: 'lunas',
+                                                'status' => $ord->status ?: 'selesai',
+                                                'notes' => $ord->notes ?: '',
+                                                'delivery_date' => $ord->delivery_date ? $ord->delivery_date->format('Y-m-d') : ($ord->created_at ? $ord->created_at->format('Y-m-d') : now()->toDateString()),
+                                            ]) }})">
+                                        Ubah
+                                    </button>
+                                    <button type="button" class="agent-mob-action-btn agent-mob-action-del" onclick="confirmDeleteOrder({{ $ord->id }}, '{{ addslashes($ord->order_number) }}', '{{ addslashes($ord->customer_name) }}')">
+                                        Hapus
+                                    </button>
                                 @endif
                             </div>
                         </td>
@@ -1715,4 +2170,16 @@
     }
 </script>
 @endif
+
+<script>
+    function toggleAgentMobDetail(rowId, btn) {
+        const row = document.getElementById(rowId);
+        if (!row) return;
+        const isOpen = row.classList.toggle('is-open');
+        if (btn) {
+            btn.classList.toggle('is-open', isOpen);
+            btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        }
+    }
+</script>
 @endsection
