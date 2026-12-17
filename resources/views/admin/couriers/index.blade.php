@@ -688,25 +688,27 @@
             {{ $unassignedDeliveriesCount }}
             <span style="font-size:13px;font-weight:500;color:#64748b;">pesanan</span>
         </div>
-        <div style="font-size:11.5px;color:#0284c7;margin-top:2px;">{{ $inProgressDeliveriesCount }} sedang diantar</div>
+        @if($inProgressDeliveriesCount > 0)
+            <div style="font-size:11.5px;color:#0284c7;margin-top:3px;">{{ $inProgressDeliveriesCount }} sedang diantar</div>
+        @endif
     </div>
 
     <div class="courier-kpi-card">
-        <div class="courier-kpi-label">Diantar Mingguan</div>
+        <div class="courier-kpi-label">Mingguan</div>
         <div class="courier-kpi-val" style="color:#0284c7;">
             {{ number_format($weekDeliveredGallons ?? 0, 0, ',', '.') }}
             <span style="font-size:13px;font-weight:500;color:#64748b;">galon</span>
         </div>
-        <div style="font-size:11.5px;color:#64748b;margin-top:2px;">{{ $weekKpiSubtitle ?? '7 hari terakhir' }}</div>
+        <div style="font-size:11.5px;color:#64748b;margin-top:3px;">{{ $weekKpiSubtitle ?? '7 hari terakhir' }}</div>
     </div>
 
     <div class="courier-kpi-card">
-        <div class="courier-kpi-label">{{ $selectedMonth === 0 ? 'Diantar Tahunan' : 'Diantar Bulanan' }}</div>
+        <div class="courier-kpi-label">{{ $selectedMonth === 0 ? 'Tahunan' : 'Bulanan' }}</div>
         <div class="courier-kpi-val" style="color:#16a34a;">
             {{ number_format($monthDeliveredGallons, 0, ',', '.') }}
             <span style="font-size:13px;font-weight:500;color:#64748b;">galon</span>
         </div>
-        <div style="font-size:11.5px;color:#64748b;margin-top:2px;">{{ $selectedMonth === 0 ? 'Tahun '.$selectedYear : ($monthOptions[$selectedMonth] ?? 'Bulan ini').' '.$selectedYear }}</div>
+        <div style="font-size:11.5px;color:#64748b;margin-top:3px;">{{ $selectedMonth === 0 ? 'Tahun '.$selectedYear : ($monthOptions[$selectedMonth] ?? 'Bulan ini').' '.$selectedYear }}</div>
     </div>
 </div>
 
@@ -785,11 +787,11 @@
                    name="q"
                    value="{{ request('q') }}"
                    class="courier-input"
-                   placeholder="Cari nama, nomor HP, kendaraan, atau area..."
-                   style="flex:1;min-width:220px;">
+                   placeholder="Cari nama atau wilayah..."
+                   style="flex:1;min-width:200px;">
 
             <select name="role" class="courier-input" onchange="this.form.submit()">
-                <option value="">Semua Peran / Jabatan</option>
+                <option value="">Semua Peran</option>
                 @foreach($roleOptions as $rKey => $rVal)
                     <option value="{{ $rKey }}" {{ request('role') === $rKey ? 'selected' : '' }}>{{ $rVal }}</option>
                 @endforeach
@@ -797,13 +799,10 @@
 
             <select name="status" class="courier-input" onchange="this.form.submit()">
                 <option value="">Semua Status</option>
-                <option value="aktif" {{ request('status') === 'aktif' ? 'selected' : '' }}>Hanya Aktif</option>
-                <option value="nonaktif" {{ request('status') === 'nonaktif' ? 'selected' : '' }}>Nonaktif / Libur</option>
+                <option value="aktif" {{ request('status') === 'aktif' ? 'selected' : '' }}>Aktif</option>
+                <option value="nonaktif" {{ request('status') === 'nonaktif' ? 'selected' : '' }}>Nonaktif</option>
             </select>
 
-            <button type="submit" class="btn-table-action btn-table-edit" style="height:38px;padding:0 14px;">
-                Cari
-            </button>
             @if(request('q') || request('role') || request('status'))
                 <a href="{{ route('admin.couriers.index', ['tab' => 'tim', 'month' => $selectedMonth, 'year' => $selectedYear]) }}" class="btn-table-action btn-table-edit" style="height:38px;padding:0 12px;color:#64748b;">
                     Reset
@@ -815,11 +814,11 @@
             <table class="courier-table courier-table-tim">
                 <thead>
                     <tr>
-                        <th style="width:40px;">No</th>
-                        <th>Pengantar / Staff</th>
-                        <th>Peran &amp; Wilayah</th>
-                        <th>Beban Hari Ini</th>
-                        <th>Galon Diantar ({{ $selectedMonth === 0 ? 'Tahun '.$selectedYear : ($monthOptions[$selectedMonth] ?? 'Bulan').' '.$selectedYear }})</th>
+                        <th style="width:44px;">No</th>
+                        <th>Pengantar</th>
+                        <th>Wilayah &amp; Peran</th>
+                        <th>Hari Ini</th>
+                        <th>Diantar ({{ $selectedMonth === 0 ? $selectedYear : ($monthOptions[$selectedMonth] ?? 'Bulan').' '.$selectedYear }})</th>
                         <th style="text-align:right;">Tindakan</th>
                     </tr>
                 </thead>
@@ -849,60 +848,32 @@
                                     @endif
                                 </div>
                                 @if($c->phone)
-                                    <div style="margin-top:2px;">
-                                        <span style="font-size:11.5px;color:#64748b;">{{ $c->displayPhone() }}</span>
-                                    </div>
-                                @else
-                                    <div style="font-size:11px;color:#94a3b8;margin-top:2px;">Belum ada nomor WA</div>
+                                    <div style="font-size:11.5px;color:#64748b;margin-top:2px;">{{ $c->displayPhone() }}</div>
                                 @endif
                             </td>
                             <td>
-                                <div><span class="role-badge">{{ $c->role_title }}</span></div>
-                                <div style="font-weight:500;font-size:12px;color:#334155;margin-top:3px;">
+                                <div style="font-weight:600;font-size:12.5px;color:#0f172a;">
                                     {{ $c->assigned_area ?: 'Semua Wilayah' }}
-                                    @if($c->vehicle_info)
-                                        <span style="color:#94a3b8;">·</span> <span style="color:#64748b;font-weight:400;">{{ $c->vehicle_info }}</span>
-                                    @endif
                                 </div>
-                                @if($c->notes)
-                                    <div style="font-size:11px;color:#64748b;margin-top:2px;">{{ $c->notes }}</div>
-                                @endif
+                                <div style="font-size:11.5px;color:#64748b;margin-top:2px;">
+                                    {{ $c->role_title }}@if($c->vehicle_info) &middot; {{ $c->vehicle_info }}@endif
+                                </div>
                             </td>
                             <td>
-                                <div style="font-size:12.5px;"><strong>{{ $stats['today_orders'] }}</strong> pesanan hari ini</div>
+                                <div style="font-size:12.5px;color:#0f172a;"><strong>{{ $stats['today_orders'] }}</strong> pesanan</div>
                                 @if($stats['active_orders'] > 0)
-                                    <div style="font-size:11.5px;color:#0284c7;font-weight:600;margin-top:2px;">{{ $stats['active_orders'] }} pesanan sedang jalan</div>
+                                    <div style="font-size:11.5px;color:#0284c7;font-weight:600;margin-top:2px;">{{ $stats['active_orders'] }} diantar</div>
                                 @endif
                                 @if($stats['today_cod_amount'] > 0)
-                                    <div style="font-size:11.5px;color:#b45309;font-weight:600;margin-top:2px;">COD: Rp {{ number_format($stats['today_cod_amount'], 0, ',', '.') }}</div>
+                                    <div style="font-size:11.5px;color:#b45309;font-weight:600;margin-top:2px;">COD Rp {{ number_format($stats['today_cod_amount'], 0, ',', '.') }}</div>
                                 @endif
                             </td>
                             <td>
-                                @php
-                                    $rowWeekly = $stats['weekly_breakdown'] ?? [
-                                        1 => ['gallons' => 0],
-                                        2 => ['gallons' => 0],
-                                        3 => ['gallons' => 0],
-                                        4 => ['gallons' => 0],
-                                    ];
-                                @endphp
-                                <div style="display:flex;flex-direction:column;gap:3px;">
-                                    <div style="font-size:12.5px;color:#0f172a;">
-                                        <span style="color:#64748b;font-size:11.5px;">{{ $selectedMonth === 0 ? 'Semua Bulan '.$selectedYear : ($monthOptions[$selectedMonth] ?? 'Bulan ini').' '.$selectedYear }}:</span>
-                                        <strong style="color:#16a34a;">{{ number_format($stats['month_gallons'] ?? 0, 0, ',', '.') }}</strong> galon
-                                        <span style="color:#64748b;font-size:11.5px;">({{ number_format($stats['month_orders'] ?? 0, 0, ',', '.') }} pesanan)</span>
-                                    </div>
-                                    @if($selectedMonth > 0)
-                                        <div style="font-size:11.5px;color:#475569;display:flex;gap:8px;flex-wrap:wrap;">
-                                            <span>M1: <strong style="color:#0284c7;">{{ $rowWeekly[1]['gallons'] ?? 0 }}</strong></span>
-                                            <span>M2: <strong style="color:#0284c7;">{{ $rowWeekly[2]['gallons'] ?? 0 }}</strong></span>
-                                            <span>M3: <strong style="color:#0284c7;">{{ $rowWeekly[3]['gallons'] ?? 0 }}</strong></span>
-                                            <span>M4: <strong style="color:#0284c7;">{{ $rowWeekly[4]['gallons'] ?? 0 }}</strong></span>
-                                        </div>
-                                    @endif
-                                    <div style="font-size:11px;color:#94a3b8;margin-top:1px;">
-                                        Total semua waktu: {{ number_format($stats['completed_orders'] ?? 0, 0, ',', '.') }} pesanan ({{ number_format($stats['completed_gallons'] ?? 0, 0, ',', '.') }} galon)
-                                    </div>
+                                <div style="font-size:14px;font-weight:700;color:#16a34a;line-height:1.25;">
+                                    {{ number_format($stats['month_gallons'] ?? 0, 0, ',', '.') }} <span style="font-size:12px;font-weight:500;color:#475569;">galon</span>
+                                </div>
+                                <div style="font-size:11.5px;color:#64748b;margin-top:2px;">
+                                    {{ number_format($stats['month_orders'] ?? 0, 0, ',', '.') }} pesanan
                                 </div>
                             </td>
                             <td style="text-align:right;">
@@ -1460,12 +1431,9 @@
 {{-- TAB 4: REKAP PENGIRIMAN & UANG COD --}}
 @if($activeTab === 'rekap')
     <div class="courier-card">
-        <div style="padding:16px 20px;background:#f8fafc;border-bottom:1px solid #eef2f6;">
-            <div style="font-size:14px;font-weight:700;color:#0f172a;margin-bottom:2px;">
-                Rekap Pengantaran &amp; Uang Setoran COD — {{ $periodHeadingLabel }}
-            </div>
-            <div style="font-size:12px;color:#64748b;">
-                Tabel di bawah merangkum beban kerja pengantaran serta total titipan uang tunai / COD yang harus disetorkan oleh masing-masing pengantar ke kasir depot.
+        <div style="padding:14px 18px;background:#f8fafc;border-bottom:1px solid #eef2f6;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <div style="font-size:14px;font-weight:700;color:#0f172a;">
+                Rekap Antar &amp; Setoran COD — {{ $periodHeadingLabel }}
             </div>
         </div>
 
@@ -1473,15 +1441,15 @@
             <table class="courier-table courier-table-rekap">
                 <thead>
                     <tr>
-                        <th>Nama Pengantar</th>
-                        <th>Total Pengantaran</th>
+                        <th>Pengantar</th>
+                        <th>Order</th>
                         <th>Selesai</th>
-                        <th>Masih Jalan</th>
-                        <th>Total Galon Diantar</th>
-                        <th>Total Nilai Order</th>
-                        <th style="background:#fef3c7;color:#92400e;">Total Titipan COD / Tunai</th>
-                        <th style="background:#eff6ff;color:#1e40af;">Estimasi Upah Komisi</th>
-                        <th style="text-align:right;">Slip Upah</th>
+                        <th>Jalan</th>
+                        <th>Galon</th>
+                        <th>Total Order</th>
+                        <th style="background:#fef3c7;color:#92400e;">Setoran COD</th>
+                        <th style="background:#eff6ff;color:#1e40af;">Estimasi Upah</th>
+                        <th style="text-align:right;">Slip</th>
                     </tr>
                 </thead>
                 <tbody>
