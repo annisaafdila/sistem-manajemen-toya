@@ -4,13 +4,13 @@
     Logo Resmi, Navigasi Menu Halus, dan Tombol CTA "Chat WhatsApp" dengan ikon WhatsApp.
 --}}
 @php
-    $navAdminWa = $adminWa ?? \App\Models\Order::normalizePhone((string) env('TOYA_ADMIN_WA', '085176906860'));
+    $navAdminWa = \App\Models\Order::normalizePhone((string) \App\Models\Setting::getValue('admin_wa', $adminWa ?? env('TOYA_ADMIN_WA', '085176906860')));
     $navWaUrl = "https://wa.me/{$navAdminWa}?text=" . urlencode('Halo Admin TOYA+, saya ingin pesan galon air minum.');
 @endphp
 <header class="navbar-wrapper" id="siteNavbar">
     <div class="navbar">
         <a href="{{ route('home') }}#beranda" class="logo" aria-label="Beranda TOYA+">
-            <img src="{{ asset('images/toya.webp') }}" alt="Logo TOYA+">
+            <img src="{{ asset('images/TOYA.webp') }}" alt="Logo TOYA+">
         </a>
 
         <nav class="menu" id="siteNavMenu" aria-label="Navigasi Utama">
