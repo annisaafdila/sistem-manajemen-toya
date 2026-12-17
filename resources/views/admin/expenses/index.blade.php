@@ -696,18 +696,18 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" style="text-align:center;padding:28px;color:#94a3b8;">
-                                <div style="font-size:13.5px;color:#64748b;margin-bottom:6px;">
-                                    Belum ada catatan pengeluaran pada periode {{ $periodLabel }}.
+                            <td colspan="7" style="text-align:center;padding:20px 14px;white-space:normal;color:#64748b;">
+                                <div style="font-size:12.5px;line-height:1.45;">
+                                    Belum ada pengeluaran di {{ $periodLabel }}.
                                 </div>
                                 @php
                                     $yearExpenseCount = \App\Models\Expense::whereYear('expense_date', $selectedYear)->count();
                                 @endphp
                                 @if($yearExpenseCount > 0 && (string)$selectedMonth !== 'all')
-                                    <div style="font-size:12.5px;color:#0284c7;margin-top:8px;">
-                                        Terdapat <strong>{{ $yearExpenseCount }} catatan pengeluaran</strong> di tahun {{ $selectedYear }}.
-                                        <a href="{{ route('admin.expenses.index', ['year' => $selectedYear, 'month' => 'all', 'tab' => $activeTab]) }}" style="color:#0284c7;font-weight:600;text-decoration:underline;margin-left:4px;">
-                                            Tampilkan Semua Bulan ({{ $yearExpenseCount }} Pengeluaran)
+                                    <div style="margin-top:8px;">
+                                        <a href="{{ route('admin.expenses.index', ['year' => $selectedYear, 'month' => 'all', 'tab' => $activeTab]) }}"
+                                           style="display:inline-block;padding:5px 12px;border-radius:999px;background:#eff6ff;border:1px solid #bfdbfe;color:#1d6fe8;font-size:11.5px;font-weight:600;text-decoration:none;">
+                                            Lihat semua {{ $selectedYear }} ({{ $yearExpenseCount }})
                                         </a>
                                     </div>
                                 @endif
