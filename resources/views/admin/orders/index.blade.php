@@ -1418,9 +1418,19 @@
                     </div>
 
                     @if(! $isManagerReadOnly)
-                        <div style="display:flex;align-items:center;gap:8px;margin-top:10px;">
-                            <form action="{{ route('admin.orders.accept', $inc) }}" method="POST" style="margin:0;">
+                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;">
+                            <form action="{{ route('admin.orders.accept', $inc) }}" method="POST" style="margin:0;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">
                                 @csrf
+                                @if($inc->delivery_method === 'diantar')
+                                    <select name="courier_name"
+                                            aria-label="Pilih Pengantar"
+                                            style="height:34px;padding:0 10px;border:1px solid #cbd5e1;border-radius:8px;background:#ffffff;font-family:inherit;font-size:12.5px;font-weight:600;color:#0f172a;cursor:pointer;">
+                                        <option value="">-- Pilih Pengantar --</option>
+                                        @foreach($courierOptions as $cOpt)
+                                            <option value="{{ $cOpt }}" {{ $inc->courier_name === $cOpt ? 'selected' : '' }}>{{ $cOpt }}</option>
+                                        @endforeach
+                                    </select>
+                                @endif
                                 <button type="submit" class="incoming-btn-terima">
                                     Terima
                                 </button>
@@ -2304,7 +2314,7 @@
                                 <div style="font-size:11.5px;font-weight:600;color:#0f172a;">{{ $order->delivery_method === 'diantar' ? 'Antar' : 'Ambil' }}</div>
                                 @if($order->delivery_method === 'diantar')
                                     @php
-                                        $pengantarName = $order->courier_name && $order->courier_name !== 'Belum ditentukan' ? $order->courier_name : 'Eko';
+                                        $pengantarName = $order->courier_name && $order->courier_name !== 'Belum ditentukan' ? $order->courier_name : 'Belum ditentukan';
                                     @endphp
                                     <div style="font-size:10.5px;color:#0284c7;font-weight:600;margin-top:2px;" title="Pengantar / Kurir">
                                         Pengantar: {{ $pengantarName }}
@@ -2513,7 +2523,7 @@
                                         <div class="ord-mob-detail-val">
                                             {{ $order->delivery_method === 'diantar' ? 'Antar' : 'Ambil' }}
                                             @if($order->delivery_method === 'diantar')
-                                                <span style="color:#0284c7;font-weight:600;">({{ $order->courier_name && $order->courier_name !== 'Belum ditentukan' ? $order->courier_name : 'Eko' }})</span>
+                                                <span style="color:#0284c7;font-weight:600;">({{ $order->courier_name && $order->courier_name !== 'Belum ditentukan' ? $order->courier_name : 'Belum ditentukan' }})</span>
                                             @endif
                                         </div>
                                     </div>

@@ -175,4 +175,72 @@ class CourierMobileModeTest extends TestCase
         $responseReturn->assertSessionHas('success');
         $this->assertEquals(51, (int) Setting::getValue('stock_empty_gallons')); // 49 + 2
     }
+
+    public function test_accepting_incoming_order_with_selected_courier_routes_only_to_that_courier(): void
+    {
+        $admin = $this->createUser('admin');
+        Courier::create(['name' => 'Eko', 'phone' => '081111111111', 'is_active' => true]);
+        Courier::create(['name' => 'Asep', 'phone' => '082222222222', 'is_active' => true]);
+
+        $orderEko = Order::create([
+            'order_number' => 'TY-20261217-EKO01',
+            'customer_name' => 'Pelanggan Untuk Eko',
+            'customer_phone' => '628111000111',
+            'address' => 'Jl. Mawar No. 1',
+            'delivery_method' => 'diantar',
+            'status' => 'menunggu_konfirmasi',
+            'payment_method' => 'cod',
+            'payment_status' => 'belum_dibayar',
+            'product_type' => 'isi_ulang',
+            'qty_isi_ulang' => 1,
+            'qty_galon_baru' => 0,
+            'quantity' => 1,
+            'unit_price' => 8000,
+            'shipping_cost' => 0,
+            'total' => 8000,
+        ]);
+
+        $orderAsep = Order::create([
+            'order_number' => 'TY-20261217-ASEP1',
+            'customer_name' => 'Pelanggan Untuk Asep',
+            'customer_phone' => '628222000222',
+            'address' => 'Jl. Melati No. 2',
+            'delivery_method' => 'diantar',
+            'status' => 'menunggu_konfirmasi',
+            'payment_method' => 'cod',
+            'payment_status' => 'belum_dibayar',
+            'product_type' => 'isi_ulang',
+            'qty_isi_ulang' => 2,
+            'qty_galon_baru' => 0,
+            'quantity' => 2,
+            'unit_price' => 8000,
+            'shipping_cost' => 0,
+            'total' => 16000,
+        ]);
+
+        $this->actingAs($admin)->post(route('admin.orders.accept', $orderEko), [
+            'courier_name' => 'Eko',
+        ])->assertRedirect();
+
+        $this->actingAs($admin)->post(route('admin.orders.accept', $orderAsep), [
+            'courier_name' => 'Asep',
+        ])->assertRedirect();
+
+        $this->assertEquals('Eko', $orderEko->fresh()->courier_name);
+        $this->assertEquals('Asep', $orderAsep->fresh()->courier_name);
+
+        session()->forget(['success', 'error', 'warning']);
+
+        // Mode HP Eko hanya melihat pesanan Eko
+        $ekoView = $this->actingAs($admin)->get(route('admin.couriers.mobile', ['courier' => 'Eko']));
+        $ekoView->assertOk();
+        $ekoView->assertSee('Pelanggan Untuk Eko');
+        $ekoView->assertDontSee('Pelanggan Untuk Asep');
+
+        // Mode HP Asep hanya melihat pesanan Asep
+        $asepView = $this->actingAs($admin)->get(route('admin.couriers.mobile', ['courier' => 'Asep']));
+        $asepView->assertOk();
+        $asepView->assertSee('Pelanggan Untuk Asep');
+        $asepView->assertDontSee('Pelanggan Untuk Eko');
+    }
 }

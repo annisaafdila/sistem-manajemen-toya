@@ -1168,22 +1168,33 @@ class AdminOrderController extends Controller
 
         $adminName = Auth::user()?->name ?? 'Admin';
         $newStatus = 'diproses';
+        $courierRaw = trim((string) $request->input('courier_name', ''));
+        $assignedCourier = ($order->delivery_method === 'diantar' && $courierRaw !== '' && $courierRaw !== 'Belum ditentukan')
+            ? $courierRaw
+            : ($order->courier_name && $order->courier_name !== 'Belum ditentukan' ? $order->courier_name : null);
 
-        $order->update([
+        $updateData = [
             'status' => $newStatus,
             'processed_at' => now(),
-        ]);
+        ];
+        if ($assignedCourier !== null && Schema::hasColumn('orders', 'courier_name')) {
+            $updateData['courier_name'] = $assignedCourier;
+        }
+
+        $order->update($updateData);
 
         $this->applyStockTransition('menunggu_konfirmasi', $newStatus, $order);
         $this->ensureCustomerAndLoanOnApproval($order);
         $this->recalculateCustomerOrderTotals($order);
+
+        $courierSuffix = $assignedCourier ? " (Pengantar: {$assignedCourier})" : '';
 
         try {
             if (Schema::hasTable('order_status_histories')) {
                 OrderStatusHistory::create([
                     'order_id' => $order->id,
                     'status' => $newStatus,
-                    'note' => 'Pesanan diterima & disetujui (ACC) oleh '.$adminName,
+                    'note' => 'Pesanan diterima & disetujui (ACC) oleh '.$adminName.$courierSuffix,
                     'changed_by' => $adminName,
                 ]);
             }
@@ -1193,11 +1204,11 @@ class AdminOrderController extends Controller
         ActivityLog::record(
             'pesanan',
             'ACC Pesanan',
-            "Pesanan {$order->order_number} a.n. {$order->customer_name} diterima & disetujui (ACC) oleh {$adminName}",
+            "Pesanan {$order->order_number} a.n. {$order->customer_name} diterima & disetujui (ACC) oleh {$adminName}{$courierSuffix}",
             $order->order_number
         );
 
-        return back()->with('success', "Pesanan {$order->order_number} a.n. {$order->customer_name} berhasil diterima & disetujui (ACC)!");
+        return back()->with('success', "Pesanan {$order->order_number} a.n. {$order->customer_name} berhasil diterima & disetujui (ACC){$courierSuffix}!");
     }
 
     /**

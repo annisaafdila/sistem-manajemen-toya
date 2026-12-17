@@ -1238,7 +1238,7 @@
                             <div style="font-size:11.5px;font-weight:600;color:#0f172a;">{{ $ord->delivery_method === 'diantar' ? 'Antar' : 'Ambil' }}</div>
                             @if($ord->delivery_method === 'diantar')
                                 <div style="font-size:10px;color:#0284c7;font-weight:500;margin-top:1px;">
-                                    {{ ($ord->courier_name && $ord->courier_name !== 'Belum ditentukan') ? $ord->courier_name : 'Eko' }}
+                                    {{ ($ord->courier_name && $ord->courier_name !== 'Belum ditentukan') ? $ord->courier_name : 'Belum ditentukan' }}
                                 </div>
                             @endif
                         </td>
@@ -1376,7 +1376,7 @@
                                     <div class="agent-mob-detail-val">
                                         {{ $ord->delivery_method === 'diantar' ? 'Antar' : 'Ambil Sendiri' }}
                                         @if($ord->delivery_method === 'diantar')
-                                            &middot; {{ ($ord->courier_name && $ord->courier_name !== 'Belum ditentukan') ? $ord->courier_name : 'Eko' }}
+                                            &middot; {{ ($ord->courier_name && $ord->courier_name !== 'Belum ditentukan') ? $ord->courier_name : 'Belum ditentukan' }}
                                         @endif
                                     </div>
                                 </div>
