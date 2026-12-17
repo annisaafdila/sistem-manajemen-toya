@@ -854,10 +854,6 @@ class AdminCourierController extends Controller
             ->where('delivery_method', 'diantar')
             ->whereNotIn('status', ['dibatalkan', 'menunggu_konfirmasi']);
 
-        if ($selectedCourier !== '' && $selectedCourier !== 'all') {
-            $baseQuery->where('courier_name', $selectedCourier);
-        }
-
         if ($search !== '') {
             $baseQuery->where(function ($q) use ($search): void {
                 $q->where('customer_name', 'like', "%{$search}%")
@@ -871,25 +867,36 @@ class AdminCourierController extends Controller
         $activeStatuses = ['dikonfirmasi', 'diproses', 'dikirim'];
 
         $pendingQuery = (clone $baseQuery)->whereIn('status', $activeStatuses);
+        if ($selectedCourier !== '' && $selectedCourier !== 'all') {
+            $pendingQuery->where(function ($q) use ($selectedCourier): void {
+                $q->where('courier_name', $selectedCourier)
+                    ->orWhereNull('courier_name')
+                    ->orWhere('courier_name', '')
+                    ->orWhere('courier_name', 'Belum ditentukan');
+            });
+        }
         $pendingCount = (clone $pendingQuery)->count();
         $pendingGallons = (int) (clone $pendingQuery)->sum('quantity');
 
         $hasDeliveredAt = Schema::hasColumn('orders', 'delivered_at');
         $completedTodayQuery = (clone $baseQuery)
-            ->where('status', 'selesai')
-            ->where(function ($q) use ($todayStr, $hasDeliveredAt): void {
-                $q->whereDate('completed_at', $todayStr);
+            ->where('status', 'selesai');
+        if ($selectedCourier !== '' && $selectedCourier !== 'all') {
+            $completedTodayQuery->where('courier_name', $selectedCourier);
+        }
+        $completedTodayQuery->where(function ($q) use ($todayStr, $hasDeliveredAt): void {
+            $q->whereDate('completed_at', $todayStr);
+            if ($hasDeliveredAt) {
+                $q->orWhereDate('delivered_at', $todayStr);
+            }
+            $q->orWhere(function ($q2) use ($todayStr, $hasDeliveredAt): void {
+                $q2->whereNull('completed_at');
                 if ($hasDeliveredAt) {
-                    $q->orWhereDate('delivered_at', $todayStr);
+                    $q2->whereNull('delivered_at');
                 }
-                $q->orWhere(function ($q2) use ($todayStr, $hasDeliveredAt): void {
-                    $q2->whereNull('completed_at');
-                    if ($hasDeliveredAt) {
-                        $q2->whereNull('delivered_at');
-                    }
-                    $q2->whereDate('updated_at', $todayStr);
-                });
+                $q2->whereDate('updated_at', $todayStr);
             });
+        });
 
         $completedTodayCount = (clone $completedTodayQuery)->count();
 
@@ -913,8 +920,22 @@ class AdminCourierController extends Controller
                 ->orderByDesc('updated_at')
                 ->get();
         } else {
-            $orders = (clone $baseQuery)
-                ->orderByRaw("CASE WHEN status IN ('dikirim', 'diproses', 'dikonfirmasi', 'menunggu_konfirmasi') THEN 1 ELSE 2 END")
+            $allTabQuery = clone $baseQuery;
+            if ($selectedCourier !== '' && $selectedCourier !== 'all') {
+                $allTabQuery->where(function ($q) use ($selectedCourier, $activeStatuses): void {
+                    $q->where('courier_name', $selectedCourier)
+                        ->orWhere(function ($q2) use ($activeStatuses): void {
+                            $q2->whereIn('status', $activeStatuses)
+                                ->where(function ($q3): void {
+                                    $q3->whereNull('courier_name')
+                                        ->orWhere('courier_name', '')
+                                        ->orWhere('courier_name', 'Belum ditentukan');
+                                });
+                        });
+                });
+            }
+            $orders = $allTabQuery
+                ->orderByRaw("CASE WHEN status IN ('dikirim', 'diproses', 'dikonfirmasi') THEN 1 ELSE 2 END")
                 ->orderByDesc('created_at')
                 ->limit(60)
                 ->get();
