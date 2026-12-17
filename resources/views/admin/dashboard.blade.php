@@ -1,0 +1,747 @@
+@extends('admin.layout')
+
+@section('title', 'Dashboard')
+
+@section('content')
+@php
+    $isManagerReadOnly = auth()->user() && method_exists(auth()->user(), 'isManager') && auth()->user()->isManager();
+    $moneyMax = max(1, (int) ($moneyScale['max'] ?? 6000000));
+    $gallonMax = max(1, (int) ($gallonScale['max'] ?? 600));
+@endphp
+
+<style>
+    /* Gaya Dashboard Bersih & Minimalis Selaras Mockup Referensi */
+    .dash-page-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+    .dash-heading {
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        font-size: 22px;
+        font-weight: 700;
+        color: #0f172a;
+        letter-spacing: -0.4px;
+        line-height: 1.25;
+        margin: 0;
+    }
+    .dash-subtitle {
+        font-size: 13px;
+        color: #64748b;
+        margin-top: 4px;
+        font-weight: 400;
+    }
+    .dash-top-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    .dash-action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 36px;
+        padding: 0 15px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #0f172a;
+        cursor: pointer;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+        transition: all 0.15s ease;
+        white-space: nowrap;
+    }
+    .dash-action-btn:hover {
+        background: #f8fafc;
+        border-color: #cbd5e1;
+    }
+    .dash-year-select {
+        height: 36px;
+        padding: 0 12px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #0f172a;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+
+    /* 4 Kartu Ringkasan KPI Minimalis */
+    .dash-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+        margin-bottom: 16px;
+    }
+    .dash-kpi-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 16px 20px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.02);
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .dash-kpi-card:hover {
+        border-color: #cbd5e1;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+    }
+    .dash-kpi-label {
+        font-size: 12px;
+        font-weight: 500;
+        color: #64748b;
+        margin-bottom: 6px;
+    }
+    .dash-kpi-value {
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        font-size: clamp(17px, 1.55vw, 21px);
+        font-weight: 700;
+        color: #0f172a;
+        letter-spacing: -0.35px;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+
+    /* Kartu Grafik & Konten Dashboard */
+    .dash-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 20px 22px 18px;
+        margin-bottom: 16px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.02);
+    }
+    .dash-card-title {
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        font-size: 14.5px;
+        font-weight: 700;
+        color: #0f172a;
+        letter-spacing: -0.2px;
+        margin: 0 0 16px 0;
+    }
+
+    /* Grafik Batang Bulanan */
+    .bar-chart-wrap {
+        position: relative;
+        padding-top: 6px;
+    }
+    .bar-chart-area {
+        position: relative;
+        display: flex;
+        height: 210px;
+        margin-left: 48px;
+        border-left: 1px solid #e2e8f0;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    .bar-chart-grid {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        pointer-events: none;
+    }
+    .bar-grid-line {
+        position: relative;
+        width: 100%;
+        border-top: 1px solid #eef2f6;
+        height: 0;
+    }
+    .bar-grid-line:last-child {
+        border-top: none;
+    }
+    .bar-grid-label {
+        position: absolute;
+        left: -50px;
+        top: -7px;
+        width: 40px;
+        text-align: right;
+        font-size: 11px;
+        color: #94a3b8;
+        font-weight: 400;
+    }
+    .bar-columns {
+        position: relative;
+        z-index: 2;
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        width: 100%;
+        height: 100%;
+        gap: 6px;
+        padding: 0 10px;
+    }
+    .bar-month-col {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: center;
+        height: 100%;
+        cursor: pointer;
+        border-radius: 6px 6px 0 0;
+        transition: background 0.15s ease;
+    }
+    .bar-month-col:hover {
+        background: rgba(241, 245, 249, 0.55);
+    }
+    .bar-pair {
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 4px;
+        width: 100%;
+        height: 100%;
+        padding-top: 4px;
+    }
+    .bar-stick {
+        width: 12px;
+        max-width: 42%;
+        border-radius: 4px 4px 0 0;
+        transition: opacity 0.15s ease;
+    }
+    .bar-stick.income {
+        background: #1d6fe8;
+    }
+    .bar-stick.expense {
+        background: #f96b27;
+    }
+    .bar-month-labels {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        margin-left: 48px;
+        gap: 6px;
+        padding: 9px 10px 0;
+    }
+    .bar-month-label {
+        text-align: center;
+        font-size: 11px;
+        color: #94a3b8;
+        font-weight: 500;
+    }
+    .chart-legend {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        margin-top: 12px;
+        font-size: 11.5px;
+        color: #64748b;
+        font-weight: 500;
+    }
+    .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .legend-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 2px;
+        display: inline-block;
+    }
+
+    /* Baris Bawah 2 Kolom Sesuai Proporsi Mockup */
+    .dash-bottom-grid {
+        display: grid;
+        grid-template-columns: 1fr 1.25fr;
+        gap: 16px;
+        align-items: stretch;
+    }
+    .gallon-point-group .gallon-hover-dot {
+        opacity: 0;
+        transition: opacity 0.12s ease;
+        pointer-events: none;
+    }
+    .gallon-point-group:hover .gallon-hover-dot {
+        opacity: 1;
+    }
+
+    /* Pelanggan Loyal */
+    .loyal-list {
+        display: flex;
+        flex-direction: column;
+    }
+    .loyal-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 13px 4px;
+        border-bottom: 1px solid #f1f5f9;
+        transition: background 0.15s ease;
+    }
+    .loyal-item:last-child {
+        border-bottom: none;
+    }
+    .loyal-item:hover {
+        background: #f8fafc;
+        border-radius: 6px;
+    }
+    .loyal-name {
+        font-size: 13px;
+        font-weight: 500;
+        color: #334155;
+    }
+    .loyal-orders {
+        font-size: 12.5px;
+        font-weight: 400;
+        color: #64748b;
+    }
+
+    /* Tooltip Melayang */
+    .chart-tooltip {
+        position: fixed;
+        display: none;
+        background: #27272a;
+        color: #ffffff;
+        padding: 8px 11px;
+        border-radius: 8px;
+        font-size: 11.5px;
+        line-height: 1.5;
+        pointer-events: none;
+        z-index: 999;
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+        white-space: nowrap;
+    }
+
+    @media (max-width: 1100px) {
+        .dash-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 900px) {
+        .dash-bottom-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+        .dash-kpi-grid { grid-template-columns: 1fr; }
+        .bar-stick { width: 7px; }
+        .bar-chart-area, .bar-month-labels { margin-left: 38px; }
+        .bar-grid-label { left: -40px; width: 34px; font-size: 10px; }
+    }
+    .dash-btn-icon-detail {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        border-radius: 7px;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        color: #1d6fe8;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .dash-btn-icon-detail:hover {
+        background: #dbeafe;
+        color: #1e40af;
+        border-color: #93c5fd;
+    }
+</style>
+
+@php
+    $selectedMonthName = $selectedMonth ? ($monthOptions[$selectedMonth] ?? '') : '';
+    $periodStart = $selectedMonth
+        ? \Illuminate\Support\Carbon::create($selectedYear, $selectedMonth, 1)->startOfMonth()->toDateString()
+        : $selectedYear . '-01-01';
+    $periodEnd = $selectedMonth
+        ? \Illuminate\Support\Carbon::create($selectedYear, $selectedMonth, 1)->endOfMonth()->toDateString()
+        : $selectedYear . '-12-31';
+    $periodLabel = $selectedMonth ? ($selectedMonthName . ' ' . $selectedYear) : ('tahun ' . $selectedYear);
+@endphp
+
+{{-- Header Ringkasan Tahun & Bulan --}}
+<div class="dash-page-header">
+    <div>
+        <h1 class="dash-heading">
+            {{ $selectedMonth ? ('Ringkasan ' . $selectedMonthName . ' ' . $selectedYear) : ('Ringkasan tahun ' . $selectedYear) }}
+        </h1>
+        <p class="dash-subtitle">
+            {{ $selectedMonth ? ('Gambaran singkat penjualan bulan ' . $selectedMonthName . ' ' . $selectedYear . '.') : 'Gambaran singkat penjualan tahun ini.' }}
+        </p>
+    </div>
+
+    <div class="dash-top-actions">
+        <form action="{{ route('admin.dashboard') }}" method="GET" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0;" data-no-loading="true">
+            <select name="month" class="dash-year-select" onchange="this.form.submit()" aria-label="Pilih Bulan">
+                <option value="">Semua bulan</option>
+                @foreach($monthOptions as $mNum => $mLabel)
+                    <option value="{{ $mNum }}" {{ (int) ($selectedMonth ?? 0) === (int) $mNum ? 'selected' : '' }}>
+                        {{ $mLabel }}
+                    </option>
+                @endforeach
+            </select>
+
+            <select name="year" class="dash-year-select" onchange="this.form.submit()" aria-label="Pilih Tahun">
+                @foreach($availableYears as $yr)
+                    <option value="{{ $yr }}" {{ (int) $selectedYear === (int) $yr ? 'selected' : '' }}>Tahun {{ $yr }}</option>
+                @endforeach
+            </select>
+        </form>
+
+        @if(! $isManagerReadOnly)
+            <a href="{{ route('admin.import-export.index') }}" class="dash-action-btn" style="text-decoration:none;">
+                Impor spreadsheet
+            </a>
+        @endif
+
+        <a href="{{ route('admin.reports.export', ['export_type' => 'cashflow', 'format' => 'xlsx', 'date_from' => $periodStart, 'date_to' => $periodEnd]) }}"
+           class="dash-action-btn">
+            Ekspor
+        </a>
+    </div>
+</div>
+
+{{-- Baris 1: 4 Kartu KPI Minimalis (Pemasukan, Pengeluaran, Galon terjual, Pelanggan aktif) --}}
+<div class="dash-kpi-grid">
+    <div class="dash-kpi-card" title="Total penjualan {{ $periodLabel }}: Rp {{ number_format($yearlyRevenue, 0, ',', '.') }}">
+        <div class="dash-kpi-label">Pemasukan</div>
+        <div class="dash-kpi-value">Rp {{ number_format($yearlyRevenue, 0, ',', '.') }}</div>
+    </div>
+
+    <div class="dash-kpi-card" title="Total pengeluaran operasional {{ $periodLabel }}: Rp {{ number_format($yearlyExpenses, 0, ',', '.') }}">
+        <div class="dash-kpi-label">Pengeluaran</div>
+        <div class="dash-kpi-value">Rp {{ number_format($yearlyExpenses, 0, ',', '.') }}</div>
+    </div>
+
+    <div class="dash-kpi-card" title="Total galon terjual {{ $periodLabel }}">
+        <div class="dash-kpi-label">Galon terjual</div>
+        <div class="dash-kpi-value">{{ number_format($yearlyGallons, 0, ',', '.') }}</div>
+    </div>
+
+    <div class="dash-kpi-card" title="Pelanggan aktif terdaftar">
+        <div class="dash-kpi-label">Pelanggan aktif</div>
+        <div class="dash-kpi-value">{{ number_format($activeCustomersCount, 0, ',', '.') }}</div>
+    </div>
+</div>
+
+{{-- Baris 2: Grafik Batang Pemasukan dan Pengeluaran per Bulan --}}
+<div class="dash-card">
+    <h2 class="dash-card-title">Pemasukan dan pengeluaran per bulan</h2>
+
+    <div class="bar-chart-wrap">
+        <div class="bar-chart-area">
+            {{-- Garis Grid Horizontal & Label Sumbu Y --}}
+            <div class="bar-chart-grid">
+                @foreach($moneyScale['ticks'] as $tick)
+                    <div class="bar-grid-line">
+                        <span class="bar-grid-label">{{ $tick['label'] }}</span>
+                    </div>
+                @endforeach
+            </div>
+
+            {{-- Kolom 12 Bulan --}}
+            <div class="bar-columns">
+                @foreach($monthlySeries as $m)
+                    @php
+                        $tooltipHtml = '<div style="font-weight:700;margin-bottom:3px;">' . e($m['label']) . ' ' . e($selectedYear) . '</div>'
+                            . '<div style="display:flex;align-items:center;gap:6px;">'
+                            . '<span style="width:8px;height:8px;border-radius:2px;background:#3b82f6;display:inline-block;"></span>'
+                            . '<span>Pemasukan: Rp ' . number_format($m['income'], 0, ',', '.') . '</span>'
+                            . '</div>'
+                            . '<div style="display:flex;align-items:center;gap:6px;margin-top:2px;">'
+                            . '<span style="width:8px;height:8px;border-radius:2px;background:#f97316;display:inline-block;"></span>'
+                            . '<span>Pengeluaran: Rp ' . number_format($m['expense'], 0, ',', '.') . '</span>'
+                            . '</div>';
+                    @endphp
+                    <div class="bar-month-col"
+                         data-tooltip="{{ $tooltipHtml }}"
+                         onmouseenter="showDashTooltip(event, this.dataset.tooltip)"
+                         onmousemove="moveDashTooltip(event)"
+                         onmouseleave="hideDashTooltip()">
+                        <div class="bar-pair">
+                            <div class="bar-stick income"
+                                 style="height:{{ $m['income'] > 0 ? $m['income_pct'] . '%' : '0px' }};">
+                            </div>
+                            <div class="bar-stick expense"
+                                 style="height:{{ $m['expense'] > 0 ? $m['expense_pct'] . '%' : '0px' }};">
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+
+        {{-- Label Bulan Sumbu X --}}
+        <div class="bar-month-labels">
+            @foreach($monthlySeries as $m)
+                <div class="bar-month-label">{{ $m['label'] }}</div>
+            @endforeach
+        </div>
+
+        <div class="chart-legend">
+            <span class="legend-item">
+                <span class="legend-dot" style="background:#1d6fe8;"></span>
+                Pemasukan
+            </span>
+            <span class="legend-item">
+                <span class="legend-dot" style="background:#f96b27;"></span>
+                Pengeluaran
+            </span>
+        </div>
+    </div>
+</div>
+
+{{-- Baris 3: Galon Terjual per Bulan & Pelanggan Loyal --}}
+<div class="dash-bottom-grid">
+    {{-- Kiri: Galon terjual per bulan --}}
+    <div class="dash-card" style="margin-bottom:0;display:flex;flex-direction:column;">
+        <h2 class="dash-card-title" style="margin-bottom:10px;">Galon terjual per bulan</h2>
+
+        @php
+            $svgW = 460;
+            $svgH = 195;
+            $padL = 38;
+            $padR = 12;
+            $padT = 14;
+            $padB = 26;
+            $plotW = $svgW - $padL - $padR;
+            $plotH = $svgH - $padT - $padB;
+            $baseY = $padT + $plotH;
+
+            $pts = [];
+            $countM = count($monthlySeries);
+            foreach ($monthlySeries as $idx => $m) {
+                $px = $padL + ($countM > 1 ? ($idx / ($countM - 1)) * $plotW : $plotW / 2);
+                $py = $baseY - (($m['gallons'] / $gallonMax) * $plotH);
+                $pts[] = [
+                    'x'       => round($px, 2),
+                    'y'       => round($py, 2),
+                    'label'   => $m['label'],
+                    'gallons' => $m['gallons'],
+                ];
+            }
+
+            $linePath = '';
+            if (! empty($pts)) {
+                $linePath = 'M ' . $pts[0]['x'] . ' ' . $pts[0]['y'];
+                for ($i = 0; $i < count($pts) - 1; $i++) {
+                    $p1 = $pts[$i];
+                    $p2 = $pts[$i + 1];
+                    $dx = ($p2['x'] - $p1['x']) * 0.45;
+                    $cx1 = round($p1['x'] + $dx, 2);
+                    $cx2 = round($p2['x'] - $dx, 2);
+                    $linePath .= " C {$cx1} {$p1['y']}, {$cx2} {$p2['y']}, {$p2['x']} {$p2['y']}";
+                }
+                $firstX = $pts[0]['x'];
+                $lastX  = $pts[count($pts) - 1]['x'];
+                $areaPath = $linePath . " L {$lastX} {$baseY} L {$firstX} {$baseY} Z";
+            } else {
+                $areaPath = '';
+            }
+        @endphp
+
+        <div style="flex:1;display:flex;align-items:center;">
+            <svg viewBox="0 0 {{ $svgW }} {{ $svgH }}" style="width:100%;height:auto;overflow:visible;" role="img" aria-label="Grafik galon terjual per bulan">
+                <defs>
+                    <linearGradient id="gallonAreaGradient" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#1d6fe8" stop-opacity="0.16"></stop>
+                        <stop offset="100%" stop-color="#1d6fe8" stop-opacity="0.06"></stop>
+                    </linearGradient>
+                </defs>
+
+                {{-- Sumbu Y Vertikal --}}
+                <line x1="{{ $padL }}" y1="{{ $padT }}" x2="{{ $padL }}" y2="{{ $baseY }}" stroke="#e2e8f0" stroke-width="1"></line>
+
+                {{-- Garis Grid & Label Y --}}
+                @foreach($gallonScale['ticks'] as $tick)
+                    @php
+                        $gy = round($baseY - (($tick['value'] / $gallonMax) * $plotH), 2);
+                    @endphp
+                    <line x1="{{ $padL }}" y1="{{ $gy }}" x2="{{ $svgW - $padR }}" y2="{{ $gy }}"
+                          stroke="{{ $tick['value'] === 0 ? '#e2e8f0' : '#eef2f6' }}" stroke-width="1"></line>
+                    <text x="{{ $padL - 7 }}" y="{{ $gy + 4 }}" text-anchor="end" fill="#94a3b8" font-size="10.5" font-family="Inter, sans-serif">
+                        {{ $tick['label'] }}
+                    </text>
+                @endforeach
+
+                {{-- Area & Kurva Halus --}}
+                @if($areaPath !== '')
+                    <path d="{{ $areaPath }}" fill="url(#gallonAreaGradient)"></path>
+                    <path d="{{ $linePath }}" fill="none" stroke="#1d6fe8" stroke-width="2" stroke-linecap="round"></path>
+                @endif
+
+                {{-- Label Bulan & Area Hover --}}
+                @foreach($pts as $pt)
+                    <text x="{{ $pt['x'] }}" y="{{ $svgH - 6 }}" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-family="Inter, sans-serif">
+                        {{ $pt['label'] }}
+                    </text>
+                    <g class="gallon-point-group">
+                        <circle class="gallon-hover-dot" cx="{{ $pt['x'] }}" cy="{{ $pt['y'] }}" r="4" fill="#1d6fe8" stroke="#ffffff" stroke-width="2"></circle>
+                        <rect x="{{ $pt['x'] - 16 }}" y="{{ $padT }}" width="32" height="{{ $plotH + 8 }}" fill="transparent" style="cursor:pointer;"
+                              onmouseenter="showDashTooltip(event, '<strong>{{ $pt['label'] }} {{ $selectedYear }}</strong><br>Galon terjual: {{ number_format($pt['gallons'], 0, ',', '.') }} galon')"
+                              onmousemove="moveDashTooltip(event)"
+                              onmouseleave="hideDashTooltip()"></rect>
+                    </g>
+                @endforeach
+            </svg>
+        </div>
+    </div>
+
+    {{-- Kanan: Pelanggan loyal --}}
+    <div class="dash-card" style="margin-bottom:0;display:flex;flex-direction:column;">
+        <h2 class="dash-card-title" style="margin-bottom:6px;">Pelanggan loyal</h2>
+
+        @if($loyalCustomers->isEmpty())
+            <div class="empty-state-modern" style="flex:1;">
+                <div class="empty-state-text">Belum ada data pelanggan loyal pada {{ $periodLabel }}.</div>
+            </div>
+        @else
+            <div class="loyal-list">
+                @foreach($loyalCustomers as $cust)
+                    <a href="{{ route('admin.orders.index', ['q' => $cust->customer_phone]) }}"
+                       class="loyal-item"
+                       title="Lihat riwayat pesanan {{ $cust->customer_name }} (Total belanja: Rp {{ number_format((int) $cust->total_spent, 0, ',', '.') }})">
+                        <span class="loyal-name">{{ $cust->customer_name }}</span>
+                        <span class="loyal-orders">{{ number_format((int) $cust->order_count, 0, ',', '.') }}x order</span>
+                    </a>
+                @endforeach
+            </div>
+        @endif
+    </div>
+</div>
+
+{{-- Bagian Bawah: Daftar Pesanan Terbaru TOYA+ --}}
+<div class="dash-card" style="margin-top:22px;margin-bottom:0;">
+    <div class="card-header" style="margin-bottom:10px;">
+        <h2 class="dash-card-title" style="margin:0;">Pesanan Terbaru</h2>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            @if(! $isManagerReadOnly)
+                <a href="{{ route('admin.orders.create') }}" class="dash-action-btn" style="height:32px;padding:0 12px;font-size:12px;">
+                    + Input Penjualan
+                </a>
+            @endif
+            <a href="{{ route('admin.orders.index', array_filter(['month' => $selectedMonth, 'year' => $selectedYear])) }}" class="view-all-link">
+                <span>Lihat Semua</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+            </a>
+        </div>
+    </div>
+
+    @if($recentOrders->isEmpty())
+        <div class="empty-state-modern" style="padding:18px 16px;">
+            <div class="empty-state-text">Belum ada pesanan masuk terbaru.</div>
+        </div>
+    @else
+        <div class="table-responsive">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Nomor Order</th>
+                        <th>Sumber</th>
+                        <th>Pelanggan</th>
+                        <th>Tanggal</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th style="text-align:right;">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($recentOrders as $order)
+                        <tr>
+                            <td style="font-weight:600;color:#0f172a;">
+                                <div>{{ $order->order_number }}</div>
+                                @if($order->invoice_number)
+                                    <div style="font-size:11px;color:#1d6fe8;font-weight:600;">{{ $order->invoice_number }}</div>
+                                @endif
+                            </td>
+                            <td>
+                                @php $srcKey = $order->orderSourceKey(); @endphp
+                                <span class="badge {{ $srcKey === 'website' ? 'badge-dikonfirmasi' : ($srcKey === 'whatsapp' ? 'badge-selesai' : 'badge-diproses') }}">
+                                    {{ $order->orderSourceLabel() }}
+                                </span>
+                            </td>
+                            @php
+                                $dashCustomerCode = $order->customer?->customer_code;
+                                $dashCustomerName = $order->customer?->name ?: $order->customer_name;
+                                $dashItemCode = $order->items->pluck('product_code')->first(fn ($c) => str_starts_with((string) $c, 'TY-'));
+                            @endphp
+                            <td>
+                                <div style="font-weight:600;color:#0f172a;">{{ $dashCustomerName }}</div>
+                                @if($dashCustomerCode || $dashItemCode)
+                                    <div style="font-size:11px;color:#64748b;margin-top:2px;">
+                                        @if($dashCustomerCode)
+                                            <span>{{ $dashCustomerCode }}</span>
+                                        @endif
+                                        @if($dashCustomerCode && $dashItemCode)
+                                            <span> · </span>
+                                        @endif
+                                        @if($dashItemCode)
+                                            <span>{{ $dashItemCode }}</span>
+                                        @endif
+                                    </div>
+                                @endif
+                            </td>
+                            <td>{{ $order->created_at ? $order->created_at->format('d/m/Y H:i') : '-' }}</td>
+                            <td style="font-weight:600;color:#0f172a;">Rp {{ number_format($order->total, 0, ',', '.') }}</td>
+                            <td>
+                                @include('admin.partials.status-badge', ['status' => $order->status])
+                            </td>
+                            <td style="text-align:right;">
+                                <a href="{{ route('admin.orders.show', $order) }}"
+                                   class="dash-btn-icon-detail"
+                                   title="Lihat Detail Pesanan"
+                                   aria-label="Detail">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                        <polyline points="14 2 14 8 20 8"></polyline>
+                                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                                        <polyline points="10 9 9 9 8 9"></polyline>
+                                    </svg>
+                                    <span class="sr-only">Detail</span>
+                                </a>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
+</div>
+
+{{-- Tooltip Grafik Interaktif --}}
+<div id="dashChartTooltip" class="chart-tooltip"></div>
+
+<script>
+    const dashTooltip = document.getElementById('dashChartTooltip');
+
+    function showDashTooltip(e, html) {
+        if (!dashTooltip) return;
+        dashTooltip.innerHTML = html;
+        dashTooltip.style.display = 'block';
+        moveDashTooltip(e);
+    }
+
+    function moveDashTooltip(e) {
+        if (!dashTooltip) return;
+        const offsetX = 14;
+        const offsetY = 14;
+        let left = e.clientX + offsetX;
+        let top  = e.clientY + offsetY;
+        if (left + 210 > window.innerWidth) {
+            left = e.clientX - 200;
+        }
+        if (top + 90 > window.innerHeight) {
+            top = e.clientY - 80;
+        }
+        dashTooltip.style.left = left + 'px';
+        dashTooltip.style.top = top + 'px';
+    }
+
+    function hideDashTooltip() {
+        if (dashTooltip) {
+            dashTooltip.style.display = 'none';
+        }
+    }
+</script>
+@endsection
