@@ -64,22 +64,7 @@
         </a>
 
     @elseif($isMbbStaff)
-        {{-- Khusus Peran Staf: Pengantar, Pesanan, Pelanggan, Logbook, Lainnya --}}
-        <a href="{{ route('admin.couriers.index') }}" class="mbb-item {{ request()->routeIs('admin.couriers.*') ? 'active' : '' }}">
-            <div class="mbb-icon-wrapper">
-                <svg class="mbb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="1" y="3" width="15" height="13"></rect>
-                    <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
-                    <circle cx="5.5" cy="18.5" r="2.5"></circle>
-                    <circle cx="18.5" cy="18.5" r="2.5"></circle>
-                </svg>
-                @if(($pendingDeliveriesCount ?? 0) > 0)
-                    <span class="mbb-badge" style="background:#0284c7;">{{ $pendingDeliveriesCount }}</span>
-                @endif
-            </div>
-            <span class="mbb-label">Pengantar</span>
-        </a>
-
+        {{-- Khusus Peran Staf: Pesanan, Agen, Pengantar (Tengah), Presensi, Lainnya --}}
         <a href="{{ route('admin.orders.index') }}" class="mbb-item {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}">
             <div class="mbb-icon-wrapper">
                 <svg class="mbb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -106,6 +91,21 @@
                 @endif
             </div>
             <span class="mbb-label">Agen</span>
+        </a>
+
+        <a href="{{ route('admin.couriers.index') }}" class="mbb-item {{ request()->routeIs('admin.couriers.*') ? 'active' : '' }}">
+            <div class="mbb-icon-wrapper">
+                <svg class="mbb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="1" y="3" width="15" height="13"></rect>
+                    <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                    <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                    <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                </svg>
+                @if(($pendingDeliveriesCount ?? 0) > 0)
+                    <span class="mbb-badge" style="background:#0284c7;">{{ $pendingDeliveriesCount }}</span>
+                @endif
+            </div>
+            <span class="mbb-label">Pengantar</span>
         </a>
 
         <a href="{{ route('admin.attendance.index') }}" class="mbb-item {{ request()->routeIs('admin.attendance.*') ? 'active' : '' }}">

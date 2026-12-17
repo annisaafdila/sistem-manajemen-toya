@@ -1,520 +1,443 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Mode Kurir HP (Pengantaran Galon) | TOYA+</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --blue: #087bd0;
-            --blue-dark: #0369a1;
-            --blue-light: #e0f2fe;
-            --navy: #0f172a;
-            --gray-bg: #f1f5f9;
-            --card-bg: #ffffff;
-            --border: #cbd5e1;
-            --green: #16a34a;
-            --green-dark: #15803d;
-            --green-light: #dcfce7;
-            --orange: #ea580c;
-            --orange-light: #ffedd5;
-            --text-dark: #1e293b;
-            --text-muted: #64748b;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: var(--gray-bg);
-            color: var(--text-dark);
-            min-height: 100vh;
-            padding-bottom: 70px;
-        }
-        /* Top Navigation Header */
-        .app-header {
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            background: #ffffff;
-            border-bottom: 1px solid var(--border);
-            padding: 12px 16px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
-        }
-        .header-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-        }
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            text-decoration: none;
-        }
-        .brand-logo {
-            height: 28px;
-            width: auto;
-            object-fit: contain;
-        }
-        .brand-title {
-            font-size: 15px;
-            font-weight: 800;
-            color: var(--blue-dark);
-            line-height: 1.1;
-        }
-        .brand-sub {
-            font-size: 11px;
-            font-weight: 600;
-            color: var(--text-muted);
-        }
-        .btn-desktop-link {
-            font-size: 11.5px;
-            font-weight: 700;
-            color: var(--blue-dark);
-            background: var(--blue-light);
-            border: 1px solid #bae6fd;
-            padding: 6px 12px;
-            border-radius: 20px;
-            text-decoration: none;
-            white-space: nowrap;
-        }
+@extends('admin.layout')
 
-        /* Container */
-        .main-container {
-            max-width: 580px;
-            margin: 0 auto;
-            padding: 14px 14px 30px;
-        }
+@section('title', 'Pengantar — MODE KURIR HP')
 
-        /* Courier Horizontal Pills */
-        .courier-bar {
-            margin-bottom: 14px;
-        }
-        .courier-bar-label {
-            font-size: 11.5px;
-            font-weight: 700;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 6px;
-        }
-        .courier-pills {
-            display: flex;
-            gap: 8px;
-            overflow-x: auto;
-            padding-bottom: 4px;
-            scrollbar-width: none;
-        }
-        .courier-pills::-webkit-scrollbar { display: none; }
-        .pill-item {
-            padding: 8px 14px;
-            border-radius: 24px;
-            font-size: 13px;
-            font-weight: 700;
-            text-decoration: none;
-            white-space: nowrap;
-            background: #ffffff;
-            color: var(--text-dark);
-            border: 1.5px solid var(--border);
-            transition: all 0.15s;
-        }
-        .pill-item.active {
-            background: var(--blue);
-            color: #ffffff;
-            border-color: var(--blue-dark);
-            box-shadow: 0 2px 8px rgba(8,123,208,0.25);
-        }
+@section('content')
+<style>
+    .cm-wrap {
+        --cm-blue: #087bd0;
+        --cm-blue-dark: #0369a1;
+        --cm-blue-light: #e0f2fe;
+        --cm-navy: #0f172a;
+        --cm-border: #cbd5e1;
+        --cm-green: #16a34a;
+        --cm-green-dark: #15803d;
+        --cm-green-light: #dcfce7;
+        --cm-orange: #ea580c;
+        --cm-text-dark: #1e293b;
+        --cm-text-muted: #64748b;
+        max-width: 680px;
+        margin: 0 auto;
+    }
+    .cm-page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+    }
+    .cm-heading {
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        font-size: 21px;
+        font-weight: 700;
+        color: var(--cm-navy);
+        letter-spacing: -0.35px;
+        line-height: 1.25;
+        margin: 0;
+    }
+    .cm-subtitle {
+        font-size: 12.5px;
+        color: var(--cm-text-muted);
+        margin-top: 2px;
+    }
+    .cm-admin-mode-link {
+        font-size: 12px;
+        font-weight: 600;
+        color: #1d6fe8;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        padding: 7px 12px;
+        border-radius: 8px;
+        text-decoration: none;
+        white-space: nowrap;
+    }
 
-        /* Summary Badges (KPI Ringkas) */
-        .summary-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-            margin-bottom: 14px;
-        }
-        .stat-card {
-            background: #ffffff;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 10px 8px;
-            text-align: center;
-        }
-        .stat-val {
-            font-size: 17px;
-            font-weight: 800;
-            line-height: 1.2;
-            color: var(--navy);
-        }
-        .stat-val.blue { color: var(--blue); }
-        .stat-val.green { color: var(--green); }
-        .stat-val.orange { color: var(--orange); }
-        .stat-lbl {
-            font-size: 10px;
-            font-weight: 700;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-            margin-top: 2px;
-        }
+    /* Courier Horizontal Pills */
+    .cm-wrap .courier-bar {
+        margin-bottom: 14px;
+    }
+    .cm-wrap .courier-bar-label {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: var(--cm-text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 6px;
+    }
+    .cm-wrap .courier-pills {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        scrollbar-width: none;
+    }
+    .cm-wrap .courier-pills::-webkit-scrollbar { display: none; }
+    .cm-wrap .pill-item {
+        padding: 7px 14px;
+        border-radius: 24px;
+        font-size: 12.5px;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+        background: #ffffff;
+        color: var(--cm-text-dark);
+        border: 1.5px solid var(--cm-border);
+        transition: all 0.15s;
+    }
+    .cm-wrap .pill-item.active {
+        background: var(--cm-blue);
+        color: #ffffff;
+        border-color: var(--cm-blue-dark);
+        box-shadow: 0 2px 8px rgba(8,123,208,0.22);
+    }
 
-        /* Tab Switcher */
-        .tab-bar {
-            display: flex;
-            background: #e2e8f0;
-            padding: 3px;
-            border-radius: 10px;
-            margin-bottom: 14px;
-        }
-        .tab-btn {
-            flex: 1;
-            text-align: center;
-            padding: 9px 6px;
-            font-size: 12.5px;
-            font-weight: 700;
-            border-radius: 8px;
-            text-decoration: none;
-            color: var(--text-muted);
-            transition: all 0.15s;
-        }
-        .tab-btn.active {
-            background: #ffffff;
-            color: var(--blue-dark);
-            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
-        }
+    /* Summary Badges (KPI Ringkas) */
+    .cm-wrap .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-bottom: 14px;
+    }
+    .cm-wrap .stat-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 10px 8px;
+        text-align: center;
+    }
+    .cm-wrap .stat-val {
+        font-size: 17px;
+        font-weight: 800;
+        line-height: 1.2;
+        color: var(--cm-navy);
+    }
+    .cm-wrap .stat-val.blue { color: var(--cm-blue); }
+    .cm-wrap .stat-val.green { color: var(--cm-green); }
+    .cm-wrap .stat-val.orange { color: var(--cm-orange); }
+    .cm-wrap .stat-lbl {
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--cm-text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        margin-top: 2px;
+    }
 
-        /* Search input */
-        .search-box {
-            margin-bottom: 14px;
-        }
-        .search-box input {
-            width: 100%;
-            height: 42px;
-            padding: 8px 14px;
-            border-radius: 10px;
-            border: 1.5px solid var(--border);
-            background: #ffffff;
-            font-family: inherit;
-            font-size: 13.5px;
-            outline: none;
-        }
-        .search-box input:focus {
-            border-color: var(--blue);
-        }
+    /* Tab Switcher */
+    .cm-wrap .tab-bar {
+        display: flex;
+        background: #e2e8f0;
+        padding: 3px;
+        border-radius: 10px;
+        margin-bottom: 12px;
+    }
+    .cm-wrap .tab-btn {
+        flex: 1;
+        text-align: center;
+        padding: 8px 6px;
+        font-size: 12.5px;
+        font-weight: 700;
+        border-radius: 8px;
+        text-decoration: none;
+        color: var(--cm-text-muted);
+        transition: all 0.15s;
+    }
+    .cm-wrap .tab-btn.active {
+        background: #ffffff;
+        color: var(--cm-blue-dark);
+        box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
 
-        /* Delivery Card */
-        .delivery-card {
-            background: var(--card-bg);
-            border-radius: 16px;
-            border: 1.5px solid var(--border);
-            margin-bottom: 14px;
-            padding: 15px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-            position: relative;
-        }
-        .delivery-card.status-active {
-            border-left: 5px solid var(--blue);
-        }
-        .delivery-card.status-done {
-            border-left: 5px solid var(--green);
-            background: #fafdfb;
-        }
-        .card-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 10px;
-            gap: 8px;
-        }
-        .card-seq-num {
-            font-size: 13px;
-            font-weight: 800;
-            color: var(--blue-dark);
-        }
-        .badge-status {
-            font-size: 10.5px;
-            font-weight: 700;
-            padding: 3px 8px;
-            border-radius: 12px;
-            text-transform: uppercase;
-        }
-        .badge-status.dikirim { background: #dbeafe; color: #1e40af; }
-        .badge-status.diproses { background: #fef3c7; color: #92400e; }
-        .badge-status.dikonfirmasi { background: #e0f2fe; color: #0369a1; }
-        .badge-status.selesai { background: var(--green-light); color: var(--green-dark); }
+    /* Search input */
+    .cm-wrap .search-box {
+        margin-bottom: 14px;
+    }
+    .cm-wrap .search-box input {
+        width: 100%;
+        height: 40px;
+        padding: 8px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--cm-border);
+        background: #ffffff;
+        font-family: inherit;
+        font-size: 13px;
+        outline: none;
+    }
+    .cm-wrap .search-box input:focus {
+        border-color: var(--cm-blue);
+    }
 
-        .customer-name {
-            font-size: 17px;
-            font-weight: 800;
-            color: var(--navy);
-            margin-bottom: 4px;
-        }
-        .customer-phone {
-            font-size: 12px;
-            color: var(--text-muted);
-            margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
+    /* Delivery Card */
+    .cm-wrap .delivery-card {
+        background: #ffffff;
+        border-radius: 14px;
+        border: 1px solid #e2e8f0;
+        margin-bottom: 14px;
+        padding: 15px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        position: relative;
+    }
+    .cm-wrap .delivery-card.status-active {
+        border-left: 5px solid var(--cm-blue);
+    }
+    .cm-wrap .delivery-card.status-done {
+        border-left: 5px solid var(--cm-green);
+        background: #fafdfb;
+    }
+    .cm-wrap .card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        gap: 8px;
+    }
+    .cm-wrap .card-seq-num {
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--cm-blue-dark);
+    }
+    .cm-wrap .badge-status {
+        font-size: 10.5px;
+        font-weight: 700;
+        padding: 3px 8px;
+        border-radius: 12px;
+        text-transform: uppercase;
+    }
+    .cm-wrap .badge-status.dikirim { background: #dbeafe; color: #1e40af; }
+    .cm-wrap .badge-status.diproses { background: #fef3c7; color: #92400e; }
+    .cm-wrap .badge-status.dikonfirmasi { background: #e0f2fe; color: #0369a1; }
+    .cm-wrap .badge-status.selesai { background: var(--cm-green-light); color: var(--cm-green-dark); }
 
-        /* Alamat Highlight */
-        .address-box {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            padding: 10px 12px;
-            margin-bottom: 10px;
-        }
-        .address-text {
-            font-size: 13.5px;
-            font-weight: 600;
-            color: #0f172a;
-            line-height: 1.45;
-            margin-bottom: 4px;
-        }
-        .landmark-badge {
-            display: inline-block;
-            background: #fef08a;
-            color: #713f12;
-            font-size: 11.5px;
-            font-weight: 700;
-            padding: 2px 8px;
-            border-radius: 6px;
-            margin-top: 4px;
-        }
-        .order-notes {
-            font-size: 12px;
-            color: #b45309;
-            background: #fef3c7;
-            padding: 4px 8px;
-            border-radius: 6px;
-            margin-top: 6px;
-            font-style: italic;
-        }
+    .cm-wrap .customer-name {
+        font-size: 16.5px;
+        font-weight: 800;
+        color: var(--cm-navy);
+        margin-bottom: 4px;
+    }
+    .cm-wrap .customer-phone {
+        font-size: 12px;
+        color: var(--cm-text-muted);
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
 
-        /* Payload / Galon */
-        .payload-box {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 8px 10px;
-            background: #eff6ff;
-            border-radius: 8px;
-            margin-bottom: 10px;
-            font-size: 13px;
-        }
-        .payload-qty {
-            font-weight: 800;
-            color: var(--blue-dark);
-        }
-        .payload-tukar {
-            font-size: 11px;
-            font-weight: 700;
-            color: #b91c1c;
-            background: #fee2e2;
-            padding: 2px 6px;
-            border-radius: 4px;
-        }
+    /* Alamat Highlight */
+    .cm-wrap .address-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 10px 12px;
+        margin-bottom: 10px;
+    }
+    .cm-wrap .address-text {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: #0f172a;
+        line-height: 1.45;
+        margin-bottom: 4px;
+    }
+    .cm-wrap .landmark-badge {
+        display: inline-block;
+        background: #fef08a;
+        color: #713f12;
+        font-size: 11.5px;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 6px;
+        margin-top: 4px;
+    }
+    .cm-wrap .order-notes {
+        font-size: 12px;
+        color: #b45309;
+        background: #fef3c7;
+        padding: 4px 8px;
+        border-radius: 6px;
+        margin-top: 6px;
+        font-style: italic;
+    }
 
-        /* Payment Tag */
-        .payment-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 9px 12px;
-            border-radius: 8px;
-            margin-bottom: 12px;
-            font-size: 13px;
-        }
-        .payment-row.is-cod {
-            background: #fef2f2;
-            border: 1.5px solid #fca5a5;
-            color: #991b1b;
-        }
-        .payment-row.is-paid {
-            background: #f0fdf4;
-            border: 1px solid #bbf7d0;
-            color: #166534;
-        }
-        .payment-amount {
-            font-size: 15px;
-            font-weight: 800;
-        }
+    /* Payload / Galon */
+    .cm-wrap .payload-box {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 10px;
+        background: #eff6ff;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        font-size: 13px;
+    }
+    .cm-wrap .payload-qty {
+        font-weight: 800;
+        color: var(--cm-blue-dark);
+    }
+    .cm-wrap .payload-tukar {
+        font-size: 11px;
+        font-weight: 700;
+        color: #b91c1c;
+        background: #fee2e2;
+        padding: 2px 6px;
+        border-radius: 4px;
+    }
 
-        /* Card Action Buttons (2 Kolom + 1 Tombol Besar) */
-        .actions-two {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin-bottom: 8px;
-        }
-        .btn-sub-action {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            min-height: 44px;
-            padding: 8px 10px;
-            border-radius: 10px;
-            font-size: 12.5px;
-            font-weight: 700;
-            text-decoration: none;
-            cursor: pointer;
-            border: none;
-            touch-action: manipulation;
-        }
-        .btn-sub-maps {
-            background: #0284c7;
-            color: #ffffff;
-            box-shadow: 0 2px 6px rgba(2,132,199,0.25);
-        }
-        .btn-sub-wa {
-            background: #16a34a;
-            color: #ffffff;
-            box-shadow: 0 2px 6px rgba(22,163,74,0.25);
-        }
+    /* Payment Tag */
+    .cm-wrap .payment-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 12px;
+        border-radius: 8px;
+        margin-bottom: 12px;
+        font-size: 13px;
+    }
+    .cm-wrap .payment-row.is-cod {
+        background: #fef2f2;
+        border: 1.5px solid #fca5a5;
+        color: #991b1b;
+    }
+    .cm-wrap .payment-row.is-paid {
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        color: #166534;
+    }
+    .cm-wrap .payment-amount {
+        font-size: 15px;
+        font-weight: 800;
+    }
 
-        /* Tombol Mulai Antar (Dikirim) Full Width */
-        .btn-ship-full {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            width: 100%;
-            min-height: 46px;
-            background: #1d6fe8;
-            color: #ffffff;
-            border: none;
-            border-radius: 12px;
-            font-family: inherit;
-            font-size: 14px;
-            font-weight: 800;
-            cursor: pointer;
-            box-shadow: 0 3px 10px rgba(29, 111, 232, 0.3);
-            touch-action: manipulation;
-            margin-bottom: 10px;
-        }
-        .btn-ship-full:active {
-            transform: scale(0.98);
-            background: #1558c0;
-        }
+    /* Card Action Buttons */
+    .cm-wrap .actions-two {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+    .cm-wrap .btn-sub-action {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 44px;
+        padding: 8px 10px;
+        border-radius: 10px;
+        font-size: 12.5px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        border: none;
+        touch-action: manipulation;
+    }
+    .cm-wrap .btn-sub-maps {
+        background: #0284c7;
+        color: #ffffff;
+        box-shadow: 0 2px 6px rgba(2,132,199,0.22);
+    }
+    .cm-wrap .btn-sub-wa {
+        background: #16a34a;
+        color: #ffffff;
+        box-shadow: 0 2px 6px rgba(22,163,74,0.22);
+    }
 
-        /* Tombol Selesai Diantar Full Width */
-        .btn-complete-full {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            width: 100%;
-            min-height: 50px;
-            background: #16a34a;
-            color: #ffffff;
-            border: none;
-            border-radius: 12px;
-            font-family: inherit;
-            font-size: 14.5px;
-            font-weight: 800;
-            cursor: pointer;
-            box-shadow: 0 4px 14px rgba(22,163,74,0.35);
-            touch-action: manipulation;
-        }
-        .btn-complete-full:active {
-            transform: scale(0.98);
-            background: #15803d;
-        }
-        .badge-done-banner {
-            text-align: center;
-            padding: 10px;
-            background: #dcfce7;
-            color: #166534;
-            font-size: 13px;
-            font-weight: 700;
-            border-radius: 10px;
-            border: 1px solid #86efac;
-        }
+    /* Tombol Mulai Antar (Dikirim) Full Width */
+    .cm-wrap .btn-ship-full {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 46px;
+        background: #1d6fe8;
+        color: #ffffff;
+        border: none;
+        border-radius: 12px;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 800;
+        cursor: pointer;
+        box-shadow: 0 3px 10px rgba(29, 111, 232, 0.25);
+        touch-action: manipulation;
+        margin-bottom: 10px;
+    }
+    .cm-wrap .btn-ship-full:active {
+        transform: scale(0.98);
+        background: #1558c0;
+    }
 
-        /* Empty State */
-        .empty-state {
-            text-align: center;
-            padding: 40px 20px;
-            background: #ffffff;
-            border: 1px dashed var(--border);
-            border-radius: 16px;
-            margin-top: 10px;
-        }
-        .empty-icon {
-            font-size: 40px;
-            margin-bottom: 10px;
-        }
-        .empty-title {
-            font-size: 16px;
-            font-weight: 800;
-            color: var(--navy);
-            margin-bottom: 4px;
-        }
-        .empty-text {
-            font-size: 13px;
-            color: var(--text-muted);
-            line-height: 1.5;
-        }
+    /* Tombol Selesai Diantar Full Width */
+    .cm-wrap .btn-complete-full {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 48px;
+        background: #16a34a;
+        color: #ffffff;
+        border: none;
+        border-radius: 12px;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 800;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(22,163,74,0.28);
+        touch-action: manipulation;
+    }
+    .cm-wrap .btn-complete-full:active {
+        transform: scale(0.98);
+        background: #15803d;
+    }
+    .cm-wrap .badge-done-banner {
+        text-align: center;
+        padding: 10px;
+        background: #dcfce7;
+        color: #166534;
+        font-size: 13px;
+        font-weight: 700;
+        border-radius: 10px;
+        border: 1px solid #86efac;
+    }
 
-        /* Flash Message */
-        .toast-msg {
-            background: #dcfce7;
-            border: 1px solid #86efac;
-            color: #166534;
-            border-radius: 10px;
-            padding: 10px 14px;
-            font-size: 13px;
-            font-weight: 700;
-            margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-    </style>
-</head>
-<body>
+    /* Empty State */
+    .cm-wrap .empty-state {
+        text-align: center;
+        padding: 36px 20px;
+        background: #ffffff;
+        border: 1px dashed var(--cm-border);
+        border-radius: 14px;
+        margin-top: 8px;
+    }
+    .cm-wrap .empty-icon {
+        font-size: 36px;
+        margin-bottom: 8px;
+    }
+    .cm-wrap .empty-title {
+        font-size: 15px;
+        font-weight: 800;
+        color: var(--cm-navy);
+        margin-bottom: 4px;
+    }
+    .cm-wrap .empty-text {
+        font-size: 13px;
+        color: var(--cm-text-muted);
+        line-height: 1.5;
+    }
+</style>
 
-    <!-- Top Sticky Header -->
-    <header class="app-header">
-        <div class="header-row">
-            <a href="{{ route('admin.couriers.mobile') }}" class="brand">
-                <img src="{{ asset('images/logo-toya-transparan.png') }}" class="brand-logo" alt="TOYA+">
-                <div>
-                    <div class="brand-title">MODE KURIR HP</div>
-                    <div class="brand-sub">TOYA+ Pengantaran Galon</div>
-                </div>
-            </a>
-            <div style="display:flex;align-items:center;gap:6px;">
-                @if(auth()->user() && method_exists(auth()->user(), 'isStaff') && auth()->user()->isStaff())
-                    <a href="{{ route('admin.orders.index') }}" class="btn-desktop-link">
-                        &larr; Kembali
-                    </a>
-                @else
-                    <a href="{{ route('admin.couriers.index') }}" class="btn-desktop-link">
-                        &larr; Panel Admin
-                    </a>
-                @endif
-            </div>
+<div class="cm-wrap">
+    <div class="cm-page-header">
+        <div>
+            <h1 class="cm-heading">Pengantar</h1>
+            <div class="cm-subtitle">MODE KURIR HP &middot; Antrean &amp; Pengantaran Galon</div>
         </div>
-    </header>
-
-    <main class="main-container">
-        @if(session('success'))
-            <div class="toast-msg">
-                <span>{{ session('success') }}</span>
-                <span style="cursor:pointer;" onclick="this.parentElement.remove()">&times;</span>
-            </div>
+        @if(auth()->user() && ! (method_exists(auth()->user(), 'isStaff') && auth()->user()->isStaff()))
+            <a href="{{ route('admin.couriers.index') }}" class="cm-admin-mode-link">
+                Tampilan Lengkap Admin
+            </a>
         @endif
-        @if(session('error'))
-            <div class="toast-msg" style="background:#fee2e2;border-color:#fca5a5;color:#991b1b;">
-                <span>{{ session('error') }}</span>
-                <span style="cursor:pointer;" onclick="this.parentElement.remove()">&times;</span>
-            </div>
-        @endif
+    </div>
 
         <!-- Filter Pilih Kurir (Horizontal Pills) -->
         <div class="courier-bar">
@@ -711,6 +634,7 @@
                             <input type="hidden" name="order_id" value="{{ $order->id }}">
                             <input type="hidden" name="courier_name" value="{{ $activeCourierForOrder }}">
                             <input type="hidden" name="next_status" value="dikirim">
+                            <input type="hidden" name="from_mobile" value="1">
                             <button type="submit" class="btn-ship-full">
                                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                                     <rect x="1" y="3" width="15" height="13"></rect>
@@ -772,7 +696,7 @@
                 </div>
             </div>
         @endforelse
-    </main>
+    </div>
 
     <script>
         function toggleCourierLoan(orderId, checked) {
@@ -824,5 +748,4 @@
             return true;
         }
     </script>
-</body>
-</html>
+@endsection

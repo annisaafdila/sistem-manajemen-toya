@@ -64,13 +64,16 @@ class MobileBottomNavTest extends TestCase
         $response = $this->actingAs($staff)->get(route('admin.orders.index'));
         $response->assertOk();
 
-        // Staf melihat tautan: Pengantar, Pesanan, Agen, Logbook, Lainnya
+        // Staf melihat tautan dengan Pengantar di tengah: Pesanan, Agen, Pengantar, Presensi, Lainnya
         $response->assertSee('id="mobileBottomBar"', false);
-        $response->assertSee('href="'.route('admin.couriers.index').'"', false);
-        $response->assertSee('href="'.route('admin.orders.index').'"', false);
-        $response->assertSee('href="'.route('admin.agents.index').'"', false);
-        $response->assertSee('href="'.route('admin.logbook.index').'"', false);
-        $response->assertSee('Lainnya');
+        $response->assertSeeInOrder([
+            'id="mobileBottomBar"',
+            'href="'.route('admin.orders.index').'"',
+            'href="'.route('admin.agents.index').'"',
+            'href="'.route('admin.couriers.index').'"',
+            'href="'.route('admin.attendance.index').'"',
+            'Lainnya',
+        ], false);
 
         // Tidak boleh ada tautan Kasir di bilah bawah untuk Staf
         $response->assertDontSee('href="'.route('admin.kasir.index').'"', false);

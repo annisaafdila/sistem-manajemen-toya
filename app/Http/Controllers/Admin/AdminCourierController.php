@@ -746,6 +746,14 @@ class AdminCourierController extends Controller
             $order->order_number
         );
 
+        if ($request->boolean('from_mobile')) {
+            return redirect()
+                ->route('admin.couriers.mobile', array_filter(['courier' => $assignedCourier]))
+                ->with('success', $assignedCourier
+                    ? "Pesanan {$order->order_number} sedang diantar oleh {$assignedCourier}."
+                    : "Status pesanan {$order->order_number} diperbarui.");
+        }
+
         return redirect()
             ->route('admin.couriers.index', ['tab' => 'tugas'])
             ->with('success', $assignedCourier
