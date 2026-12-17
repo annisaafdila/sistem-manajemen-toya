@@ -32,6 +32,8 @@
         padding: 20px 22px 18px;
         margin-bottom: 16px;
         box-shadow: 0 1px 2px rgba(15, 23, 42, 0.02);
+        min-width: 0;
+        max-width: 100%;
     }
     .dash-card-title {
         font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
@@ -132,12 +134,17 @@
     }
     .ie-bottom-grid {
         display: grid;
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 16px;
         align-items: stretch;
     }
+    .ie-bottom-grid > * {
+        min-width: 0;
+    }
     .ie-select {
         width: 100%;
+        max-width: 100%;
+        min-width: 0;
         height: 38px;
         padding: 0 12px;
         border: 1px solid #e2e8f0;
@@ -147,6 +154,7 @@
         font-family: inherit;
         font-size: 12.5px;
         font-weight: 500;
+        text-overflow: ellipsis;
     }
     .ie-select:focus {
         outline: none;
@@ -178,7 +186,61 @@
     }
     @media (max-width: 900px) {
         .ie-bottom-grid {
-            grid-template-columns: 1fr;
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+    @media (max-width: 768px) {
+        .dash-card {
+            padding: 14px 12px;
+        }
+        .ie-section-title {
+            font-size: 20px;
+        }
+        .ie-select,
+        #ieImportType,
+        #ieSpreadsheetFile {
+            width: 100% !important;
+            max-width: 100% !important;
+            box-sizing: border-box;
+        }
+        .ie-history-wrap {
+            overflow-x: visible !important;
+        }
+        table.ie-history-table {
+            width: 100% !important;
+            table-layout: fixed;
+        }
+        table.ie-history-table thead th,
+        table.ie-history-table tbody td {
+            padding: 8px 4px !important;
+            font-size: 11px !important;
+            white-space: normal !important;
+            word-break: break-word;
+            vertical-align: middle;
+        }
+        table.ie-history-table thead th:nth-child(1),
+        table.ie-history-table tbody td:nth-child(1) {
+            width: 42% !important;
+        }
+        table.ie-history-table thead th:nth-child(2),
+        table.ie-history-table tbody td:nth-child(2) {
+            width: 22% !important;
+        }
+        table.ie-history-table thead th:nth-child(3),
+        table.ie-history-table tbody td:nth-child(3) {
+            width: 14% !important;
+        }
+        table.ie-history-table thead th:nth-child(4),
+        table.ie-history-table tbody td:nth-child(4) {
+            width: 22% !important;
+        }
+        .ie-status-safe {
+            padding: 2px 6px !important;
+            font-size: 10px !important;
+        }
+        .ie-manage-action button {
+            padding: 3px 6px !important;
+            font-size: 10.5px !important;
         }
     }
 </style>
@@ -333,33 +395,33 @@
                 <option value="customers">Data pelanggan</option>
             </select>
 
-            <div id="ieBackupChecklist" style="display:flex;flex-direction:column;gap:8px;padding:10px 12px;background:#f8fbff;border:1px solid #dbeafe;border-radius:8px;">
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:6px;border-bottom:1px solid #dbeafe;">
+            <div id="ieBackupChecklist" style="display:flex;flex-direction:column;gap:8px;padding:10px 12px;background:#f8fbff;border:1px solid #dbeafe;border-radius:8px;min-width:0;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-bottom:6px;border-bottom:1px solid #dbeafe;">
                     <span style="font-size:11.5px;font-weight:700;color:#1e40af;">Pilih data yang ingin diunduh:</span>
-                    <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:#1d6fe8;cursor:pointer;margin:0;">
+                    <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:#1d6fe8;cursor:pointer;margin:0;white-space:nowrap;">
                         <input type="checkbox" id="ieCheckAllBackup" checked onchange="toggleAllBackupSheets(this.checked)">
                         <span>Pilih Semua</span>
                     </label>
                 </div>
-                <label style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:#0f172a;cursor:pointer;margin:0;">
-                    <input type="checkbox" id="ieCheckSales" checked onchange="syncExportDataForm()" style="margin-top:2px;">
-                    <span>
+                <label style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:#0f172a;cursor:pointer;margin:0;min-width:0;">
+                    <input type="checkbox" id="ieCheckSales" checked onchange="syncExportDataForm()" style="margin-top:2px;flex-shrink:0;">
+                    <span style="min-width:0;flex:1;">
                         <strong>Pesanan / Penjualan</strong>
-                        <span style="display:block;font-size:11px;color:#64748b;">Format 13 kolom: No, Tanggal, Customer ID, Nama, Kode &amp; Nama Barang, Qty, Harga Beli/Jual, Profit</span>
+                        <span style="display:block;font-size:11px;color:#64748b;line-height:1.35;">Format 13 kolom: No, Tanggal, Customer ID, Nama, Kode &amp; Nama Barang, Qty, Harga Beli/Jual, Profit</span>
                     </span>
                 </label>
-                <label style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:#0f172a;cursor:pointer;margin:0;">
-                    <input type="checkbox" id="ieCheckIncomes" checked onchange="syncExportDataForm()" style="margin-top:2px;">
-                    <span>
+                <label style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:#0f172a;cursor:pointer;margin:0;min-width:0;">
+                    <input type="checkbox" id="ieCheckIncomes" checked onchange="syncExportDataForm()" style="margin-top:2px;flex-shrink:0;">
+                    <span style="min-width:0;flex:1;">
                         <strong>Pemasukan Lain</strong>
-                        <span style="display:block;font-size:11px;color:#64748b;">No, Tanggal, Kategori, Keterangan, Metode Bayar, Nominal &amp; Total</span>
+                        <span style="display:block;font-size:11px;color:#64748b;line-height:1.35;">No, Tanggal, Kategori, Keterangan, Metode Bayar, Nominal &amp; Total</span>
                     </span>
                 </label>
-                <label style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:#0f172a;cursor:pointer;margin:0;">
-                    <input type="checkbox" id="ieCheckExpenses" checked onchange="syncExportDataForm()" style="margin-top:2px;">
-                    <span>
+                <label style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:#0f172a;cursor:pointer;margin:0;min-width:0;">
+                    <input type="checkbox" id="ieCheckExpenses" checked onchange="syncExportDataForm()" style="margin-top:2px;flex-shrink:0;">
+                    <span style="min-width:0;flex:1;">
                         <strong>Pengeluaran</strong>
-                        <span style="display:block;font-size:11px;color:#64748b;">No, Tanggal, Kategori, Keterangan, Metode Bayar, Nominal &amp; Total</span>
+                        <span style="display:block;font-size:11px;color:#64748b;line-height:1.35;">No, Tanggal, Kategori, Keterangan, Metode Bayar, Nominal &amp; Total</span>
                     </span>
                 </label>
             </div>
@@ -442,7 +504,7 @@
                 <div class="empty-state-text">Belum ada riwayat impor spreadsheet.</div>
             </div>
         @else
-            <div class="table-responsive" style="max-height:360px;overflow-y:auto;border:1px solid #f1f5f9;border-radius:8px;">
+            <div class="table-responsive ie-history-wrap" style="max-height:360px;overflow-y:auto;border:1px solid #f1f5f9;border-radius:8px;">
                 <table class="ie-history-table">
                     <thead style="position:sticky;top:0;background:#ffffff;z-index:2;box-shadow:0 1px 0 #eef2f6;">
                         <tr>
@@ -473,11 +535,11 @@
                                         {{ $typeBadge['label'] }}
                                     </span>
                                 </td>
-                                <td style="white-space:nowrap;color:#64748b;font-size:12px;">{{ $hist['date_label'] }}</td>
+                                <td style="color:#64748b;font-size:12px;">{{ $hist['date_label'] }}</td>
                                 <td style="text-align:right;font-variant-numeric:tabular-nums;font-weight:700;color:#0f172a;">
                                     {{ number_format((int) $hist['rows'], 0, ',', '.') }}
                                 </td>
-                                <td style="text-align:right;white-space:nowrap;">
+                                <td style="text-align:right;">
                                     <span class="ie-status-safe" style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:#ecfdf5;color:#15803d;">
                                         Tersimpan
                                     </span>
