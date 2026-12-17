@@ -10,7 +10,7 @@
     </div>
 </div>
 
-<div class="grid-2">
+<div style="max-width:680px;">
     <div class="card">
         <div class="card-header">
             <h2 class="card-title">Perbarui Data Akun & Password</h2>
@@ -50,33 +50,6 @@
 
             <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
         </form>
-    </div>
-
-    <div class="card">
-        <div class="card-header">
-            <h2 class="card-title">Hak Akses Peran Anda</h2>
-        </div>
-        <p style="font-size:13.5px;color:#475569;margin-bottom:14px;">
-            Sistem TOYA+ membagi hak akses menjadi dua tingkat peran untuk menjaga keamanan data operasional dan laporan keuangan:
-        </p>
-        <table class="admin-table">
-            <thead>
-                <tr>
-                    <th>Peran</th>
-                    <th>Cakupan Hak Akses</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td><strong>Owner</strong></td>
-                    <td>Semua modul operasional, Laporan Keuangan, Pengeluaran, Pengaturan Sistem, Kelola Akun, dan Backup Database.</td>
-                </tr>
-                <tr>
-                    <td><strong>Staff</strong></td>
-                    <td>Dashboard, Manajemen Pesanan, Input Pesanan Manual, Pelanggan, Produk & Area, serta Stok & Galon Pinjam (tanpa Laporan Keuangan & Pengaturan).</td>
-                </tr>
-            </tbody>
-        </table>
     </div>
 </div>
 @endsection
