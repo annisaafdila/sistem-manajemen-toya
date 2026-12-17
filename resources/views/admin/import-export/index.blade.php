@@ -292,8 +292,21 @@
 {{-- Baris Bawah 2 Kolom: Ekspor data & Riwayat impor --}}
 <div class="ie-bottom-grid">
     {{-- Kiri: Ekspor data --}}
+    @php
+        $nowMonth = (int) now()->month;
+        $nowYear = (int) now()->year;
+        $indoMonths = [
+            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+        ];
+        $thisMonthLabel = ($indoMonths[$nowMonth] ?? 'Bulan Ini').' '.$nowYear;
+    @endphp
     <div class="dash-card" style="margin-bottom:0;display:flex;flex-direction:column;">
-        <h2 class="dash-card-title" style="margin-bottom:14px;">Ekspor data</h2>
+        <h2 class="dash-card-title" style="margin-bottom:4px;">Ekspor &amp; Backup Excel</h2>
+        <p style="font-size:12px;color:#64748b;margin:0 0 14px 0;">
+            Unduh rekap pesanan dan pemasukan/pengeluaran dalam format Excel pembukuan TOYA+.
+        </p>
 
         <form id="dashExportDataForm"
               method="GET"
@@ -301,59 +314,73 @@
               data-no-loading
               onsubmit="return handleExportDataSubmit()"
               style="display:flex;flex-direction:column;gap:10px;flex:1;">
-            <input type="hidden" name="export_type" id="ieHiddenExportType" value="sales">
+            <input type="hidden" name="export_type" id="ieHiddenExportType" value="backup_toya">
             <input type="hidden" name="format" id="ieHiddenFormat" value="xlsx">
-            <input type="hidden" name="scope" id="ieHiddenScope" value="all">
-            <input type="hidden" name="month" id="ieHiddenMonth" value="">
-            <input type="hidden" name="year" id="ieHiddenYear" value="all">
-            <input type="hidden" name="date_from" id="ieHiddenDateFrom" value="all">
-            <input type="hidden" name="date_to" id="ieHiddenDateTo" value="all">
+            <input type="hidden" name="scope" id="ieHiddenScope" value="this_month">
+            <input type="hidden" name="month" id="ieHiddenMonth" value="{{ $nowMonth }}">
+            <input type="hidden" name="year" id="ieHiddenYear" value="{{ $nowYear }}">
+            <input type="hidden" name="date_from" id="ieHiddenDateFrom" value="{{ now()->startOfMonth()->toDateString() }}">
+            <input type="hidden" name="date_to" id="ieHiddenDateTo" value="{{ now()->endOfMonth()->toDateString() }}">
+            <input type="hidden" name="include_sales" id="ieHiddenIncludeSales" value="1">
+            <input type="hidden" name="include_cashflow" id="ieHiddenIncludeCashflow" value="1">
 
             <select id="ieExportDataset" class="ie-select" onchange="syncExportDataForm()" aria-label="Pilih jenis data ekspor">
-                <option value="sales" selected>Transaksi penjualan</option>
-                <option value="cashflow">Semua transaksi (Pemasukan &amp; Pengeluaran)</option>
+                <option value="backup_toya" selected>Backup Excel Format TOYA+ (Pesanan &amp; Arus Kas)</option>
+                <option value="sales">Transaksi penjualan (Laporan Pivot)</option>
+                <option value="cashflow">Semua transaksi (Pemasukan &amp; Pengeluaran Pivot)</option>
                 <option value="expenses">Pengeluaran operasional</option>
                 <option value="customers">Data pelanggan</option>
             </select>
 
+            <div id="ieBackupChecklist" style="display:flex;flex-direction:column;gap:7px;padding:10px 12px;background:#f8fbff;border:1px solid #dbeafe;border-radius:8px;">
+                <div style="font-size:11.5px;font-weight:700;color:#1e40af;">Pilih sheet yang ingin diunduh:</div>
+                <label style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:#0f172a;cursor:pointer;margin:0;">
+                    <input type="checkbox" id="ieCheckSales" checked onchange="syncExportDataForm()" style="margin-top:2px;">
+                    <span>
+                        <strong>Pesanan / Penjualan</strong>
+                        <span style="display:block;font-size:11px;color:#64748b;">No, Tanggal, Customer ID, Nama Customer, Kode &amp; Nama Barang, Qty, Harga Beli/Jual, Profit</span>
+                    </span>
+                </label>
+                <label style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:#0f172a;cursor:pointer;margin:0;">
+                    <input type="checkbox" id="ieCheckCashflow" checked onchange="syncExportDataForm()" style="margin-top:2px;">
+                    <span>
+                        <strong>Pemasukan &amp; Pengeluaran</strong>
+                        <span style="display:block;font-size:11px;color:#64748b;">Rekap pemasukan penjualan, pemasukan lain, pengeluaran operasional &amp; saldo bersih</span>
+                    </span>
+                </label>
+            </div>
+
             <select id="ieExportScope" class="ie-select" onchange="syncExportDataForm()" aria-label="Pilih cakupan periode ekspor">
-                <option value="all" selected>Semua Data (Keseluruhan Riwayat)</option>
+                <option value="this_month" selected>Bulan Ini ({{ $thisMonthLabel }})</option>
+                <option value="month">Pilih Bulan Tertentu...</option>
                 <option value="year">Tahun Tertentu</option>
-                <option value="month">Bulan Tertentu...</option>
+                <option value="all">Semua Data (Keseluruhan Riwayat)</option>
             </select>
 
-            <select id="ieExportMonth" class="ie-select" onchange="syncExportDataForm()" style="display:none;" aria-label="Pilih bulan ekspor">
-                <option value="1">Januari</option>
-                <option value="2">Februari</option>
-                <option value="3">Maret</option>
-                <option value="4">April</option>
-                <option value="5">Mei</option>
-                <option value="6">Juni</option>
-                <option value="7">Juli</option>
-                <option value="8">Agustus</option>
-                <option value="9">September</option>
-                <option value="10">Oktober</option>
-                <option value="11" selected>November</option>
-                <option value="12">Desember</option>
-            </select>
+            <div id="iePeriodSubRow" style="display:none;grid-template-columns:1fr 1fr;gap:8px;">
+                <select id="ieExportMonth" class="ie-select" onchange="syncExportDataForm()" aria-label="Pilih bulan ekspor">
+                    @foreach($indoMonths as $mNum => $mName)
+                        <option value="{{ $mNum }}" {{ $mNum === $nowMonth ? 'selected' : '' }}>{{ $mName }}</option>
+                    @endforeach
+                </select>
 
-            <select id="ieExportYear" class="ie-select" onchange="syncExportDataForm()" style="display:none;" aria-label="Pilih tahun ekspor">
-                <option value="all" selected>Semua Tahun</option>
-                @foreach($availableYears as $yr)
-                    <option value="{{ $yr }}">
-                        Tahun {{ $yr }}
-                    </option>
-                @endforeach
-            </select>
+                <select id="ieExportYear" class="ie-select" onchange="syncExportDataForm()" aria-label="Pilih tahun ekspor">
+                    @foreach($availableYears as $yr)
+                        <option value="{{ $yr }}" {{ (int) $yr === $nowYear ? 'selected' : '' }}>
+                            Tahun {{ $yr }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
 
             <select id="ieExportFormat" class="ie-select" onchange="syncExportDataForm()" aria-label="Format file ekspor">
-                <option value="xlsx" selected>Excel (.xlsx — Data &amp; Laporan Pivot)</option>
+                <option value="xlsx" selected>Excel (.xlsx — Siap Backup &amp; Pembukuan)</option>
                 <option value="csv">Spreadsheet (.csv — Kompatibel Excel)</option>
             </select>
 
             <div style="margin-top:4px;">
-                <button type="submit" class="ie-primary-btn">
-                    Unduh
+                <button type="submit" id="ieBtnDownloadExport" class="ie-primary-btn">
+                    Unduh Backup Excel (.xlsx)
                 </button>
             </div>
         </form>
@@ -684,20 +711,62 @@
         const yearHiddenEl = document.getElementById('ieHiddenYear');
         const fromEl = document.getElementById('ieHiddenDateFrom');
         const toEl = document.getElementById('ieHiddenDateTo');
+        const incSalesHidden = document.getElementById('ieHiddenIncludeSales');
+        const incCashHidden = document.getElementById('ieHiddenIncludeCashflow');
+        const checklistBox = document.getElementById('ieBackupChecklist');
+        const checkSales = document.getElementById('ieCheckSales');
+        const checkCash = document.getElementById('ieCheckCashflow');
+        const periodSubRow = document.getElementById('iePeriodSubRow');
+        const dlBtn = document.getElementById('ieBtnDownloadExport');
         if (!datasetEl || !yearEl || !form) return;
 
         const dataset = datasetEl.value;
-        const scope = scopeEl ? scopeEl.value : 'all';
-        const month = monthEl ? monthEl.value : '1';
-        const year = yearEl.value;
+        const isBackupToya = dataset === 'backup_toya';
+        const scope = scopeEl ? scopeEl.value : 'this_month';
+        const now = new Date();
+        const curMonth = now.getMonth() + 1;
+        const curYear = now.getFullYear();
+        const month = scope === 'this_month' ? String(curMonth) : (monthEl ? monthEl.value : String(curMonth));
+        const year = scope === 'this_month' ? String(curYear) : yearEl.value;
 
-        if (formatEl && formatHiddenEl) {
-            formatHiddenEl.value = formatEl.value;
+        if (checklistBox) {
+            checklistBox.style.display = isBackupToya ? 'flex' : 'none';
+        }
+        if (checkSales && incSalesHidden) {
+            incSalesHidden.value = checkSales.checked ? '1' : '0';
+        }
+        if (checkCash && incCashHidden) {
+            incCashHidden.value = checkCash.checked ? '1' : '0';
+        }
+        if (formatEl) {
+            if (isBackupToya) {
+                formatEl.value = 'xlsx';
+                formatEl.style.display = 'none';
+            } else {
+                formatEl.style.display = 'block';
+            }
+        }
+        if (formatHiddenEl) {
+            formatHiddenEl.value = isBackupToya ? 'xlsx' : (formatEl ? formatEl.value : 'xlsx');
+        }
+        if (dlBtn) {
+            dlBtn.textContent = isBackupToya ? 'Unduh Backup Excel (.xlsx)' : 'Unduh';
         }
 
-        if (scopeEl && monthEl) {
-            monthEl.style.display = scope === 'month' && dataset !== 'customers' ? 'block' : 'none';
-            yearEl.style.display = scope === 'year' && dataset !== 'customers' ? 'block' : 'none';
+        if (periodSubRow && monthEl) {
+            if (dataset === 'customers' || scope === 'all' || scope === 'this_month') {
+                periodSubRow.style.display = 'none';
+            } else if (scope === 'month') {
+                periodSubRow.style.display = 'grid';
+                periodSubRow.style.gridTemplateColumns = '1fr 1fr';
+                monthEl.style.display = 'block';
+                yearEl.style.display = 'block';
+            } else {
+                periodSubRow.style.display = 'grid';
+                periodSubRow.style.gridTemplateColumns = '1fr';
+                monthEl.style.display = 'none';
+                yearEl.style.display = 'block';
+            }
         }
 
         if (dataset === 'customers') {
@@ -718,17 +787,16 @@
             form.action = '{{ route('admin.reports.export') }}';
             if (typeEl) typeEl.value = dataset;
 
-            if (scopeHiddenEl) scopeHiddenEl.value = scope;
-            if (monthHiddenEl) monthHiddenEl.value = scope === 'month' ? month : '';
-            if (yearHiddenEl) yearHiddenEl.value = year;
+            if (scopeHiddenEl) scopeHiddenEl.value = scope === 'this_month' ? 'month' : scope;
+            if (monthHiddenEl) monthHiddenEl.value = (scope === 'month' || scope === 'this_month') ? month : '';
+            if (yearHiddenEl) yearHiddenEl.value = scope === 'all' ? 'all' : year;
 
-            if (scope === 'all' || year === 'all') {
+            if (scope === 'all') {
                 if (fromEl) fromEl.value = 'all';
                 if (toEl) toEl.value = 'all';
-                if (yearHiddenEl && year === 'all') yearHiddenEl.value = 'all';
-            } else if (scope === 'month') {
+            } else if (scope === 'month' || scope === 'this_month') {
                 const padMonth = String(month).padStart(2, '0');
-                const lastDay = new Date(year, month, 0).getDate();
+                const lastDay = new Date(Number(year), Number(month), 0).getDate();
                 if (fromEl) fromEl.value = year + '-' + padMonth + '-01';
                 if (toEl) toEl.value = year + '-' + padMonth + '-' + String(lastDay).padStart(2, '0');
             } else {
@@ -743,6 +811,13 @@
     });
 
     function handleExportDataSubmit() {
+        const datasetEl = document.getElementById('ieExportDataset');
+        const checkSales = document.getElementById('ieCheckSales');
+        const checkCash = document.getElementById('ieCheckCashflow');
+        if (datasetEl && datasetEl.value === 'backup_toya' && checkSales && checkCash && !checkSales.checked && !checkCash.checked) {
+            alert('Pilih minimal satu sheet (Pesanan atau Pemasukan & Pengeluaran) terlebih dahulu.');
+            return false;
+        }
         syncExportDataForm();
         return true;
     }

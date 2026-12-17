@@ -5,6 +5,8 @@ namespace App\Support;
 use App\Models\ActivityLog;
 use App\Models\Customer;
 use App\Models\Expense;
+use App\Models\Income;
+use App\Models\InventoryItem;
 use App\Models\Order;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -105,6 +107,330 @@ class ToyaExcelReportBuilder
         );
 
         return XlsxWorkbookExporter::streamDownload($filename, $sheets);
+    }
+
+    /**
+     * Mengekspor workbook backup Excel (.xlsx) dengan format resmi TOYA+:
+     * Sheet 1: Pesanan Penjualan (13 kolom: No, Tanggal, Customer ID, Nama Customer, Kode Barang, Nama Barang, Qty, Satuan, Harga Beli, Harga Jual, Total Harga Beli, Total Harga Jual, Total Profit)
+     * Sheet 2: Pemasukan & Pengeluaran (Arus Kas bulanan/periode).
+     */
+    public static function downloadBackupWorkbook(
+        bool $includeSales,
+        bool $includeCashflow,
+        string $dateFrom,
+        string $dateTo
+    ): StreamedResponse {
+        if (! $includeSales && ! $includeCashflow) {
+            $includeSales = true;
+        }
+
+        $isAll = empty($dateFrom) || empty($dateTo) || $dateFrom === 'all' || $dateTo === 'all';
+        $sheets = [];
+
+        if ($includeSales) {
+            $sheets[] = self::buildToyaSalesBackupSheet($isAll, $dateFrom, $dateTo);
+        }
+
+        if ($includeCashflow) {
+            $sheets[] = self::buildToyaCashflowBackupSheet($isAll, $dateFrom, $dateTo);
+        }
+
+        $partLabel = ($includeSales && $includeCashflow)
+            ? 'pesanan-dan-arus-kas'
+            : ($includeSales ? 'pesanan' : 'pemasukan-pengeluaran');
+        $dateSuffix = $isAll ? 'semua-data' : "{$dateFrom}-sd-{$dateTo}";
+        $filename = "backup-toya-{$partLabel}-{$dateSuffix}.xlsx";
+
+        $periodLog = $isAll ? 'Semua Data' : "{$dateFrom} s/d {$dateTo}";
+        ActivityLog::record(
+            'laporan',
+            'Ekspor Backup Excel TOYA+',
+            "Mengunduh backup Excel ({$partLabel}) periode {$periodLog}"
+        );
+
+        return XlsxWorkbookExporter::streamDownload($filename, $sheets);
+    }
+
+    /**
+     * Sheet Pesanan Penjualan dengan format 13 kolom standar pembukuan TOYA+.
+     *
+     * @return array<string, mixed>
+     */
+    private static function buildToyaSalesBackupSheet(bool $isAll, string $dateFrom, string $dateTo): array
+    {
+        $orderQuery = Order::with(['customer', 'items'])
+            ->whereNotIn('status', ['dibatalkan', 'menunggu_konfirmasi']);
+
+        if (! $isAll) {
+            $orderQuery->whereDate('created_at', '>=', $dateFrom)
+                ->whereDate('created_at', '<=', $dateTo);
+        }
+
+        $orders = $orderQuery->orderBy('created_at')->orderBy('id')->get();
+
+        $invByCode = collect();
+        $invBySellingPrice = collect();
+        if (Schema::hasTable('inventory_items')) {
+            $invItems = InventoryItem::all();
+            $invByCode = $invItems->keyBy(fn ($it): string => strtoupper(trim((string) $it->code)));
+            $invBySellingPrice = $invItems->keyBy(fn ($it): int => (int) $it->selling_price);
+        }
+
+        $headers = [
+            'No',
+            'Tanggal',
+            'Customer ID',
+            'Nama Customer',
+            'Kode Barang',
+            'Nama Barang',
+            'Qty',
+            'Satuan',
+            'Harga Beli',
+            'Harga Jual',
+            'Total Harga Beli',
+            'Total Harga Jual',
+            'Total Profit',
+        ];
+
+        $sheetRows = [
+            array_map(fn (string $h): array => ['v' => $h, 's' => 1], $headers),
+        ];
+
+        $no = 0;
+        foreach ($orders as $ord) {
+            $no++;
+            $dtStr = $ord->created_at ? $ord->created_at->format('d/m/Y') : '-';
+            $customerCode = (string) ($ord->customer?->customer_code ?: '-');
+            $customerName = (string) ($ord->customer?->name ?: $ord->customer_name ?: '-');
+            $qty = max(1, (int) $ord->quantity);
+            $totalSell = (int) $ord->total;
+            $unitSell = (int) ($ord->unit_price > 0 ? $ord->unit_price : ($qty > 0 ? round($totalSell / $qty) : 0));
+
+            $firstItem = $ord->items->first();
+            $itemCode = '';
+            $itemName = '';
+            $unitBuy = 2000;
+
+            if ($firstItem && str_starts_with(strtoupper((string) $firstItem->product_code), 'TY-')) {
+                $itemCode = strtoupper(trim((string) $firstItem->product_code));
+                $matchedInv = $invByCode->get($itemCode);
+                $itemName = (string) ($matchedInv?->name ?: $firstItem->product_name);
+                $unitBuy = $matchedInv ? (int) $matchedInv->purchase_price : (str_starts_with($itemCode, 'TY-2') ? 38000 : 2000);
+            } else {
+                $matchedInv = $invBySellingPrice->get($unitSell);
+                if ($matchedInv) {
+                    $itemCode = strtoupper((string) $matchedInv->code);
+                    $itemName = (string) $matchedInv->name;
+                    $unitBuy = (int) $matchedInv->purchase_price;
+                } elseif ($ord->product_type === 'galon_baru') {
+                    $itemCode = 'TY-203';
+                    $itemName = 'Galon + Air Isi Ulang Toya+';
+                    $unitBuy = 38000;
+                } else {
+                    $kPrice = $unitSell >= 1000 ? ((int) round($unitSell / 1000)).'k' : (string) $unitSell;
+                    $itemCode = match ($unitSell) {
+                        7000 => 'TY-101',
+                        6000 => 'TY-102',
+                        5000 => 'TY-103',
+                        8000 => 'TY-104',
+                        default => 'TY-101',
+                    };
+                    $itemName = "Air Isi Ulang Toya+ {$kPrice}";
+                    $unitBuy = $unitSell === 0 ? 0 : 2000;
+                }
+            }
+
+            $totalBuy = $qty * $unitBuy;
+            $profit = $totalSell - $totalBuy;
+
+            $sheetRows[] = [
+                ['v' => $no, 'type' => 'n', 's' => 14],
+                ['v' => $dtStr, 's' => 14],
+                ['v' => $customerCode, 's' => 2],
+                ['v' => $customerName, 's' => 2],
+                ['v' => $itemCode, 's' => 14],
+                ['v' => $itemName, 's' => 2],
+                ['v' => $qty, 'type' => 'n', 's' => 14],
+                ['v' => 'Galon', 's' => 14],
+                ['v' => $unitBuy, 'type' => 'n', 's' => 12],
+                ['v' => $unitSell, 'type' => 'n', 's' => 12],
+                ['v' => $totalBuy, 'type' => 'n', 's' => 12],
+                ['v' => $totalSell, 'type' => 'n', 's' => 12],
+                ['v' => $profit, 'type' => 'n', 's' => 12],
+            ];
+        }
+
+        $lastDataRow = max(2, count($sheetRows));
+        if ($no > 0) {
+            $sheetRows[] = [
+                ['v' => '', 's' => 4],
+                ['v' => 'TOTAL', 's' => 4],
+                ['v' => '', 's' => 4],
+                ['v' => $no.' transaksi', 's' => 4],
+                ['v' => '', 's' => 4],
+                ['v' => '', 's' => 4],
+                ['f' => "SUM(G2:G{$lastDataRow})", 's' => 5],
+                ['v' => 'Galon', 's' => 4],
+                ['v' => '', 's' => 4],
+                ['v' => '', 's' => 4],
+                ['f' => "SUM(K2:K{$lastDataRow})", 's' => 13],
+                ['f' => "SUM(L2:L{$lastDataRow})", 's' => 13],
+                ['f' => "SUM(M2:M{$lastDataRow})", 's' => 13],
+            ];
+        }
+
+        return [
+            'name' => 'Pesanan Penjualan',
+            'freeze_row' => 1,
+            'auto_filter' => "A1:M{$lastDataRow}",
+            'col_widths' => [6, 13, 14, 24, 14, 28, 8, 10, 14, 14, 17, 17, 16],
+            'rows' => $sheetRows,
+        ];
+    }
+
+    /**
+     * Sheet Pemasukan & Pengeluaran (Arus Kas) periode terpilih.
+     *
+     * @return array<string, mixed>
+     */
+    private static function buildToyaCashflowBackupSheet(bool $isAll, string $dateFrom, string $dateTo): array
+    {
+        $entries = [];
+
+        // 1. Pemasukan dari penjualan (lunas / dibayar)
+        $orderQuery = Order::with('customer')
+            ->whereNotIn('status', ['dibatalkan', 'menunggu_konfirmasi']);
+        if (! $isAll) {
+            $orderQuery->whereDate('created_at', '>=', $dateFrom)
+                ->whereDate('created_at', '<=', $dateTo);
+        }
+        foreach ($orderQuery->orderBy('created_at')->orderBy('id')->get() as $ord) {
+            $paid = max(0, (int) $ord->total - (int) $ord->remainingReceivable());
+            if ($paid <= 0) {
+                continue;
+            }
+            $dt = $ord->created_at ?: now();
+            $custName = (string) ($ord->customer?->name ?: $ord->customer_name ?: '-');
+            $entries[] = [
+                'sort' => $dt->format('Y-m-d H:i:s'),
+                'date' => $dt->format('d/m/Y'),
+                'kind' => 'Pemasukan',
+                'category' => 'Penjualan Galon',
+                'desc' => "{$custName} ({$ord->quantity} galon)",
+                'method' => $ord->paymentMethodLabel(),
+                'in' => $paid,
+                'out' => 0,
+            ];
+        }
+
+        // 2. Pemasukan lain (incomes)
+        if (Schema::hasTable('incomes')) {
+            $incQuery = Income::query();
+            if (! $isAll) {
+                $incQuery->whereDate('income_date', '>=', $dateFrom)
+                    ->whereDate('income_date', '<=', $dateTo);
+            }
+            foreach ($incQuery->orderBy('income_date')->orderBy('id')->get() as $inc) {
+                $dt = $inc->income_date ?: now();
+                $entries[] = [
+                    'sort' => $dt->format('Y-m-d 12:00:00'),
+                    'date' => $dt->format('d/m/Y'),
+                    'kind' => 'Pemasukan',
+                    'category' => (string) ($inc->category ?: 'Pemasukan Lain'),
+                    'desc' => (string) ($inc->description ?: '-'),
+                    'method' => ucfirst((string) ($inc->payment_method ?: 'Tunai')),
+                    'in' => (int) $inc->amount,
+                    'out' => 0,
+                ];
+            }
+        }
+
+        // 3. Pengeluaran operasional (expenses)
+        if (Schema::hasTable('expenses')) {
+            $expQuery = Expense::query();
+            if (! $isAll) {
+                $expQuery->whereDate('expense_date', '>=', $dateFrom)
+                    ->whereDate('expense_date', '<=', $dateTo);
+            }
+            foreach ($expQuery->orderBy('expense_date')->orderBy('id')->get() as $exp) {
+                $dt = $exp->expense_date ?: now();
+                $entries[] = [
+                    'sort' => $dt->format('Y-m-d 23:59:59'),
+                    'date' => $dt->format('d/m/Y'),
+                    'kind' => 'Pengeluaran',
+                    'category' => $exp->categoryLabel(),
+                    'desc' => (string) ($exp->description ?: $exp->categoryLabel()),
+                    'method' => ucfirst((string) ($exp->payment_method ?: 'Tunai')),
+                    'in' => 0,
+                    'out' => (int) $exp->amount,
+                ];
+            }
+        }
+
+        usort($entries, fn (array $a, array $b): int => strcmp($a['sort'], $b['sort']));
+
+        $headers = [
+            'No',
+            'Tanggal',
+            'Jenis',
+            'Kategori',
+            'Keterangan',
+            'Metode Bayar',
+            'Pemasukan',
+            'Pengeluaran',
+        ];
+
+        $sheetRows = [
+            array_map(fn (string $h): array => ['v' => $h, 's' => 1], $headers),
+        ];
+
+        $no = 0;
+        foreach ($entries as $e) {
+            $no++;
+            $sheetRows[] = [
+                ['v' => $no, 'type' => 'n', 's' => 14],
+                ['v' => $e['date'], 's' => 14],
+                ['v' => $e['kind'], 's' => 14],
+                ['v' => $e['category'], 's' => 2],
+                ['v' => $e['desc'], 's' => 2],
+                ['v' => $e['method'], 's' => 14],
+                ['v' => $e['in'], 'type' => 'n', 's' => 12],
+                ['v' => $e['out'], 'type' => 'n', 's' => 12],
+            ];
+        }
+
+        $lastDataRow = max(2, count($sheetRows));
+        if ($no > 0) {
+            $totalRowNum = $lastDataRow + 1;
+            $sheetRows[] = [
+                ['v' => '', 's' => 4],
+                ['v' => 'TOTAL', 's' => 4],
+                ['v' => '', 's' => 4],
+                ['v' => $no.' catatan', 's' => 4],
+                ['v' => '', 's' => 4],
+                ['v' => '', 's' => 4],
+                ['f' => "SUM(G2:G{$lastDataRow})", 's' => 13],
+                ['f' => "SUM(H2:H{$lastDataRow})", 's' => 13],
+            ];
+            $sheetRows[] = [
+                ['v' => '', 's' => 4],
+                ['v' => 'SALDO BERSIH', 's' => 4],
+                ['v' => '', 's' => 4],
+                ['v' => 'Pemasukan - Pengeluaran', 's' => 4],
+                ['v' => '', 's' => 4],
+                ['v' => '', 's' => 4],
+                ['f' => "G{$totalRowNum}-H{$totalRowNum}", 's' => 13],
+                ['v' => '', 's' => 4],
+            ];
+        }
+
+        return [
+            'name' => 'Pemasukan & Pengeluaran',
+            'freeze_row' => 1,
+            'auto_filter' => "A1:H{$lastDataRow}",
+            'col_widths' => [6, 13, 14, 24, 34, 15, 17, 17],
+            'rows' => $sheetRows,
+        ];
     }
 
     /**
