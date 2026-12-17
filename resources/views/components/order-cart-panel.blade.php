@@ -1124,8 +1124,36 @@
                         </label>
                     </div>
 
-                    <div class="toya-payment-box" id="transferInfoBox">
-                        <strong>Rekening {{ $bankInfo['bank_name'] }}:</strong> {{ $bankInfo['account_number'] }} a.n. <strong>{{ $bankInfo['account_holder'] }}</strong>. Bukti transfer bisa dikirim via chat WhatsApp.
+                    <div class="toya-payment-box" id="transferInfoBox" style="padding:12px 14px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                            <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+                                <div style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;background:#ffffff;border:1.5px solid #0e2744;border-radius:8px;flex-shrink:0;">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0e2744" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                                        <line x1="2" y1="10" x2="22" y2="10"></line>
+                                    </svg>
+                                    <span style="font-weight:800;font-size:13px;color:#0e2744;letter-spacing:0.3px;">{{ strtoupper($bankInfo['bank_name']) }}</span>
+                                </div>
+                                <div style="min-width:0;">
+                                    <div style="font-size:10.5px;font-weight:700;color:#64748b;letter-spacing:0.4px;text-transform:uppercase;">BANK {{ strtoupper($bankInfo['bank_name']) }}</div>
+                                    <div id="toyaTransferAccountNum" style="font-size:15.5px;font-weight:800;color:#0f172a;letter-spacing:0.4px;font-variant-numeric:tabular-nums;line-height:1.25;margin:2px 0;">{{ $bankInfo['account_number'] }}</div>
+                                    <div style="font-size:11.5px;color:#475569;font-weight:500;">a.n {{ $bankInfo['account_holder'] }}</div>
+                                </div>
+                            </div>
+                            <button type="button"
+                                    id="btnCopyBankAccount"
+                                    onclick="(function(btn){ const txt = '{{ preg_replace('/[^0-9A-Za-z]/', '', (string) $bankInfo['account_number']) }}'; const done = () => { const orig = btn.innerHTML; btn.innerHTML = '&#10003; Tersalin'; btn.style.background = '#15803d'; setTimeout(() => { btn.innerHTML = orig; btn.style.background = '#1e293b'; }, 1800); }; if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(done).catch(done); } else { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); done(); } })(this)"
+                                    style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;background:#1e293b;color:#ffffff;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;flex-shrink:0;transition:background 0.15s ease;">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                </svg>
+                                <span>Salin</span>
+                            </button>
+                        </div>
+                        <div style="font-size:11.5px;color:#64748b;margin-top:8px;padding-top:7px;border-top:1px dashed #e2e8f0;">
+                            Bukti transfer bisa dikirim via chat WhatsApp.
+                        </div>
                     </div>
                     <div class="toya-payment-box" id="qrisInfoBox">
                         <strong>Pembayaran QRIS:</strong> Kode QRIS TOYA+ tampil setelah pesanan disimpan. Bukti pembayaran bisa dikirim via WhatsApp.

@@ -230,9 +230,9 @@ class Order extends Model
     public static function bankInfo(): array
     {
         return [
-            'bank_name' => (string) Setting::getValue('bank_name', env('TOYA_BANK_NAME', 'BCA')),
-            'account_number' => (string) Setting::getValue('bank_account', env('TOYA_BANK_ACCOUNT', '1234567890')),
-            'account_holder' => (string) Setting::getValue('bank_holder', env('TOYA_BANK_HOLDER', 'TOYA+ Air Minum')),
+            'bank_name' => (string) Setting::getValue('bank_name', env('TOYA_BANK_NAME', 'BRI')),
+            'account_number' => (string) Setting::getValue('bank_account', env('TOYA_BANK_ACCOUNT', '010601088448505')),
+            'account_holder' => (string) Setting::getValue('bank_holder', env('TOYA_BANK_HOLDER', 'Via Via Anggraeni')),
         ];
     }
 
