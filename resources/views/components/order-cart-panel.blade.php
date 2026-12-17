@@ -1136,12 +1136,8 @@
                         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
                             <div style="display:flex;align-items:center;gap:12px;min-width:0;">
                                 @if(str_contains($bankCodeUpper, 'BCA'))
-                                    <div style="display:inline-flex;align-items:center;gap:6px;padding:6px 11px;background:#ffffff;border:1.5px solid #bfdbfe;border-radius:9px;flex-shrink:0;" aria-label="Logo BCA">
-                                        <svg width="22" height="20" viewBox="0 0 36 32" fill="none" aria-hidden="true">
-                                            <circle cx="18" cy="16" r="13" stroke="#005DAA" stroke-width="2.4" fill="#eff6ff"/>
-                                            <path d="M18 6.5C15.5 10 15.5 22 18 25.5M18 6.5C20.5 10 20.5 22 18 25.5M8.5 16C12 13.5 24 13.5 27.5 16M8.5 16C12 18.5 24 18.5 27.5 16" stroke="#005DAA" stroke-width="1.8" stroke-linecap="round"/>
-                                        </svg>
-                                        <span style="font-family:'Plus Jakarta Sans','Inter',sans-serif;font-weight:900;font-style:italic;font-size:17px;color:#005DAA;letter-spacing:-0.4px;line-height:1;">BCA</span>
+                                    <div style="display:inline-flex;align-items:center;justify-content:center;padding:6px 10px;background:#ffffff;border:1.5px solid #bfdbfe;border-radius:9px;flex-shrink:0;">
+                                        <img src="{{ asset('images/logo-bca.png') }}" alt="Logo BCA" style="height:26px;width:auto;display:block;object-fit:contain;">
                                     </div>
                                 @elseif(str_contains($bankCodeUpper, 'BRI'))
                                     <div style="display:inline-flex;align-items:center;gap:6px;padding:6px 11px;background:#ffffff;border:1.5px solid #bfdbfe;border-radius:9px;flex-shrink:0;" aria-label="Logo BRI">
