@@ -117,13 +117,42 @@
         line-height: 1.2;
     }
 
-    /* Tabs Bar */
+    /* Tabs + Inline Period Toolbar */
+    .courier-toolbar-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+    }
     .courier-tabs-row {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 6px;
         flex-wrap: wrap;
-        margin-bottom: 16px;
+    }
+    .courier-period-inline {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+    .courier-period-inline select {
+        height: 34px;
+        padding: 0 26px 0 10px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        background: #ffffff;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: #1e293b;
+        cursor: pointer;
+    }
+    .courier-period-inline select:focus {
+        outline: none;
+        border-color: #1d6fe8;
     }
     .courier-tab-pill {
         display: inline-flex;
@@ -420,23 +449,18 @@
             padding: 6px 10px;
             height: 34px;
         }
-        .courier-period-sticky {
-            padding: 9px 10px;
+        .courier-toolbar-row {
+            gap: 8px;
+        }
+        .courier-period-inline {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 6px;
         }
-        .courier-period-sticky > div:first-of-type {
+        .courier-period-inline select {
             width: 100%;
-            display: grid !important;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 6px !important;
-        }
-        .courier-period-sticky > div:first-of-type > span {
-            grid-column: 1 / -1;
-            font-size: 12px !important;
-        }
-        .courier-period-sticky select {
-            width: 100%;
-            min-width: 0 !important;
+            min-width: 0;
             font-size: 12px;
         }
         .courier-filter-bar {
@@ -615,8 +639,8 @@
 {{-- Header Halaman --}}
 <div class="courier-header">
     <div>
-        <h1 class="courier-heading">Pengantar &amp; Staff</h1>
-        <p class="courier-subtitle">Kelola tim pengantar galon, pembagian tugas antar harian, dan pencocokan uang COD.</p>
+        <h1 class="courier-heading">Pengantar</h1>
+        <p class="courier-subtitle">Kelola tim pengantar, antrean antar, upah, dan rekap COD.</p>
     </div>
 
     <div class="courier-header-actions">
@@ -625,19 +649,12 @@
                 <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
                 <line x1="12" y1="18" x2="12.01" y2="18"></line>
             </svg>
-            <span>Buka Mode HP Kurir</span>
+            <span>Mode HP Kurir</span>
         </a>
 
         @if(! $isManagerReadOnly)
-            <a href="{{ route('admin.couriers.whatsapp-manifest', ['courier' => 'Eko', 'date' => now()->toDateString()]) }}" target="_blank" class="btn-action-outline" title="Kirim daftar pesanan antar hari ini ke WhatsApp kurir" style="color:#166534;border-color:#86efac;background:#f0fdf4;font-weight:600;">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm.01 1.67c4.54 0 8.24 3.7 8.24 8.24 0 2.2-.86 4.28-2.42 5.84-1.56 1.56-3.64 2.42-5.84 2.42-1.44 0-2.86-.38-4.12-1.13l-.3-.18-3.06.8.82-2.98-.19-.31a8.18 8.18 0 0 1-1.25-4.46c0-4.54 3.7-8.24 8.24-8.24zm-3.61 4.15c-.2 0-.44.07-.67.33-.23.26-.88.86-.88 2.1s.9 2.44 1.02 2.61c.13.16 1.74 2.76 4.28 3.79.61.24 1.08.39 1.45.51.61.2 1.17.17 1.61.1.49-.07 1.52-.62 1.73-1.22.21-.6.21-1.12.15-1.22-.06-.11-.23-.17-.48-.3s-1.52-.75-1.75-.84c-.24-.08-.41-.13-.58.13-.17.26-.67.84-.82 1.01-.15.17-.3.19-.55.07-.25-.13-1.07-.39-2.03-1.25-.75-.67-1.26-1.5-1.41-1.75-.15-.26-.02-.39.11-.52.11-.11.25-.3.38-.44.13-.15.17-.26.25-.43.08-.17.04-.33-.02-.46-.06-.13-.58-1.41-.8-1.93-.21-.51-.43-.44-.59-.45l-.5-.01z"/>
-                </svg>
-                <span>Kirim Kurir</span>
-            </a>
-
             <button type="button" class="btn-action-primary" onclick="openCreateCourierModal()">
-                + Tambah staff / pengantar
+                + Tambah Pengantar
             </button>
         @endif
     </div>
@@ -658,65 +675,24 @@
             : ($monthOptions[$selectedMonth] ?? $selectedMonth).' '.$selectedYear);
 @endphp
 
-{{-- Filter Periode Global (di atas 4 kartu KPI, sticky saat scroll) --}}
-<form action="{{ route('admin.couriers.index') }}" method="GET" class="courier-period-sticky">
-    <input type="hidden" name="tab" value="{{ $activeTab }}">
-    @if(request('q'))<input type="hidden" name="q" value="{{ request('q') }}">@endif
-    @if(request('role'))<input type="hidden" name="role" value="{{ request('role') }}">@endif
-    @if(request('status'))<input type="hidden" name="status" value="{{ request('status') }}">@endif
-    @if(request('queue'))<input type="hidden" name="queue" value="{{ request('queue') }}">@endif
-    @if(request('courier'))<input type="hidden" name="courier" value="{{ request('courier') }}">@endif
-
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span style="font-size:13px;font-weight:700;color:#0f172a;">Periode:</span>
-
-        <select name="month" class="courier-input" style="height:36px;" onchange="this.form.submit()" title="Filter periode bulan">
-            <option value="0" {{ $selectedMonth === 0 ? 'selected' : '' }}>Semua Bulan</option>
-            @foreach($monthOptions as $mNum => $mName)
-                <option value="{{ $mNum }}" {{ $selectedMonth === (int) $mNum ? 'selected' : '' }}>{{ $mName }}</option>
-            @endforeach
-        </select>
-
-        <select name="year" class="courier-input" style="height:36px;" onchange="this.form.submit()" title="Filter tahun">
-            @foreach($availableYears as $yNum)
-                <option value="{{ $yNum }}" {{ $selectedYear === (int) $yNum ? 'selected' : '' }}>Tahun {{ $yNum }}</option>
-            @endforeach
-        </select>
-
-        @if($selectedMonth > 0)
-            <select name="week" class="courier-input" style="height:36px;" onchange="this.form.submit()" title="Filter minggu">
-                <option value="0" {{ $selectedWeek === 0 ? 'selected' : '' }}>Semua Minggu</option>
-                @foreach($weekDateRanges as $wNum => $wInfo)
-                    <option value="{{ $wNum }}" {{ $selectedWeek === (int) $wNum ? 'selected' : '' }}>{{ $wInfo['label'] }}</option>
-                @endforeach
-            </select>
-        @endif
-    </div>
-
-    <div style="font-size:12px;color:#64748b;">
-        Menampilkan data: <strong style="color:#0f172a;">{{ $periodHeadingLabel }}</strong>
-    </div>
-</form>
-
-{{-- 4 Kartu KPI --}}
+{{-- 4 Kartu Ringkasan --}}
 <div class="courier-kpi-grid">
     <div class="courier-kpi-card">
-        <div class="courier-kpi-label">Pengantar &amp; Staff Aktif</div>
+        <div class="courier-kpi-label">Pengantar Aktif</div>
         <div class="courier-kpi-val">{{ $activeStaffCount }} <span style="font-size:13px;font-weight:500;color:#64748b;">/ {{ $totalStaffCount }} orang</span></div>
-        <div style="font-size:11.5px;color:#64748b;margin-top:2px;">Tim operasional aktif</div>
     </div>
 
     <div class="courier-kpi-card">
-        <div class="courier-kpi-label">Antrean Belum Ditugaskan</div>
+        <div class="courier-kpi-label">Antrean Antar</div>
         <div class="courier-kpi-val" style="color: {{ $unassignedDeliveriesCount > 0 ? '#ea580c' : '#0f172a' }};">
             {{ $unassignedDeliveriesCount }}
             <span style="font-size:13px;font-weight:500;color:#64748b;">pesanan</span>
         </div>
-        <div style="font-size:11.5px;color:#0284c7;margin-top:2px;">{{ $inProgressDeliveriesCount }} pesanan sedang diantar</div>
+        <div style="font-size:11.5px;color:#0284c7;margin-top:2px;">{{ $inProgressDeliveriesCount }} sedang diantar</div>
     </div>
 
     <div class="courier-kpi-card">
-        <div class="courier-kpi-label">Galon Diantar (Mingguan)</div>
+        <div class="courier-kpi-label">Diantar Mingguan</div>
         <div class="courier-kpi-val" style="color:#0284c7;">
             {{ number_format($weekDeliveredGallons ?? 0, 0, ',', '.') }}
             <span style="font-size:13px;font-weight:500;color:#64748b;">galon</span>
@@ -725,42 +701,75 @@
     </div>
 
     <div class="courier-kpi-card">
-        <div class="courier-kpi-label">{{ $selectedMonth === 0 ? 'Galon Diantar (Tahunan)' : 'Galon Diantar (Bulanan)' }}</div>
+        <div class="courier-kpi-label">{{ $selectedMonth === 0 ? 'Diantar Tahunan' : 'Diantar Bulanan' }}</div>
         <div class="courier-kpi-val" style="color:#16a34a;">
             {{ number_format($monthDeliveredGallons, 0, ',', '.') }}
             <span style="font-size:13px;font-weight:500;color:#64748b;">galon</span>
         </div>
-        <div style="font-size:11.5px;color:#64748b;margin-top:2px;">{{ $selectedMonth === 0 ? 'Semua Bulan — Tahun '.$selectedYear : ($monthOptions[$selectedMonth] ?? 'Bulan ini').' '.$selectedYear }}</div>
+        <div style="font-size:11.5px;color:#64748b;margin-top:2px;">{{ $selectedMonth === 0 ? 'Tahun '.$selectedYear : ($monthOptions[$selectedMonth] ?? 'Bulan ini').' '.$selectedYear }}</div>
     </div>
 </div>
 
-{{-- Tab Navigasi --}}
-<div class="courier-tabs-row">
-    <a href="{{ route('admin.couriers.index', ['tab' => 'tim', 'month' => $selectedMonth, 'year' => $selectedYear]) }}"
-       class="courier-tab-pill {{ $activeTab === 'tim' ? 'active' : '' }}">
-        <span>Tim Staff &amp; Pengantar</span>
-        <span class="courier-tab-badge">{{ $totalStaffCount }}</span>
-    </a>
+{{-- Tab Navigasi + Filter Periode Ringkas (1 Baris) --}}
+<div class="courier-toolbar-row">
+    <div class="courier-tabs-row">
+        <a href="{{ route('admin.couriers.index', ['tab' => 'tim', 'month' => $selectedMonth, 'year' => $selectedYear]) }}"
+           class="courier-tab-pill {{ $activeTab === 'tim' ? 'active' : '' }}">
+            <span>Tim Pengantar</span>
+            <span class="courier-tab-badge">{{ $totalStaffCount }}</span>
+        </a>
 
-    <a href="{{ route('admin.couriers.index', ['tab' => 'tugas', 'month' => $selectedMonth, 'year' => $selectedYear]) }}"
-       class="courier-tab-pill {{ $activeTab === 'tugas' ? 'active' : '' }}">
-        <span>Antrean Tugas Pengantaran</span>
-        @if($unassignedDeliveriesCount > 0)
-            <span class="courier-tab-badge" style="background:#ea580c;color:#ffffff;">{{ $unassignedDeliveriesCount }} perlu kurir</span>
-        @else
-            <span class="courier-tab-badge">{{ $activeDeliveryOrders->count() }}</span>
+        <a href="{{ route('admin.couriers.index', ['tab' => 'tugas', 'month' => $selectedMonth, 'year' => $selectedYear]) }}"
+           class="courier-tab-pill {{ $activeTab === 'tugas' ? 'active' : '' }}">
+            <span>Antrean</span>
+            @if($unassignedDeliveriesCount > 0)
+                <span class="courier-tab-badge" style="background:#ea580c;color:#ffffff;">{{ $unassignedDeliveriesCount }}</span>
+            @else
+                <span class="courier-tab-badge">{{ $activeDeliveryOrders->count() }}</span>
+            @endif
+        </a>
+
+        <a href="{{ route('admin.couriers.index', ['tab' => 'upah', 'month' => $selectedMonth, 'year' => $selectedYear, 'week' => $selectedWeek]) }}"
+           class="courier-tab-pill {{ $activeTab === 'upah' ? 'active' : '' }}">
+            <span>Upah</span>
+        </a>
+
+        <a href="{{ route('admin.couriers.index', ['tab' => 'rekap', 'month' => $selectedMonth, 'year' => $selectedYear]) }}"
+           class="courier-tab-pill {{ $activeTab === 'rekap' ? 'active' : '' }}">
+            <span>Rekap &amp; COD</span>
+        </a>
+    </div>
+
+    <form action="{{ route('admin.couriers.index') }}" method="GET" class="courier-period-inline">
+        <input type="hidden" name="tab" value="{{ $activeTab }}">
+        @if(request('q'))<input type="hidden" name="q" value="{{ request('q') }}">@endif
+        @if(request('role'))<input type="hidden" name="role" value="{{ request('role') }}">@endif
+        @if(request('status'))<input type="hidden" name="status" value="{{ request('status') }}">@endif
+        @if(request('queue'))<input type="hidden" name="queue" value="{{ request('queue') }}">@endif
+        @if(request('courier'))<input type="hidden" name="courier" value="{{ request('courier') }}">@endif
+
+        <select name="month" onchange="this.form.submit()" title="Pilih bulan">
+            <option value="0" {{ $selectedMonth === 0 ? 'selected' : '' }}>Semua Bulan</option>
+            @foreach($monthOptions as $mNum => $mName)
+                <option value="{{ $mNum }}" {{ $selectedMonth === (int) $mNum ? 'selected' : '' }}>{{ $mName }}</option>
+            @endforeach
+        </select>
+
+        <select name="year" onchange="this.form.submit()" title="Pilih tahun">
+            @foreach($availableYears as $yNum)
+                <option value="{{ $yNum }}" {{ $selectedYear === (int) $yNum ? 'selected' : '' }}>{{ $yNum }}</option>
+            @endforeach
+        </select>
+
+        @if($selectedMonth > 0)
+            <select name="week" onchange="this.form.submit()" title="Pilih minggu">
+                <option value="0" {{ $selectedWeek === 0 ? 'selected' : '' }}>Semua Minggu</option>
+                @foreach($weekDateRanges as $wNum => $wInfo)
+                    <option value="{{ $wNum }}" {{ $selectedWeek === (int) $wNum ? 'selected' : '' }}>{{ $wInfo['label'] }}</option>
+                @endforeach
+            </select>
         @endif
-    </a>
-
-    <a href="{{ route('admin.couriers.index', ['tab' => 'upah', 'month' => $selectedMonth, 'year' => $selectedYear, 'week' => $selectedWeek]) }}"
-       class="courier-tab-pill {{ $activeTab === 'upah' ? 'active' : '' }}">
-        <span>Kinerja &amp; Upah</span>
-    </a>
-
-    <a href="{{ route('admin.couriers.index', ['tab' => 'rekap', 'month' => $selectedMonth, 'year' => $selectedYear]) }}"
-       class="courier-tab-pill {{ $activeTab === 'rekap' ? 'active' : '' }}">
-        <span>Rekap Antar &amp; Titipan COD</span>
-    </a>
+    </form>
 </div>
 
 {{-- TAB 1: DAFTAR TIM STAFF & PENGANTAR --}}
@@ -1069,21 +1078,21 @@
             <input type="hidden" name="tab" value="tugas">
 
             <select name="queue" class="courier-input" onchange="this.form.submit()">
-                <option value="all" {{ $queueFilter === 'all' ? 'selected' : '' }}>Semua Antrean Diantar ({{ $activeDeliveryOrders->count() }})</option>
-                <option value="unassigned" {{ $queueFilter === 'unassigned' ? 'selected' : '' }}>Perlu Ditugaskan / Belum Ada Kurir ({{ $unassignedDeliveriesCount }})</option>
-                <option value="assigned" {{ $queueFilter === 'assigned' ? 'selected' : '' }}>Sudah Ada Kurir ({{ $inProgressDeliveriesCount }})</option>
+                <option value="all" {{ $queueFilter === 'all' ? 'selected' : '' }}>Semua Antrean ({{ $activeDeliveryOrders->count() }})</option>
+                <option value="unassigned" {{ $queueFilter === 'unassigned' ? 'selected' : '' }}>Belum Ada Pengantar ({{ $unassignedDeliveriesCount }})</option>
+                <option value="assigned" {{ $queueFilter === 'assigned' ? 'selected' : '' }}>Sudah Ditugaskan ({{ $inProgressDeliveriesCount }})</option>
             </select>
 
             <select name="courier" class="courier-input" onchange="this.form.submit()">
-                <option value="">Semua Kurir Pengantar</option>
+                <option value="">Semua Pengantar</option>
                 @foreach($activeCourierOptions as $cOpt)
-                    <option value="{{ $cOpt }}" {{ $courierFilter === $cOpt ? 'selected' : '' }}>Kurir: {{ $cOpt }}</option>
+                    <option value="{{ $cOpt }}" {{ $courierFilter === $cOpt ? 'selected' : '' }}>{{ $cOpt }}</option>
                 @endforeach
             </select>
 
             @if(! $isManagerReadOnly)
-                <a href="{{ route('admin.couriers.whatsapp-manifest', ['courier' => $courierFilter ?: 'Eko', 'date' => now()->toDateString(), 'scope' => 'pending']) }}" target="_blank" class="btn-action-outline" style="height:38px;color:#166534;border-color:#86efac;background:#f0fdf4;font-weight:600;text-decoration:none;" title="Kirim daftar antaran aktif hari ini langsung ke WhatsApp kurir">
-                    Kirim List WA ke Kurir ({{ $courierFilter ?: 'Eko' }})
+                <a href="{{ route('admin.couriers.whatsapp-manifest', ['courier' => $courierFilter ?: 'Eko', 'date' => now()->toDateString(), 'scope' => 'pending']) }}" target="_blank" class="btn-action-outline" style="height:36px;color:#166534;border-color:#86efac;background:#f0fdf4;font-weight:600;text-decoration:none;" title="Kirim daftar antaran aktif hari ini langsung ke WhatsApp kurir">
+                    Kirim WA ({{ $courierFilter ?: 'Eko' }})
                 </a>
             @endif
         </form>
@@ -1263,8 +1272,8 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" style="text-align:center;padding:36px 16px;color:#64748b;">
-                                Tidak ada antrean pesanan antar yang aktif saat ini. Semua pesanan antar sudah selesai atau belum ada pesanan baru.
+                            <td colspan="7" style="text-align:center;padding:28px 16px;color:#64748b;font-size:13px;">
+                                Belum ada antrean pesanan antar saat ini.
                             </td>
                         </tr>
                     @endforelse
