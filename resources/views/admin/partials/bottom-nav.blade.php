@@ -174,35 +174,28 @@
         </a>
 
     @else
-        {{-- Sesuai Spesifikasi Dokumen Bagian 4 (Admin / Owner): Kasir, Pengantar, Pesanan, Beranda, Lainnya --}}
-        <a href="{{ route('admin.kasir.index') }}" class="mbb-item {{ request()->routeIs('admin.kasir.*') ? 'active' : '' }}">
+        {{-- Khusus Admin / Owner: Pemasukan & Pengeluaran (Arus Kas), Laporan, Pesanan, Beranda, Lainnya --}}
+        <a href="{{ route('admin.expenses.index') }}" class="mbb-item {{ request()->routeIs('admin.expenses.*') ? 'active' : '' }}" title="Pemasukan & Pengeluaran">
             <div class="mbb-icon-wrapper">
                 <svg class="mbb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="2" y="4" width="20" height="16" rx="2"></rect>
-                    <line x1="6" y1="12" x2="10" y2="12"></line>
-                    <line x1="8" y1="10" x2="8" y2="14"></line>
-                    <line x1="15" y1="11" x2="15.01" y2="11"></line>
-                    <line x1="18" y1="11" x2="18.01" y2="11"></line>
-                    <line x1="15" y1="14" x2="15.01" y2="14"></line>
-                    <line x1="18" y1="14" x2="18.01" y2="14"></line>
+                    <polyline points="17 1 21 5 17 9"></polyline>
+                    <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                    <polyline points="7 23 3 19 7 15"></polyline>
+                    <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
                 </svg>
             </div>
-            <span class="mbb-label">Kasir</span>
+            <span class="mbb-label">Arus Kas</span>
         </a>
 
-        <a href="{{ route('admin.couriers.index') }}" class="mbb-item {{ request()->routeIs('admin.couriers.*') ? 'active' : '' }}">
+        <a href="{{ route('admin.reports.index') }}" class="mbb-item {{ request()->routeIs('admin.reports.*', 'admin.finance.*') ? 'active' : '' }}">
             <div class="mbb-icon-wrapper">
                 <svg class="mbb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="1" y="3" width="15" height="13"></rect>
-                    <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
-                    <circle cx="5.5" cy="18.5" r="2.5"></circle>
-                    <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                    <line x1="18" y1="20" x2="18" y2="10"></line>
+                    <line x1="12" y1="20" x2="12" y2="4"></line>
+                    <line x1="6" y1="20" x2="6" y2="14"></line>
                 </svg>
-                @if(($pendingDeliveriesCount ?? 0) > 0)
-                    <span class="mbb-badge" style="background:#0284c7;">{{ $pendingDeliveriesCount }}</span>
-                @endif
             </div>
-            <span class="mbb-label">Pengantar</span>
+            <span class="mbb-label">Laporan</span>
         </a>
 
         <a href="{{ route('admin.orders.index') }}" class="mbb-item {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}">
