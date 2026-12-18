@@ -1,6 +1,12 @@
 @extends('admin.layout')
 
-@section('title', 'Pengantar — MODE KURIR HP')
+@php
+    $courierHeaderTitle = ($selectedCourier !== '' && $selectedCourier !== 'all')
+        ? $selectedCourier
+        : 'Pengantar';
+@endphp
+
+@section('title', $courierHeaderTitle.' — MODE KURIR HP')
 
 @section('content')
 <style>
@@ -459,7 +465,7 @@
 <div class="cm-wrap">
     <div class="cm-page-header">
         <div>
-            <h1 class="cm-heading">Pengantar</h1>
+            <h1 class="cm-heading">{{ $courierHeaderTitle }}</h1>
             <div class="cm-subtitle">MODE KURIR HP &middot; Antrean &amp; Pengantaran Galon</div>
         </div>
         @if(auth()->user() && ! (method_exists(auth()->user(), 'isStaff') && auth()->user()->isStaff()))

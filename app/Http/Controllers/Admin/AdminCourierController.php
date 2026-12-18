@@ -878,9 +878,17 @@ class AdminCourierController extends Controller
             ->get();
         $user = Auth::user();
 
-        $selectedCourier = (string) $request->query('courier', '');
+        $selectedCourier = trim((string) $request->query('courier', ''));
         if ($selectedCourier === '' && $user) {
-            $matched = $allCouriers->first(fn ($c) => strcasecmp($c->name, $user->name) === 0);
+            $matched = $allCouriers->first(
+                fn ($c): bool => ($user->id && (int) ($c->user_id ?? 0) === (int) $user->id)
+                    || strcasecmp($c->name, $user->name) === 0
+            );
+            if ($matched) {
+                $selectedCourier = $matched->name;
+            }
+        } elseif ($selectedCourier !== '' && $selectedCourier !== 'all') {
+            $matched = $allCouriers->first(fn ($c): bool => strcasecmp($c->name, $selectedCourier) === 0);
             if ($matched) {
                 $selectedCourier = $matched->name;
             }
