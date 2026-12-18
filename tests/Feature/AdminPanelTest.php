@@ -940,6 +940,8 @@ class AdminPanelTest extends TestCase
         $yearlyResponse->assertSee('rep-profit-real-val');
         $yearlyResponse->assertDontSee('profitAreaGradient');
         $yearlyResponse->assertSee('Komposisi pengeluaran');
+        $yearlyResponse->assertSee('rep-expense-comp-row');
+        $yearlyResponse->assertSee('Rp 45.000');
         $yearlyResponse->assertDontSee('Pemasukan per produk');
         $yearlyResponse->assertSee('Metode pembayaran');
         $yearlyResponse->assertSee('Rekap per bulan');

@@ -1650,12 +1650,18 @@
                         @endforeach
                     </svg>
 
-                    <div class="rep-legend" style="margin-top:14px;gap:8px 14px;">
+                    <div class="rep-expense-comp-list" style="width:100%;margin-top:14px;display:flex;flex-direction:column;">
                         @foreach($expenseComposition as $slice)
-                            <span class="rep-legend-item" title="Rp {{ number_format($slice['amount'], 0, ',', '.') }} ({{ $slice['pct'] }}%)">
-                                <span class="rep-legend-square" style="background:{{ $slice['color'] }};"></span>
-                                <span>{{ $slice['label'] }}</span>
-                            </span>
+                            <div class="rep-expense-comp-row" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 2px;border-bottom:1px solid #f1f5f9;font-size:12px;">
+                                <span style="display:inline-flex;align-items:center;gap:7px;color:#334155;font-weight:500;min-width:0;">
+                                    <span class="rep-legend-square" style="background:{{ $slice['color'] }};flex-shrink:0;"></span>
+                                    <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $slice['label'] }}</span>
+                                </span>
+                                <span style="white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600;color:#0f172a;flex-shrink:0;">
+                                    Rp {{ number_format($slice['amount'], 0, ',', '.') }}
+                                    <span style="color:#94a3b8;font-weight:500;font-size:11px;">({{ $slice['pct'] }}%)</span>
+                                </span>
+                            </div>
                         @endforeach
                     </div>
                 @endif
