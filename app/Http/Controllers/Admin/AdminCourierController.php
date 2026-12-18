@@ -899,7 +899,23 @@ class AdminCourierController extends Controller
             : 'antrean';
 
         $search = trim((string) $request->query('q', ''));
-        $todayStr = now()->toDateString();
+        $now = now();
+        $todayStr = $now->toDateString();
+
+        $hasExplicitPeriod = $request->has('month') || $request->has('year');
+        $selectedMonth = (int) $request->query('month', $now->month);
+        if ($selectedMonth < 0 || $selectedMonth > 12) {
+            $selectedMonth = (int) $now->month;
+        }
+        $selectedYear = (int) $request->query('year', $now->year);
+        if ($selectedYear < 2020 || $selectedYear > $now->year + 2) {
+            $selectedYear = (int) $now->year;
+        }
+        $monthOptions = ChartFormatter::monthNames();
+        $availableYears = ChartFormatter::availableYears($selectedYear);
+        $periodLabel = $selectedMonth === 0
+            ? 'Tahun '.$selectedYear
+            : (($monthOptions[$selectedMonth] ?? '').' '.$selectedYear);
 
         $baseQuery = Order::query()
             ->where('delivery_method', 'diantar')
@@ -961,14 +977,27 @@ class AdminCourierController extends Controller
             ->where('payment_status', '!=', 'lunas')
             ->sum('total');
 
+        $monthlyDeliveredQuery = (clone $baseQuery)
+            ->where('status', 'selesai')
+            ->whereYear('created_at', $selectedYear);
+        if ($selectedCourier !== '' && $selectedCourier !== 'all') {
+            $monthlyDeliveredQuery->where('courier_name', $selectedCourier);
+        }
+        if ($selectedMonth > 0) {
+            $monthlyDeliveredQuery->whereMonth('created_at', $selectedMonth);
+        }
+        $monthlyDeliveredOrdersCount = (clone $monthlyDeliveredQuery)->count();
+        $monthlyDeliveredGallons = (int) (clone $monthlyDeliveredQuery)->sum('quantity');
+
         if ($tab === 'antrean') {
             $orders = $pendingQuery
                 ->orderByRaw("CASE WHEN status = 'dikirim' THEN 1 WHEN status = 'diproses' THEN 2 WHEN status = 'dikonfirmasi' THEN 3 ELSE 4 END")
                 ->orderBy('created_at', 'asc')
                 ->get();
         } elseif ($tab === 'selesai') {
-            $orders = $completedTodayQuery
+            $orders = ($hasExplicitPeriod ? (clone $monthlyDeliveredQuery) : $completedTodayQuery)
                 ->orderByDesc('updated_at')
+                ->limit(100)
                 ->get();
         } else {
             $allTabQuery = clone $baseQuery;
@@ -984,6 +1013,12 @@ class AdminCourierController extends Controller
                                 });
                         });
                 });
+            }
+            if ($hasExplicitPeriod) {
+                $allTabQuery->whereYear('created_at', $selectedYear);
+                if ($selectedMonth > 0) {
+                    $allTabQuery->whereMonth('created_at', $selectedMonth);
+                }
             }
             $orders = $allTabQuery
                 ->orderByRaw("CASE WHEN status IN ('dikirim', 'diproses', 'dikonfirmasi') THEN 1 ELSE 2 END")
@@ -1037,10 +1072,19 @@ class AdminCourierController extends Controller
             'pendingCount' => $pendingCount,
             'pendingGallons' => $pendingGallons,
             'completedTodayCount' => $completedTodayCount,
+            'selesaiTabCount' => $hasExplicitPeriod ? $monthlyDeliveredOrdersCount : $completedTodayCount,
             'codCollectedToday' => $codCollectedToday,
             'codPendingTotal' => $codPendingTotal,
             'allPendingDeliveryCount' => $allPendingDeliveryCount,
             'courierPendingCounts' => $courierPendingCounts,
+            'selectedMonth' => $selectedMonth,
+            'selectedYear' => $selectedYear,
+            'monthOptions' => $monthOptions,
+            'availableYears' => $availableYears,
+            'periodLabel' => $periodLabel,
+            'monthlyDeliveredOrdersCount' => $monthlyDeliveredOrdersCount,
+            'monthlyDeliveredGallons' => $monthlyDeliveredGallons,
+            'hasExplicitPeriod' => $hasExplicitPeriod,
         ]);
     }
 

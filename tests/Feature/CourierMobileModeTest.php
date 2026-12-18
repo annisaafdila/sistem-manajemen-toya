@@ -271,4 +271,100 @@ class CourierMobileModeTest extends TestCase
         $staffView->assertOk();
         $staffView->assertDontSee('Kembali ke Tampilan Admin');
     }
+
+    public function test_mobile_mode_filters_delivered_gallons_by_month_and_year(): void
+    {
+        $admin = $this->createUser('admin');
+        Courier::create(['name' => 'Eko', 'phone' => '081111111111', 'is_active' => true]);
+        Courier::create(['name' => 'Abcd', 'phone' => '082222222222', 'is_active' => true]);
+
+        $novEko = Order::create([
+            'order_number' => 'TY-20261110-EKO01',
+            'customer_name' => 'Pelanggan Nov Eko',
+            'customer_phone' => '628111111001',
+            'address' => 'Jl. Nov 1',
+            'delivery_method' => 'diantar',
+            'courier_name' => 'Eko',
+            'status' => 'selesai',
+            'payment_method' => 'tunai',
+            'payment_status' => 'lunas',
+            'product_type' => 'isi_ulang',
+            'qty_isi_ulang' => 4,
+            'qty_galon_baru' => 0,
+            'quantity' => 4,
+            'unit_price' => 8000,
+            'shipping_cost' => 0,
+            'total' => 32000,
+        ]);
+        Order::where('id', $novEko->id)->update(['created_at' => '2026-11-10 10:00:00']);
+
+        $novAbcd = Order::create([
+            'order_number' => 'TY-20261112-ABCD1',
+            'customer_name' => 'Pelanggan Nov Abcd',
+            'customer_phone' => '628222222001',
+            'address' => 'Jl. Nov 2',
+            'delivery_method' => 'diantar',
+            'courier_name' => 'Abcd',
+            'status' => 'selesai',
+            'payment_method' => 'tunai',
+            'payment_status' => 'lunas',
+            'product_type' => 'isi_ulang',
+            'qty_isi_ulang' => 5,
+            'qty_galon_baru' => 0,
+            'quantity' => 5,
+            'unit_price' => 8000,
+            'shipping_cost' => 0,
+            'total' => 40000,
+        ]);
+        Order::where('id', $novAbcd->id)->update(['created_at' => '2026-11-12 10:00:00']);
+
+        $decEko = Order::create([
+            'order_number' => 'TY-20261205-EKO02',
+            'customer_name' => 'Pelanggan Des Eko',
+            'customer_phone' => '628111111002',
+            'address' => 'Jl. Des 1',
+            'delivery_method' => 'diantar',
+            'courier_name' => 'Eko',
+            'status' => 'selesai',
+            'payment_method' => 'tunai',
+            'payment_status' => 'lunas',
+            'product_type' => 'isi_ulang',
+            'qty_isi_ulang' => 3,
+            'qty_galon_baru' => 0,
+            'quantity' => 3,
+            'unit_price' => 8000,
+            'shipping_cost' => 0,
+            'total' => 24000,
+        ]);
+        Order::where('id', $decEko->id)->update(['created_at' => '2026-12-05 10:00:00']);
+
+        // November 2026 untuk Semua Kurir: 4 + 5 = 9 galon (2 pesanan)
+        $novAll = $this->actingAs($admin)->get(route('admin.couriers.mobile', [
+            'courier' => 'all',
+            'month' => 11,
+            'year' => 2026,
+            'tab' => 'selesai',
+        ]));
+        $novAll->assertOk();
+        $novAll->assertSee('Antar November 2026:');
+        $novAll->assertSee('9 galon');
+        $novAll->assertSee('(2 pesanan)');
+        $novAll->assertSee('Pelanggan Nov Eko');
+        $novAll->assertSee('Pelanggan Nov Abcd');
+        $novAll->assertDontSee('Pelanggan Des Eko');
+
+        // November 2026 khusus Eko: 4 galon (1 pesanan)
+        $novEkoView = $this->actingAs($admin)->get(route('admin.couriers.mobile', [
+            'courier' => 'Eko',
+            'month' => 11,
+            'year' => 2026,
+            'tab' => 'selesai',
+        ]));
+        $novEkoView->assertOk();
+        $novEkoView->assertSee('Antar November 2026:');
+        $novEkoView->assertSee('4 galon');
+        $novEkoView->assertSee('(1 pesanan)');
+        $novEkoView->assertSee('Pelanggan Nov Eko');
+        $novEkoView->assertDontSee('Pelanggan Nov Abcd');
+    }
 }

@@ -128,6 +128,59 @@
         color: var(--cm-blue-dark);
     }
 
+    /* Filter Periode Bulanan & Rekap Galon Antar */
+    .cm-period-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 10px 12px;
+        margin-bottom: 12px;
+    }
+    .cm-period-form {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin: 0;
+    }
+    .cm-period-select {
+        height: 34px;
+        padding: 0 10px;
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--cm-navy);
+        cursor: pointer;
+    }
+    .cm-period-select:focus {
+        outline: none;
+        border-color: var(--cm-blue);
+    }
+    .cm-period-stat {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        color: #1d4ed8;
+        border-radius: 999px;
+        padding: 5px 12px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    .cm-period-stat strong {
+        font-weight: 800;
+        color: #1e3a8a;
+    }
+
     /* Summary Badges (KPI Ringkas) */
     .cm-wrap .summary-grid {
         display: grid;
@@ -518,6 +571,31 @@
         </div>
         @endif
 
+        <!-- Filter Periode Bulanan & Rekap Antar Galon -->
+        <div class="cm-period-bar">
+            <form method="GET" action="{{ route('admin.couriers.mobile') }}" class="cm-period-form">
+                @if(request('courier')) <input type="hidden" name="courier" value="{{ request('courier') }}"> @endif
+                @if(request('tab')) <input type="hidden" name="tab" value="{{ request('tab') }}"> @endif
+                @if($search !== '') <input type="hidden" name="q" value="{{ $search }}"> @endif
+                <select name="month" class="cm-period-select" aria-label="Pilih bulan" onchange="this.form.submit()">
+                    <option value="0" {{ $selectedMonth === 0 ? 'selected' : '' }}>Semua Bulan</option>
+                    @foreach($monthOptions as $mNum => $mName)
+                        <option value="{{ $mNum }}" {{ $selectedMonth === $mNum ? 'selected' : '' }}>{{ $mName }}</option>
+                    @endforeach
+                </select>
+                <select name="year" class="cm-period-select" aria-label="Pilih tahun" onchange="this.form.submit()">
+                    @foreach($availableYears as $yr)
+                        <option value="{{ $yr }}" {{ $selectedYear === $yr ? 'selected' : '' }}>{{ $yr }}</option>
+                    @endforeach
+                </select>
+            </form>
+            <div class="cm-period-stat">
+                <span>Antar {{ $periodLabel }}:</span>
+                <strong>{{ number_format($monthlyDeliveredGallons, 0, ',', '.') }} galon</strong>
+                <span>({{ number_format($monthlyDeliveredOrdersCount, 0, ',', '.') }} pesanan)</span>
+            </div>
+        </div>
+
         <!-- Summary KPI Ringkas -->
         <div class="summary-grid">
             <div class="stat-card">
@@ -542,7 +620,7 @@
             </a>
             <a href="{{ route('admin.couriers.mobile', array_merge(request()->query(), ['tab' => 'selesai'])) }}" 
                class="tab-btn {{ $tab === 'selesai' ? 'active' : '' }}">
-               Selesai ({{ $completedTodayCount }})
+               Selesai ({{ $selesaiTabCount ?? $completedTodayCount }})
             </a>
             <a href="{{ route('admin.couriers.mobile', array_merge(request()->query(), ['tab' => 'semua'])) }}" 
                class="tab-btn {{ $tab === 'semua' ? 'active' : '' }}">
@@ -554,6 +632,10 @@
         <form method="GET" action="{{ route('admin.couriers.mobile') }}" class="search-box">
             @if(request('courier')) <input type="hidden" name="courier" value="{{ request('courier') }}"> @endif
             @if(request('tab')) <input type="hidden" name="tab" value="{{ request('tab') }}"> @endif
+            @if($hasExplicitPeriod)
+                <input type="hidden" name="month" value="{{ $selectedMonth }}">
+                <input type="hidden" name="year" value="{{ $selectedYear }}">
+            @endif
             <input type="text" name="q" value="{{ $search }}" placeholder="Cari nama pelanggan atau alamat..." onchange="this.form.submit()">
         </form>
 
