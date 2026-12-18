@@ -123,6 +123,14 @@ class CourierAutoAccountTest extends TestCase
         $timPage->assertSee('asep@toyaplus.id');
         $timPage->assertSee('budi.kurir@toyaplus.id');
         $timPage->assertSee('Kelola Akun');
+        $timPage->assertSee(route('admin.couriers.mobile', ['courier' => 'Asep']), false);
+        $timPage->assertSee(route('admin.couriers.mobile', ['courier' => 'Budi']), false);
+
+        // Mode HP Kurir menampilkan tombol arah langsung ke Asep, Budi, dan pengantar tambahan baru
+        $mobilePage = $this->actingAs($admin)->get(route('admin.couriers.mobile'));
+        $mobilePage->assertOk();
+        $mobilePage->assertSee(route('admin.couriers.mobile', ['courier' => 'Asep']), false);
+        $mobilePage->assertSee(route('admin.couriers.mobile', ['courier' => 'Budi']), false);
 
         // 7. Halaman Pengaturan > Akun Pengguna menampilkan kedua akun dan dropdown header menampilkan Pengantar 1 & 2
         $settingsAkunPage = $this->actingAs($admin)->get(route('admin.settings.index', ['tab' => 'akun']));

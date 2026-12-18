@@ -668,7 +668,7 @@
                     @php
                         $activeCourierForOrder = ($selectedCourier && $selectedCourier !== 'all')
                             ? $selectedCourier
-                            : ($order->courier_name ?: (auth()->user()?->name ?: 'Eko'));
+                            : ($order->courier_name ?: (auth()->user()?->name ?: ($couriers->first()?->name ?: 'Kurir')));
                     @endphp
 
                     @if($order->status !== 'dikirim')

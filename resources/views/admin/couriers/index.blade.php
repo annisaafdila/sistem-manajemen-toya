@@ -936,6 +936,15 @@
                                     @endif
 
                                     @if(! $isManagerReadOnly)
+                                        <a href="{{ route('admin.couriers.mobile', ['courier' => $c->name]) }}"
+                                           target="_blank"
+                                           rel="noopener noreferrer"
+                                           class="btn-table-action"
+                                           style="height:32px;padding:0 8px;display:inline-flex;align-items:center;gap:4px;border-radius:8px;border:1px solid #bae6fd;color:#0284c7;background:#f0f9ff;font-size:11.5px;font-weight:700;text-decoration:none;"
+                                           title="Buka Mode HP Kurir untuk {{ $c->name }}">
+                                            <span>Mode HP</span>
+                                        </a>
+
                                         <a href="{{ route('admin.couriers.whatsapp-manifest', ['courier' => $c->name, 'date' => now()->toDateString()]) }}"
                                            target="_blank"
                                            rel="noopener noreferrer"
@@ -1037,6 +1046,13 @@
                                         </a>
                                     @endif
                                     @if(! $isManagerReadOnly)
+                                        <a href="{{ route('admin.couriers.mobile', ['courier' => $c->name]) }}"
+                                           target="_blank"
+                                           rel="noopener noreferrer"
+                                           class="btn-table-action"
+                                           style="border-color:#bae6fd;color:#0284c7;background:#f0f9ff;">
+                                            Mode HP
+                                        </a>
                                         <a href="{{ route('admin.couriers.whatsapp-manifest', ['courier' => $c->name, 'date' => now()->toDateString()]) }}"
                                            target="_blank"
                                            rel="noopener noreferrer"
@@ -1085,8 +1101,11 @@
             </select>
 
             @if(! $isManagerReadOnly)
-                <a href="{{ route('admin.couriers.whatsapp-manifest', ['courier' => $courierFilter ?: 'Eko', 'date' => now()->toDateString(), 'scope' => 'pending']) }}" target="_blank" class="btn-action-outline" style="height:36px;color:#166534;border-color:#86efac;background:#f0fdf4;font-weight:600;text-decoration:none;" title="Kirim daftar antaran aktif hari ini langsung ke WhatsApp kurir">
-                    Kirim WA ({{ $courierFilter ?: 'Eko' }})
+                @php
+                    $defaultWaCourier = $courierFilter ?: ($activeCourierOptions[0] ?? 'Kurir');
+                @endphp
+                <a href="{{ route('admin.couriers.whatsapp-manifest', ['courier' => $defaultWaCourier, 'date' => now()->toDateString(), 'scope' => 'pending']) }}" target="_blank" class="btn-action-outline" style="height:36px;color:#166534;border-color:#86efac;background:#f0fdf4;font-weight:600;text-decoration:none;" title="Kirim daftar antaran aktif hari ini langsung ke WhatsApp kurir">
+                    Kirim WA ({{ $defaultWaCourier }})
                 </a>
             @endif
         </form>

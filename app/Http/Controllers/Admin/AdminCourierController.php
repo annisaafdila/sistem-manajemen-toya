@@ -909,7 +909,11 @@ class AdminCourierController extends Controller
     {
         AdminBootstrap::ensureCatalogAndSettings();
 
-        $allCouriers = Courier::query()->where('is_active', true)->orderBy('name')->get();
+        $allCouriers = Courier::query()
+            ->where('is_active', true)
+            ->orderByRaw("CASE WHEN role_title = 'Pengantar' THEN 0 ELSE 1 END")
+            ->orderBy('id')
+            ->get();
         $user = Auth::user();
 
         $selectedCourier = (string) $request->query('courier', '');
@@ -1489,9 +1493,9 @@ class AdminCourierController extends Controller
      */
     public function whatsappManifest(Request $request): RedirectResponse
     {
-        $courierName = trim((string) $request->query('courier', 'Eko'));
+        $courierName = trim((string) $request->query('courier', ''));
         if ($courierName === '') {
-            $courierName = 'Eko';
+            $courierName = (string) (Courier::where('is_active', true)->orderBy('id')->value('name') ?: 'Eko');
         }
 
         $courier = Courier::where('name', $courierName)->first();

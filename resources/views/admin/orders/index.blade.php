@@ -1355,7 +1355,7 @@
 
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         @if($canCreateOrder && ! $isStaffUser)
-            <a href="{{ route('admin.couriers.whatsapp-manifest', ['courier' => 'Eko', 'date' => now()->toDateString()]) }}" target="_blank" class="ord-add-btn" style="background:#f0fdf4;color:#166534;border:1.5px solid #86efac;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;" title="Kirim daftar pesanan antar hari ini ke WhatsApp kurir">
+            <a href="{{ route('admin.couriers.whatsapp-manifest', ['courier' => $courierOptions[0] ?? 'Kurir', 'date' => now()->toDateString()]) }}" target="_blank" class="ord-add-btn" style="background:#f0fdf4;color:#166534;border:1.5px solid #86efac;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;" title="Kirim daftar pesanan antar hari ini ke WhatsApp kurir">
                 Kirim Kurir
             </a>
         @endif
