@@ -231,25 +231,30 @@ class CourierMobileModeTest extends TestCase
 
         session()->forget(['success', 'error', 'warning']);
 
-        // Mode HP Eko hanya melihat pesanan Eko
+        // Mode HP Eko hanya melihat pesanan Eko dan tidak menampilkan pengantar lain
         $ekoView = $this->actingAs($admin)->get(route('admin.couriers.mobile', ['courier' => 'Eko']));
         $ekoView->assertOk();
         $ekoView->assertSee('<h1 class="cm-heading">Eko</h1>', false);
+        $ekoView->assertDontSee('Pilih Pengantar:');
+        $ekoView->assertDontSee('courier=Asep');
         $ekoView->assertSee('Pelanggan Untuk Eko');
         $ekoView->assertDontSee('Pelanggan Untuk Asep');
 
-        // Mode HP Asep hanya melihat pesanan Asep
+        // Mode HP Asep hanya melihat pesanan Asep dan tidak menampilkan pengantar lain
         $asepView = $this->actingAs($admin)->get(route('admin.couriers.mobile', ['courier' => 'Asep']));
         $asepView->assertOk();
         $asepView->assertSee('<h1 class="cm-heading">Asep</h1>', false);
+        $asepView->assertDontSee('Pilih Pengantar:');
+        $asepView->assertDontSee('courier=Eko');
         $asepView->assertSee('Pelanggan Untuk Asep');
         $asepView->assertDontSee('Pelanggan Untuk Eko');
         $asepView->assertSee('Kembali ke Tampilan Admin');
 
-        // Semua Kurir menampilkan heading Pengantar
+        // Semua Kurir menampilkan heading Pengantar dan filter Pilih Pengantar
         $allView = $this->actingAs($admin)->get(route('admin.couriers.mobile', ['courier' => 'all']));
         $allView->assertOk();
         $allView->assertSee('<h1 class="cm-heading">Pengantar</h1>', false);
+        $allView->assertSee('Pilih Pengantar:');
 
         $staff = User::create([
             'name' => 'Kurir Staff',

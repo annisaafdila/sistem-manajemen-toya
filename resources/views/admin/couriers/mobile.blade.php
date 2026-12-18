@@ -479,6 +479,7 @@
         @endif
     </div>
 
+        @if($selectedCourier === '' || $selectedCourier === 'all')
         <!-- Filter Pilih Kurir (Horizontal Pills) -->
         <div class="courier-bar">
             <div class="courier-bar-label">Pilih Pengantar:</div>
@@ -504,6 +505,7 @@
                 @endforeach
             </div>
         </div>
+        @endif
 
         <!-- Summary KPI Ringkas -->
         <div class="summary-grid">
