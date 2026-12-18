@@ -220,7 +220,7 @@
         background: #1d6fe8;
     }
     .bar-stick.expense {
-        background: #dc2626;
+        background: #f96b27;
     }
     .bar-month-labels {
         display: grid;
@@ -250,7 +250,7 @@
         line-height: 1.2;
     }
     .bar-real-axis.income { color: #1d6fe8; }
-    .bar-real-axis.expense { color: #dc2626; }
+    .bar-real-axis.expense { color: #f96b27; }
     .bar-real-grid {
         flex: 1;
         display: grid;
@@ -267,7 +267,7 @@
         line-height: 1.25;
     }
     .bar-real-val.income { color: #1d6fe8; }
-    .bar-real-val.expense { color: #dc2626; }
+    .bar-real-val.expense { color: #f96b27; }
     .bar-real-val.is-zero { color: #cbd5e1; font-weight: 500; }
     .chart-legend {
         display: flex;
@@ -488,7 +488,7 @@
                                     . '<span>Pemasukan: Rp ' . number_format($m['income'], 0, ',', '.') . '</span>'
                                     . '</div>'
                                     . '<div style="display:flex;align-items:center;gap:6px;margin-top:2px;">'
-                                    . '<span style="width:8px;height:8px;border-radius:2px;background:#dc2626;display:inline-block;"></span>'
+                                    . '<span style="width:8px;height:8px;border-radius:2px;background:#f96b27;display:inline-block;"></span>'
                                     . '<span>Pengeluaran: Rp ' . number_format($m['expense'], 0, ',', '.') . '</span>'
                                     . '</div>';
                             @endphp
@@ -549,7 +549,7 @@
                 Pemasukan
             </span>
             <span class="legend-item">
-                <span class="legend-dot" style="background:#dc2626;"></span>
+                <span class="legend-dot" style="background:#f96b27;"></span>
                 Pengeluaran
             </span>
         </div>

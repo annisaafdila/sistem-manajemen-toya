@@ -335,7 +335,7 @@
         transition: opacity 0.15s ease;
     }
     .rep-bar-stick.income { background: #1d6fe8; }
-    .rep-bar-stick.expense { background: #dc2626; }
+    .rep-bar-stick.expense { background: #f96b27; }
     .rep-month-labels {
         display: grid;
         grid-template-columns: repeat(12, 1fr);
@@ -364,7 +364,7 @@
         line-height: 1.2;
     }
     .rep-real-axis.income { color: #1d6fe8; }
-    .rep-real-axis.expense { color: #dc2626; }
+    .rep-real-axis.expense { color: #f96b27; }
     .rep-real-grid {
         flex: 1;
         display: grid;
@@ -381,7 +381,7 @@
         line-height: 1.25;
     }
     .rep-real-val.income { color: #1d6fe8; }
-    .rep-real-val.expense { color: #dc2626; }
+    .rep-real-val.expense { color: #f96b27; }
     .rep-real-val.is-zero { color: #cbd5e1; font-weight: 500; }
     .rep-legend {
         display: flex;
@@ -1383,7 +1383,7 @@
                                     $tooltipHtml = '<strong>' . e($m['full_label'] . ' ' . $selectedYear) . '</strong>'
                                         . '<br><span style="color:#1d6fe8;">■</span> Pemasukan: Rp ' . number_format($m['income'], 0, ',', '.')
                                         . (($m['piutang'] ?? 0) > 0 ? ('<br><span style="color:#f59e0b;">■</span> Piutang: Rp ' . number_format($m['piutang'], 0, ',', '.')) : '')
-                                        . '<br><span style="color:#dc2626;">■</span> Pengeluaran: Rp ' . number_format($m['expense'], 0, ',', '.')
+                                        . '<br><span style="color:#f96b27;">■</span> Pengeluaran: Rp ' . number_format($m['expense'], 0, ',', '.')
                                         . '<br><span style="color:#6366f1;">■</span> Laba Real: Rp ' . number_format($m['profit'], 0, ',', '.')
                                         . (($m['piutang'] ?? 0) > 0 ? ('<br><span style="color:#10b981;">■</span> Laba stlh Piutang: Rp ' . number_format($m['profit_after_receivable'], 0, ',', '.')) : '');
                                 @endphp
@@ -1438,7 +1438,7 @@
                     <span>Pemasukan</span>
                 </span>
                 <span class="rep-legend-item">
-                    <span class="rep-legend-square" style="background:#dc2626;"></span>
+                    <span class="rep-legend-square" style="background:#f96b27;"></span>
                     <span>Pengeluaran</span>
                 </span>
             </div>

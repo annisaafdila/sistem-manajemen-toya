@@ -415,7 +415,7 @@ class AdminPanelTest extends TestCase
         $response->assertSee('bar-real-val');
         $response->assertSee('150.000');
         $response->assertSee('#1d6fe8', false);
-        $response->assertSee('#dc2626', false);
+        $response->assertSee('#f96b27', false);
         $response->assertSee('Galon terjual per bulan');
         $response->assertSee('Pelanggan loyal');
         $response->assertSee('Bu Rina');
@@ -931,7 +931,7 @@ class AdminPanelTest extends TestCase
         $yearlyResponse->assertSee('Pemasukan dan pengeluaran per bulan');
         $yearlyResponse->assertSee('rep-real-val');
         $yearlyResponse->assertSee('#1d6fe8', false);
-        $yearlyResponse->assertSee('#dc2626', false);
+        $yearlyResponse->assertSee('#f96b27', false);
         $yearlyResponse->assertSee('Laba bersih per bulan');
         $yearlyResponse->assertSee('Komposisi pengeluaran');
         $yearlyResponse->assertSee('Pemasukan per produk');
