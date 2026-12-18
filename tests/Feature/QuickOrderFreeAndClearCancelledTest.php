@@ -148,10 +148,10 @@ class QuickOrderFreeAndClearCancelledTest extends TestCase
             ->get(route('admin.orders.index', ['status' => 'dibatalkan']))
             ->assertOk()
             ->assertSee('Hapus Semua (2)')
-            ->assertSee(route('admin.orders.clear-cancelled'));
+            ->assertSee(route('admin.orders.bulk'));
 
         $response = $this->actingAs($owner)
-            ->delete(route('admin.orders.clear-cancelled'));
+            ->post(route('admin.orders.bulk'), ['bulk_action' => 'clear_cancelled']);
 
         $response->assertRedirect(route('admin.orders.index', ['status' => 'dibatalkan']));
         $response->assertSessionHas('success');
@@ -191,7 +191,7 @@ class QuickOrderFreeAndClearCancelledTest extends TestCase
 
             $this->actingAs($user)
                 ->from(route('admin.orders.index', ['status' => 'dibatalkan']))
-                ->delete(route('admin.orders.clear-cancelled'))
+                ->post(route('admin.orders.bulk'), ['bulk_action' => 'clear_cancelled'])
                 ->assertSessionHas('error');
 
             $this->assertDatabaseHas('orders', ['id' => $cancelled->id]);

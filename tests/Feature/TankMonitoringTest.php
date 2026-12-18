@@ -90,8 +90,9 @@ class TankMonitoringTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Monitoring Tangki');
-        $response->assertSee('Tangki #1');
-        $response->assertSee('Tangki #2');
+        $response->assertSee('Tangki 1');
+        $response->assertSee('Tangki 2');
+        $response->assertDontSee('Tangki #');
         $response->assertSee('25');
         $response->assertSee('30');
         $response->assertSee('Rp 190.000');

@@ -549,7 +549,7 @@
                     <tr class="tank-data-row">
                         <td style="text-align:center;color:#64748b;font-weight:600;">{{ $loop->iteration }}</td>
                         <td>
-                            <div style="font-weight:700;color:#0f172a;">Tangki #{{ $c['sequence'] }}</div>
+                            <div style="font-weight:700;color:#0f172a;">Tangki {{ $c['sequence'] }}</div>
                             <div style="font-size:11.5px;color:#64748b;">
                                 {{ number_format($refill->tank_volume_liters, 0, ',', '.') }} L
                                 @if(($c['tank_units'] ?? 1) > 1)

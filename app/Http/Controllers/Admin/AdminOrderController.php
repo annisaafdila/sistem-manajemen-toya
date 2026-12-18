@@ -1347,6 +1347,10 @@ class AdminOrderController extends Controller
 
     public function bulkAction(Request $request)
     {
+        if ($request->input('bulk_action') === 'clear_cancelled') {
+            return $this->clearCancelled($request);
+        }
+
         if (Auth::user() && method_exists(Auth::user(), 'canEditOrder') && ! Auth::user()->canEditOrder()) {
             return back()->with('error', 'Akses ditolak: Anda tidak memiliki izin untuk mengubah data pesanan secara massal.');
         }

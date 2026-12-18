@@ -2084,11 +2084,11 @@
 
     @if($activeStatus === 'dibatalkan' && ($statusCounts['dibatalkan'] ?? 0) > 0 && $canDeleteOrder)
         <form id="clearCancelledOrdersForm"
-              action="{{ route('admin.orders.clear-cancelled') }}"
+              action="{{ route('admin.orders.bulk') }}"
               method="POST"
               style="margin:0 0 0 auto;display:inline-flex;">
             @csrf
-            @method('DELETE')
+            <input type="hidden" name="bulk_action" value="clear_cancelled">
             <button type="button"
                     class="ord-btn-delete"
                     style="padding:6px 12px;border-radius:9999px;font-size:12px;font-weight:700;gap:5px;border:1px solid #fca5a5;background:#fef2f2;color:#dc2626;"
