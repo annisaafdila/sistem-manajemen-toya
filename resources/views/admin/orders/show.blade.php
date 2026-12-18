@@ -814,13 +814,9 @@
                                 @csrf
                                 <input type="hidden" name="status" value="dikirim">
                                 <button type="submit" class="btn btn-sm btn-primary" style="display:inline-flex;align-items:center;gap:6px;" title="Tandai Diantar">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <circle cx="5.5" cy="17" r="3"></circle>
-                                        <circle cx="18.5" cy="17" r="3"></circle>
-                                        <path d="M13.5 6.5h2.5l2.5 10.5"></path>
-                                        <path d="M8.5 17h5l2-5.5H7.5L5.5 17"></path>
-                                        <path d="M6.5 8h4v3.5h-4z"></path>
-                                        <path d="M15.5 11.5h1.8"></path>
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                                        <polyline points="12 5 19 12 12 19"></polyline>
                                     </svg>
                                     <span>Tandai Diantar</span>
                                 </button>
