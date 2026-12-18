@@ -938,6 +938,8 @@ class AdminPanelTest extends TestCase
         $yearlyResponse->assertSee('#1d6fe8', false);
         $yearlyResponse->assertSee('#f96b27', false);
         $yearlyResponse->assertSee('Laba bersih per bulan');
+        $yearlyResponse->assertSee('rep-profit-real-val');
+        $yearlyResponse->assertDontSee('profitAreaGradient');
         $yearlyResponse->assertSee('Komposisi pengeluaran');
         $yearlyResponse->assertSee('Pemasukan per produk');
         $yearlyResponse->assertSee('Metode pembayaran');
