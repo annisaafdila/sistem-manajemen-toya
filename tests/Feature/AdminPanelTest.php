@@ -943,7 +943,7 @@ class AdminPanelTest extends TestCase
         $yearlyResponse->assertSee('rep-expense-comp-row');
         $yearlyResponse->assertSee('Rp 45.000');
         $yearlyResponse->assertDontSee('Pemasukan per produk');
-        $yearlyResponse->assertSee('Metode pembayaran');
+        $yearlyResponse->assertDontSee('Metode pembayaran');
         $yearlyResponse->assertSee('Rekap per bulan');
         $yearlyResponse->assertSee('Lihat');
         $yearlyResponse->assertSee('Laporan Penjualan & Keuangan TOYA+');

@@ -1618,73 +1618,65 @@
         </div>
     </div>
 
-    {{-- Grid Analitik: Komposisi Pengeluaran & Metode Pembayaran --}}
-    <div class="rep-grid-2col">
-        {{-- Kartu 1: Komposisi pengeluaran (Donut Chart) --}}
-        <div class="rep-card">
-            <h2 class="rep-card-title">Komposisi pengeluaran</h2>
+    {{-- Komposisi Pengeluaran (Ringkas & Sederhana) --}}
+    <div class="rep-card">
+        <h2 class="rep-card-title">Komposisi pengeluaran</h2>
 
-            <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 0;">
-                @if(empty($expenseComposition) || $yearlyExpenses <= 0)
-                    <svg viewBox="0 0 150 150" width="144" height="144" role="img" aria-label="Komposisi pengeluaran kosong">
-                        <circle cx="75" cy="75" r="52" fill="none" stroke="#eef2f6" stroke-width="24"></circle>
-                    </svg>
-                    <p style="font-size:12px;color:#94a3b8;margin:10px 0 0 0;">Belum ada pengeluaran pada tahun {{ $selectedYear }}.</p>
-                @else
-                    <svg viewBox="0 0 150 150" width="150" height="150" role="img" aria-label="Grafik komposisi pengeluaran">
-                        <circle cx="75" cy="75" r="52" fill="none" stroke="#f1f5f9" stroke-width="24"></circle>
-                        @foreach($expenseComposition as $slice)
-                            <circle class="donut-slice"
-                                    cx="75"
-                                    cy="75"
-                                    r="52"
-                                    fill="none"
-                                    stroke="{{ $slice['color'] }}"
-                                    stroke-width="24"
-                                    stroke-dasharray="{{ $slice['dash_array'] }}"
-                                    stroke-dashoffset="{{ $slice['dash_offset'] }}"
-                                    transform="rotate(-90 75 75)"
-                                    onmouseenter="showRepTooltip(event, '<strong>{{ e($slice['label']) }}</strong><br>Rp {{ number_format($slice['amount'], 0, ',', '.') }} ({{ $slice['pct'] }}%)')"
-                                    onmousemove="moveRepTooltip(event)"
-                                    onmouseleave="hideRepTooltip()"></circle>
-                        @endforeach
-                    </svg>
-
-                    <div class="rep-expense-comp-list" style="width:100%;margin-top:14px;display:flex;flex-direction:column;">
-                        @foreach($expenseComposition as $slice)
-                            <div class="rep-expense-comp-row" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 2px;border-bottom:1px solid #f1f5f9;font-size:12px;">
-                                <span style="display:inline-flex;align-items:center;gap:7px;color:#334155;font-weight:500;min-width:0;">
-                                    <span class="rep-legend-square" style="background:{{ $slice['color'] }};flex-shrink:0;"></span>
-                                    <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $slice['label'] }}</span>
-                                </span>
-                                <span style="white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600;color:#0f172a;flex-shrink:0;">
-                                    Rp {{ number_format($slice['amount'], 0, ',', '.') }}
-                                    <span style="color:#94a3b8;font-weight:500;font-size:11px;">({{ $slice['pct'] }}%)</span>
-                                </span>
-                            </div>
-                        @endforeach
-                    </div>
-                @endif
-            </div>
-        </div>
-
-        {{-- Kartu 2: Metode pembayaran --}}
-        <div class="rep-card">
-            <h2 class="rep-card-title">Metode pembayaran</h2>
+        @if(empty($expenseComposition) || $yearlyExpenses <= 0)
+            <p style="font-size:12.5px;color:#94a3b8;margin:8px 0 0 0;">Belum ada pengeluaran pada tahun {{ $selectedYear }}.</p>
+        @else
+            @php
+                $topExpenses = array_slice($expenseComposition, 0, 5);
+                $restExpenses = array_slice($expenseComposition, 5);
+                $restAmount = (int) collect($restExpenses)->sum('amount');
+                $restPct = $yearlyExpenses > 0 ? round(($restAmount / $yearlyExpenses) * 100, 1) : 0;
+            @endphp
             <div class="rep-progress-list">
-                @foreach($paymentMethodShares as $pm)
-                    <div class="rep-progress-row">
+                @foreach($topExpenses as $slice)
+                    <div class="rep-progress-row rep-expense-comp-row">
                         <div class="rep-progress-head">
-                            <span class="rep-progress-name">{{ $pm['label'] }}</span>
-                            <span class="rep-progress-meta">{{ $pm['pct'] }}%</span>
+                            <span class="rep-progress-name">{{ $slice['label'] }}</span>
+                            <span class="rep-progress-meta" style="font-variant-numeric:tabular-nums;">
+                                Rp {{ number_format($slice['amount'], 0, ',', '.') }} ({{ $slice['pct'] }}%)
+                            </span>
                         </div>
                         <div class="rep-progress-track">
-                            <div class="rep-progress-fill" style="width:{{ max(0, min(100, $pm['pct'])) }}%;background:{{ $pm['color'] }};"></div>
+                            <div class="rep-progress-fill" style="width:{{ max(0, min(100, $slice['pct'])) }}%;background:#f96b27;"></div>
                         </div>
                     </div>
                 @endforeach
+
+                @if(! empty($restExpenses))
+                    <div class="rep-progress-row rep-expense-comp-row">
+                        <div class="rep-progress-head">
+                            <span class="rep-progress-name">Kategori lainnya ({{ count($restExpenses) }})</span>
+                            <span class="rep-progress-meta" style="font-variant-numeric:tabular-nums;">
+                                Rp {{ number_format($restAmount, 0, ',', '.') }} ({{ $restPct }}%)
+                            </span>
+                        </div>
+                        <div class="rep-progress-track">
+                            <div class="rep-progress-fill" style="width:{{ max(0, min(100, $restPct)) }}%;background:#94a3b8;"></div>
+                        </div>
+                    </div>
+
+                    <details style="margin-top:4px;">
+                        <summary style="font-size:11.5px;font-weight:600;color:#64748b;cursor:pointer;list-style:none;">
+                            Lihat rincian {{ count($restExpenses) }} kategori lainnya ▾
+                        </summary>
+                        <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;padding-top:6px;border-top:1px solid #f1f5f9;">
+                            @foreach($restExpenses as $restSlice)
+                                <div style="display:flex;justify-content:space-between;gap:10px;font-size:11.5px;color:#475569;">
+                                    <span>{{ $restSlice['label'] }}</span>
+                                    <span style="font-variant-numeric:tabular-nums;white-space:nowrap;">
+                                        Rp {{ number_format($restSlice['amount'], 0, ',', '.') }} ({{ $restSlice['pct'] }}%)
+                                    </span>
+                                </div>
+                            @endforeach
+                        </div>
+                    </details>
+                @endif
             </div>
-        </div>
+        @endif
     </div>
 
     {{-- Tabel Rekap Per Bulan --}}
