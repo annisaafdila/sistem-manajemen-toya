@@ -106,6 +106,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/pesanan/aksi-massal', [AdminOrderController::class, 'bulkAction'])->name('orders.bulk');
         Route::get('/pesanan/cetak-daftar-antar', [AdminOrderController::class, 'printManifest'])->name('orders.print-manifest');
         Route::get('/pesanan/ekspor', [AdminOrderController::class, 'exportExcel'])->name('orders.export');
+        Route::delete('/pesanan/dibatalkan/reset', [AdminOrderController::class, 'clearCancelled'])->name('orders.clear-cancelled');
         Route::get('/pesanan/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
         Route::put('/pesanan/{order}', [AdminOrderController::class, 'update'])->name('orders.update');
         Route::delete('/pesanan/{order}', [AdminOrderController::class, 'destroy'])->name('orders.destroy');

@@ -1339,6 +1339,7 @@
     $oldPaymentMethod = old('payment_method', 'tunai');
     $oldItemCode = old('inventory_item_code', '');
     $oldUnitPrice = old('unit_price', '');
+    $oldIsFree = old('is_free', '0') === '1' || ($oldUnitPrice !== '' && (int) $oldUnitPrice === 0);
     $oldQtyGalon = max(1, (int) old('qty_galon', 1));
     $oldOrderDate = old('order_date', now()->toDateString());
     $oldOrderStatus = old('order_status', 'selesai');
@@ -1475,7 +1476,8 @@
         <input type="hidden" id="qckSelectedCustomerIdInput" name="selected_customer_id" value="{{ old('selected_customer_id') }}">
         <input type="hidden" id="qckCustomerGenderInput" name="customer_gender" value="{{ $oldCustomerGender }}">
         <input type="hidden" id="qckItemCodeInput" name="inventory_item_code" value="{{ $oldItemCode }}">
-        <input type="hidden" id="qckUnitPriceInput" name="unit_price" value="{{ $oldUnitPrice }}">
+        <input type="hidden" id="qckUnitPriceInput" name="unit_price" value="{{ $oldIsFree ? '0' : $oldUnitPrice }}">
+        <input type="hidden" id="qckIsFreeInput" name="is_free" value="{{ $oldIsFree ? '1' : '0' }}">
         <input type="hidden" id="qckDeliveryMethodInput" name="delivery_method" value="{{ $oldDeliveryMethod }}">
         <input type="hidden" id="qckCourierInput" name="courier_name" value="{{ $oldCourierName }}">
         <input type="hidden" id="qckPaymentMethodInput" name="payment_method" value="{{ $oldPaymentMethod }}">
@@ -1831,6 +1833,16 @@
                             @endforeach
                         </div>
                     @endif
+
+                    <div style="margin-top:8px;">
+                        <button type="button"
+                                id="qckFreePriceBtn"
+                                class="qck-pill-btn {{ $oldIsFree ? 'active' : '' }}"
+                                style="width:100%;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;{{ $oldIsFree ? 'background:#ecfdf5;border-color:#10b981;color:#047857;' : 'color:#047857;border-color:#a7f3d0;background:#f0fdf4;' }}"
+                                onclick="setQuickFreePrice()">
+                            <span>{{ $oldIsFree ? '✓ Free (Rp 0)' : 'Free (Rp 0) — Gratis / Tanpa Biaya' }}</span>
+                        </button>
+                    </div>
                 </div>
 
                 {{-- Cara bayar --}}
@@ -2068,6 +2080,28 @@
            class="ord-pill {{ $activeStatus === 'dibatalkan' ? 'active' : '' }}">
             Dibatalkan ({{ $statusCounts['dibatalkan'] ?? 0 }})
         </a>
+    @endif
+
+    @if($activeStatus === 'dibatalkan' && ($statusCounts['dibatalkan'] ?? 0) > 0 && $canDeleteOrder)
+        <form id="clearCancelledOrdersForm"
+              action="{{ route('admin.orders.clear-cancelled') }}"
+              method="POST"
+              style="margin:0 0 0 auto;display:inline-flex;">
+            @csrf
+            @method('DELETE')
+            <button type="button"
+                    class="ord-btn-delete"
+                    style="padding:6px 12px;border-radius:9999px;font-size:12px;font-weight:700;gap:5px;border:1px solid #fca5a5;background:#fef2f2;color:#dc2626;"
+                    onclick="openConfirmModal(document.getElementById('clearCancelledOrdersForm'), 'Hapus Semua Pesanan Dibatalkan?', 'Seluruh {{ $statusCounts['dibatalkan'] ?? 0 }} pesanan berstatus dibatalkan akan dihapus permanen dan tidak bisa dikembalikan.')">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="3 6 5 6 21 6"/>
+                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                    <path d="M10 11v6"/>
+                    <path d="M14 11v6"/>
+                </svg>
+                Hapus Semua ({{ $statusCounts['dibatalkan'] ?? 0 }})
+            </button>
+        </form>
     @endif
 </div>
 
@@ -2971,11 +3005,57 @@
         }
     }
 
+    function syncFreePriceButton(isActive) {
+        const freeBtn = document.getElementById('qckFreePriceBtn');
+        const freeInput = document.getElementById('qckIsFreeInput');
+        if (freeInput) freeInput.value = isActive ? '1' : '0';
+        if (!freeBtn) return;
+        freeBtn.classList.toggle('active', isActive);
+        freeBtn.style.background = isActive ? '#ecfdf5' : '#f0fdf4';
+        freeBtn.style.borderColor = isActive ? '#10b981' : '#a7f3d0';
+        freeBtn.style.color = '#047857';
+        freeBtn.innerHTML = '<span>' + (isActive ? '✓ Free (Rp 0)' : 'Free (Rp 0) — Gratis / Tanpa Biaya') + '</span>';
+    }
+
+    function clearStandardPriceSelections() {
+        document.querySelectorAll('[data-item-code]').forEach((btn) => {
+            const btnPrice = parseInt(btn.getAttribute('data-item-price') || '0', 10);
+            btn.classList.remove('active');
+            const mainPriceEl = btn.querySelector('.qck-price-main');
+            if (mainPriceEl) {
+                mainPriceEl.textContent = 'Rp ' + btnPrice.toLocaleString('id-ID');
+            }
+        });
+        document.querySelectorAll('[data-unit-price]').forEach((btn) => {
+            const btnPrice = parseInt(btn.getAttribute('data-unit-price') || '0', 10);
+            btn.classList.remove('active');
+            btn.textContent = 'Rp ' + btnPrice.toLocaleString('id-ID');
+        });
+    }
+
+    function setQuickFreePrice() {
+        const codeInput = document.getElementById('qckItemCodeInput');
+        const priceInput = document.getElementById('qckUnitPriceInput');
+        const payInput = document.getElementById('qckPaymentMethodInput');
+        if (codeInput) codeInput.value = '';
+        if (priceInput) priceInput.value = '0';
+
+        clearStandardPriceSelections();
+        syncFreePriceButton(true);
+
+        if (payInput && payInput.value === 'piutang') {
+            setQuickPaymentMethod('tunai');
+        }
+
+        updateQuickTotal();
+    }
+
     function setQuickInventoryItem(code, price) {
         const codeInput = document.getElementById('qckItemCodeInput');
         const priceInput = document.getElementById('qckUnitPriceInput');
         if (codeInput) codeInput.value = code;
         if (priceInput) priceInput.value = String(price);
+        syncFreePriceButton(false);
 
         document.querySelectorAll('[data-item-code]').forEach((btn) => {
             const btnCode = btn.getAttribute('data-item-code') || '';
@@ -2997,6 +3077,7 @@
         if (codeInput) codeInput.value = '';
         if (!input) return;
         input.value = String(price);
+        syncFreePriceButton(false);
 
         document.querySelectorAll('[data-unit-price]').forEach((btn) => {
             const btnPrice = parseInt(btn.getAttribute('data-unit-price') || '0', 10);
@@ -3070,8 +3151,15 @@
     function updateQuickTotal() {
         const qtyInput = document.getElementById('qckQtyInput');
         const priceInput = document.getElementById('qckUnitPriceInput');
+        const freeInput = document.getElementById('qckIsFreeInput');
         const totalEl = document.getElementById('quickOrderTotalText');
         if (!qtyInput || !priceInput || !totalEl) return;
+
+        const isFree = freeInput?.value === '1';
+        if (isFree) {
+            totalEl.textContent = 'Free (Rp 0)';
+            return;
+        }
 
         const qty = Math.max(1, parseInt(qtyInput.value || '1', 10) || 1);
         const unitPrice = parseInt(priceInput.value || '0', 10);

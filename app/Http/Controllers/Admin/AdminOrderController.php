@@ -634,8 +634,9 @@ class AdminOrderController extends Controller
             'order_status' => ['nullable', Rule::in(['selesai', 'proses', 'dikonfirmasi', 'auto'])],
             'direct_completed' => ['nullable', 'boolean'],
             'inventory_item_code' => ['nullable', 'string', 'max:20'],
+            'is_free' => ['nullable', 'boolean'],
             'qty_galon' => ['required', 'integer', 'min:1', 'max:1000'],
-            'unit_price' => ['required', 'integer', 'min:100', 'max:1000000'],
+            'unit_price' => ['required', 'integer', 'min:0', 'max:1000000'],
             'delivery_method' => ['required', Rule::in(['diantar', 'ambil_sendiri'])],
             'service_area' => ['nullable', 'string', 'max:150'],
             'address' => ['nullable', 'string', 'max:1000'],
@@ -671,15 +672,18 @@ class AdminOrderController extends Controller
             : 'Ambil sendiri di depot';
 
         $qtyGalon = (int) $data['qty_galon'];
-        $unitPrice = (int) $data['unit_price'];
-        $matchedItem = $this->resolveInventoryItem(
-            ! empty($data['inventory_item_code']) ? (string) $data['inventory_item_code'] : null,
-            $unitPrice
-        );
-        if (! empty($data['inventory_item_code']) && $matchedItem) {
+        $isFree = $request->boolean('is_free') || (int) $data['unit_price'] === 0;
+        $unitPrice = $isFree ? 0 : (int) $data['unit_price'];
+        $matchedItem = $isFree
+            ? null
+            : $this->resolveInventoryItem(
+                ! empty($data['inventory_item_code']) ? (string) $data['inventory_item_code'] : null,
+                $unitPrice
+            );
+        if (! $isFree && ! empty($data['inventory_item_code']) && $matchedItem) {
             $unitPrice = (int) $matchedItem->selling_price;
         }
-        $isGalonPackage = $matchedItem ? Str::startsWith((string) $matchedItem->code, 'TY-2') : ($unitPrice >= 35000);
+        $isGalonPackage = ! $isFree && ($matchedItem ? Str::startsWith((string) $matchedItem->code, 'TY-2') : ($unitPrice >= 35000));
         $subtotal = $qtyGalon * $unitPrice;
 
         $isStaffUser = Auth::user() && method_exists(Auth::user(), 'isStaff') && Auth::user()->isStaff();
@@ -692,7 +696,10 @@ class AdminOrderController extends Controller
         );
 
         $paymentMethod = (string) $data['payment_method'];
-        $paymentStatus = $paymentMethod === 'piutang' ? 'belum_dibayar' : 'lunas';
+        if ($isFree && $paymentMethod === 'piutang') {
+            $paymentMethod = 'tunai';
+        }
+        $paymentStatus = ($isFree || $paymentMethod !== 'piutang') ? 'lunas' : 'belum_dibayar';
         if ($isStaffUser) {
             $status = 'menunggu_konfirmasi';
         } elseif ($isDirectCompleted) {
@@ -1716,20 +1723,7 @@ class AdminOrderController extends Controller
         $orderNumber = $order->order_number;
         $customerName = $order->customer_name;
 
-        try {
-            if (Schema::hasTable('order_items')) {
-                OrderItem::where('order_id', $order->id)->delete();
-            }
-            if (Schema::hasTable('order_status_histories')) {
-                OrderStatusHistory::where('order_id', $order->id)->delete();
-            }
-            if (Schema::hasTable('gallon_loans')) {
-                GallonLoan::where('order_id', $order->id)->delete();
-            }
-        } catch (\Throwable) {
-        }
-
-        $order->delete();
+        $this->deleteOrderCascade($order);
 
         ActivityLog::record(
             'pesanan',
@@ -1744,6 +1738,58 @@ class AdminOrderController extends Controller
         }
 
         return back()->with('success', "Pesanan {$orderNumber} berhasil dihapus.");
+    }
+
+    /**
+     * Menghapus permanen seluruh pesanan berstatus dibatalkan (reset tab Dibatalkan).
+     */
+    public function clearCancelled(Request $request)
+    {
+        if (Auth::user() && method_exists(Auth::user(), 'canDeleteOrder') && ! Auth::user()->canDeleteOrder()) {
+            return back()->with('error', 'Akses ditolak: Hanya Admin/Owner yang memiliki izin untuk menghapus pesanan.');
+        }
+
+        $cancelledOrders = Order::where('status', 'dibatalkan')->get();
+        if ($cancelledOrders->isEmpty()) {
+            return redirect()->route('admin.orders.index', ['status' => 'dibatalkan'])
+                ->with('info', 'Tidak ada pesanan dibatalkan yang perlu dihapus.');
+        }
+
+        $deletedCount = 0;
+        foreach ($cancelledOrders as $order) {
+            $this->deleteOrderCascade($order);
+            $deletedCount++;
+        }
+
+        ActivityLog::record(
+            'pesanan',
+            'Reset Pesanan Dibatalkan',
+            "Menghapus permanen {$deletedCount} pesanan berstatus dibatalkan"
+        );
+
+        return redirect()->route('admin.orders.index', ['status' => 'dibatalkan'])
+            ->with('success', "{$deletedCount} pesanan dibatalkan berhasil dihapus permanen.");
+    }
+
+    /**
+     * Menghapus pesanan beserta data relasi turunannya (item, riwayat, pinjaman galon).
+     */
+    protected function deleteOrderCascade(Order $order): void
+    {
+        try {
+            if (Schema::hasTable('order_items')) {
+                OrderItem::where('order_id', $order->id)->delete();
+            }
+            if (Schema::hasTable('order_status_histories')) {
+                OrderStatusHistory::where('order_id', $order->id)->delete();
+            }
+            if (Schema::hasTable('gallon_loans')) {
+                GallonLoan::where('order_id', $order->id)->delete();
+            }
+        } catch (\Throwable) {
+        }
+
+        $order->delete();
     }
 
     public function toggleFlag(Request $request, Order $order)
