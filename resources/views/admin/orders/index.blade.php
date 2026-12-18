@@ -1026,6 +1026,11 @@
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 8px;
     }
+    .qck-seg-5 {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 8px;
+    }
     .qck-seg-couriers {
         display: flex;
         gap: 8px;
@@ -1321,7 +1326,7 @@
         background: #f8fafc;
     }
     @media (max-width: 720px) {
-        .qck-seg-3, .qck-seg-4 {
+        .qck-seg-3, .qck-seg-4, .qck-seg-5 {
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
         .qck-date-row {
@@ -1833,30 +1838,28 @@
                             @endforeach
                         </div>
                     @endif
-
-                    <div style="margin-top:8px;">
-                        <button type="button"
-                                id="qckFreePriceBtn"
-                                class="qck-pill-btn {{ $oldIsFree ? 'active' : '' }}"
-                                style="width:100%;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;{{ $oldIsFree ? 'background:#ecfdf5;border-color:#10b981;color:#047857;' : 'color:#047857;border-color:#a7f3d0;background:#f0fdf4;' }}"
-                                onclick="setQuickFreePrice()">
-                            <span>{{ $oldIsFree ? '✓ Free (Rp 0)' : 'Free (Rp 0) — Gratis / Tanpa Biaya' }}</span>
-                        </button>
-                    </div>
                 </div>
 
                 {{-- Cara bayar --}}
                 <div class="qck-field">
                     <span class="qck-label">Cara bayar</span>
-                    <div class="qck-seg-4">
+                    <div class="qck-seg-5">
                         @foreach(['tunai' => 'Cash', 'transfer' => 'Transfer', 'qris' => 'QRIS', 'piutang' => 'Piutang'] as $payKey => $payText)
+                            @php $isPayActive = ! $oldIsFree && $oldPaymentMethod === $payKey; @endphp
                             <button type="button"
-                                    class="qck-pill-btn {{ $oldPaymentMethod === $payKey ? 'active' : '' }}"
+                                    class="qck-pill-btn {{ $isPayActive ? 'active' : '' }}"
                                     data-pay-method="{{ $payKey }}"
                                     onclick="setQuickPaymentMethod('{{ $payKey }}')">
-                                @if($oldPaymentMethod === $payKey) ✓ @endif {{ $payText }}
+                                {{ $isPayActive ? '✓ ' : '' }}{{ $payText }}
                             </button>
                         @endforeach
+                        <button type="button"
+                                id="qckFreePriceBtn"
+                                class="qck-pill-btn {{ $oldIsFree ? 'active' : '' }}"
+                                style="{{ $oldIsFree ? 'background:#ecfdf5;border-color:#10b981;color:#047857;' : 'color:#047857;border-color:#a7f3d0;background:#f0fdf4;' }}"
+                                onclick="setQuickFreePrice()">
+                            {{ $oldIsFree ? '✓ Free' : 'Free' }}
+                        </button>
                     </div>
                 </div>
             </div>
@@ -3005,6 +3008,22 @@
         }
     }
 
+    function syncPayMethodButtons(activeMethod) {
+        const labels = {
+            tunai: 'Cash',
+            transfer: 'Transfer',
+            qris: 'QRIS',
+            piutang: 'Piutang',
+        };
+
+        document.querySelectorAll('[data-pay-method]').forEach((btn) => {
+            const val = btn.getAttribute('data-pay-method');
+            const isActive = activeMethod !== null && val === activeMethod;
+            btn.classList.toggle('active', isActive);
+            btn.textContent = (isActive ? '✓ ' : '') + (labels[val] || val);
+        });
+    }
+
     function syncFreePriceButton(isActive) {
         const freeBtn = document.getElementById('qckFreePriceBtn');
         const freeInput = document.getElementById('qckIsFreeInput');
@@ -3014,7 +3033,7 @@
         freeBtn.style.background = isActive ? '#ecfdf5' : '#f0fdf4';
         freeBtn.style.borderColor = isActive ? '#10b981' : '#a7f3d0';
         freeBtn.style.color = '#047857';
-        freeBtn.innerHTML = '<span>' + (isActive ? '✓ Free (Rp 0)' : 'Free (Rp 0) — Gratis / Tanpa Biaya') + '</span>';
+        freeBtn.textContent = isActive ? '✓ Free' : 'Free';
     }
 
     function clearStandardPriceSelections() {
@@ -3039,13 +3058,11 @@
         const payInput = document.getElementById('qckPaymentMethodInput');
         if (codeInput) codeInput.value = '';
         if (priceInput) priceInput.value = '0';
+        if (payInput) payInput.value = 'tunai';
 
         clearStandardPriceSelections();
+        syncPayMethodButtons(null);
         syncFreePriceButton(true);
-
-        if (payInput && payInput.value === 'piutang') {
-            setQuickPaymentMethod('tunai');
-        }
 
         updateQuickTotal();
     }
@@ -3053,9 +3070,11 @@
     function setQuickInventoryItem(code, price) {
         const codeInput = document.getElementById('qckItemCodeInput');
         const priceInput = document.getElementById('qckUnitPriceInput');
+        const payInput = document.getElementById('qckPaymentMethodInput');
         if (codeInput) codeInput.value = code;
         if (priceInput) priceInput.value = String(price);
         syncFreePriceButton(false);
+        syncPayMethodButtons(payInput ? (payInput.value || 'tunai') : 'tunai');
 
         document.querySelectorAll('[data-item-code]').forEach((btn) => {
             const btnCode = btn.getAttribute('data-item-code') || '';
@@ -3074,10 +3093,12 @@
     function setQuickUnitPrice(price) {
         const input = document.getElementById('qckUnitPriceInput');
         const codeInput = document.getElementById('qckItemCodeInput');
+        const payInput = document.getElementById('qckPaymentMethodInput');
         if (codeInput) codeInput.value = '';
         if (!input) return;
         input.value = String(price);
         syncFreePriceButton(false);
+        syncPayMethodButtons(payInput ? (payInput.value || 'tunai') : 'tunai');
 
         document.querySelectorAll('[data-unit-price]').forEach((btn) => {
             const btnPrice = parseInt(btn.getAttribute('data-unit-price') || '0', 10);
@@ -3130,22 +3151,18 @@
 
     function setQuickPaymentMethod(method) {
         const input = document.getElementById('qckPaymentMethodInput');
+        const priceInput = document.getElementById('qckUnitPriceInput');
+        const codeInput = document.getElementById('qckItemCodeInput');
         if (!input) return;
         input.value = method;
 
-        const labels = {
-            tunai: 'Cash',
-            transfer: 'Transfer',
-            qris: 'QRIS',
-            piutang: 'Piutang',
-        };
+        syncFreePriceButton(false);
+        syncPayMethodButtons(method);
 
-        document.querySelectorAll('[data-pay-method]').forEach((btn) => {
-            const val = btn.getAttribute('data-pay-method');
-            const isActive = val === method;
-            btn.classList.toggle('active', isActive);
-            btn.textContent = (isActive ? '✓ ' : '') + (labels[val] || val);
-        });
+        if (priceInput && priceInput.value === '0' && (!codeInput || !codeInput.value)) {
+            priceInput.value = '';
+            updateQuickTotal();
+        }
     }
 
     function updateQuickTotal() {

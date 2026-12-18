@@ -37,7 +37,7 @@ class QuickOrderFreeAndClearCancelledTest extends TestCase
             ->get(route('admin.orders.index'))
             ->assertOk()
             ->assertSee('setQuickFreePrice()')
-            ->assertSee('Free (Rp 0)');
+            ->assertSee('id="qckFreePriceBtn"', false);
 
         $response = $this->actingAs($owner)->post(route('admin.orders.store'), [
             'is_quick_order' => '1',
