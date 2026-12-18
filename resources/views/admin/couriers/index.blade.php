@@ -98,9 +98,9 @@
     .courier-kpi-card {
         background: #ffffff;
         border: 1px solid #e2e8f0;
-        border-radius: 14px;
+        border-radius: 12px;
         padding: 16px 20px;
-        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.02);
     }
     .courier-kpi-label {
         font-size: 12px;
@@ -137,42 +137,31 @@
         align-items: center;
         gap: 6px;
         flex-wrap: wrap;
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 11px;
-        padding: 4px 6px;
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.02);
     }
     .courier-period-inline select {
-        height: 32px;
-        padding: 0 24px 0 10px;
+        height: 34px;
+        padding: 0 26px 0 10px;
         border: 1px solid #e2e8f0;
         border-radius: 8px;
-        background: #f8fafc;
+        background: #ffffff;
         font-family: inherit;
         font-size: 12.5px;
-        font-weight: 600;
+        font-weight: 500;
         color: #1e293b;
         cursor: pointer;
-        transition: border-color 0.15s ease, background 0.15s ease;
-    }
-    .courier-period-inline select:hover {
-        background: #ffffff;
-        border-color: #cbd5e1;
     }
     .courier-period-inline select:focus {
         outline: none;
         border-color: #1d6fe8;
-        background: #ffffff;
     }
     .courier-tab-pill {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        padding: 8px 15px;
+        padding: 8px 16px;
         border-radius: 999px;
         font-size: 12.5px;
-        font-weight: 600;
+        font-weight: 500;
         color: #475569;
         background: #ffffff;
         border: 1px solid #e2e8f0;
@@ -189,8 +178,7 @@
         background: #eff6ff;
         border-color: #60a5fa;
         color: #1d6fe8;
-        font-weight: 700;
-        box-shadow: 0 2px 6px rgba(29, 111, 232, 0.12);
+        font-weight: 600;
     }
     .courier-tab-badge {
         display: inline-flex;
@@ -212,8 +200,8 @@
     .courier-card {
         background: #ffffff;
         border: 1px solid #e2e8f0;
-        border-radius: 14px;
-        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+        border-radius: 12px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.02);
         overflow: hidden;
         margin-bottom: 20px;
     }
@@ -222,34 +210,20 @@
         align-items: center;
         gap: 10px;
         padding: 14px 18px;
-        border-bottom: 1px solid #eef2f6;
+        border-bottom: 1px solid #f1f5f9;
         flex-wrap: wrap;
         background: #fafbfc;
-    }
-    .courier-search-wrap {
-        position: relative;
-        flex: 1;
-        min-width: 210px;
-    }
-    .courier-search-icon {
-        position: absolute;
-        left: 11px;
-        top: 50%;
-        transform: translateY(-50%);
-        color: #94a3b8;
-        pointer-events: none;
     }
     .courier-input {
         height: 38px;
         padding: 0 12px;
         border: 1px solid #cbd5e1;
-        border-radius: 9px;
+        border-radius: 8px;
         background: #ffffff;
         font-family: inherit;
         font-size: 13px;
         color: #0f172a;
         outline: none;
-        transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
     .courier-input:focus {
         border-color: #1d6fe8;
@@ -262,64 +236,13 @@
     }
     table.courier-table thead th {
         text-align: left;
-        padding: 11px 16px;
-        background: #f8fafc;
-        border-bottom: 1px solid #e2e8f0;
+        padding: 12px 16px;
+        background: #ffffff;
+        border-bottom: 1px solid #eef2f6;
         font-size: 12px;
         font-weight: 600;
-        color: #475569;
-        white-space: nowrap;
-    }
-    .courier-person-wrap {
-        display: flex;
-        align-items: flex-start;
-        gap: 11px;
-    }
-    .courier-avatar {
-        width: 36px;
-        height: 36px;
-        border-radius: 10px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-        font-size: 14px;
-        font-weight: 700;
-        flex-shrink: 0;
-        background: #eff6ff;
-        color: #1d4ed8;
-        border: 1px solid #dbeafe;
-        margin-top: 1px;
-    }
-    .courier-avatar.inactive {
-        background: #f1f5f9;
         color: #64748b;
-        border-color: #e2e8f0;
-    }
-    .courier-account-pill {
-        display: inline-block;
-        margin-top: 4px;
-        padding: 2px 7px;
-        border-radius: 6px;
-        background: #f0f9ff;
-        border: 1px solid #e0f2fe;
-        font-size: 11px;
-        font-weight: 500;
-        color: #0284c7;
-        text-decoration: none;
-    }
-    .courier-account-pill:hover {
-        background: #e0f2fe;
-        border-color: #bae6fd;
-    }
-    .courier-month-stat {
-        display: inline-flex;
-        flex-direction: column;
-        padding: 6px 10px;
-        border-radius: 9px;
-        background: #f0fdf4;
-        border: 1px solid #dcfce7;
-        min-width: 104px;
+        white-space: nowrap;
     }
     table.courier-table tbody td {
         padding: 14px 16px;
@@ -825,14 +748,6 @@
     </div>
 
     <form action="{{ route('admin.couriers.index') }}" method="GET" class="courier-period-inline">
-        <span style="display:inline-flex;align-items:center;padding-left:4px;color:#64748b;" aria-hidden="true">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                <line x1="16" y1="2" x2="16" y2="6"></line>
-                <line x1="8" y1="2" x2="8" y2="6"></line>
-                <line x1="3" y1="10" x2="21" y2="10"></line>
-            </svg>
-        </span>
         <input type="hidden" name="tab" value="{{ $activeTab }}">
         @if(request('q'))<input type="hidden" name="q" value="{{ request('q') }}">@endif
         @if(request('role'))<input type="hidden" name="role" value="{{ request('role') }}">@endif
@@ -873,18 +788,12 @@
             <input type="hidden" name="year" value="{{ $selectedYear }}">
             @if($selectedWeek > 0)<input type="hidden" name="week" value="{{ $selectedWeek }}">@endif
 
-            <div class="courier-search-wrap">
-                <svg class="courier-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="11" cy="11" r="8"></circle>
-                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                </svg>
-                <input type="text"
-                       name="q"
-                       value="{{ request('q') }}"
-                       class="courier-input"
-                       placeholder="Cari nama atau wilayah..."
-                       style="width:100%;padding-left:34px;">
-            </div>
+            <input type="text"
+                   name="q"
+                   value="{{ request('q') }}"
+                   class="courier-input"
+                   placeholder="Cari nama atau wilayah..."
+                   style="flex:1;min-width:200px;">
 
             <select name="role" class="courier-input" onchange="this.form.submit()">
                 <option value="">Semua Peran</option>
@@ -937,62 +846,51 @@
                             <td>
                                 @php
                                     $linkedAccount = ($courierAccountsMap ?? collect())->get(mb_strtolower(trim((string) $c->name)));
-                                    $initial = mb_strtoupper(mb_substr(trim((string) $c->name), 0, 1)) ?: 'P';
                                 @endphp
-                                <div class="courier-person-wrap">
-                                    <span class="courier-avatar {{ $c->is_active ? '' : 'inactive' }}" aria-hidden="true">{{ $initial }}</span>
-                                    <div style="min-width:0;">
-                                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                                            <span style="font-weight:700;color:#0f172a;font-size:13.5px;">{{ $c->name }}</span>
-                                            @if($c->is_active)
-                                                <span class="status-badge-active" style="font-size:10.5px;padding:1px 7px;">Aktif</span>
-                                            @else
-                                                <span class="status-badge-inactive" style="font-size:10.5px;padding:1px 7px;">Nonaktif</span>
-                                            @endif
-                                        </div>
-                                        @if($c->phone)
-                                            <div style="font-size:11.5px;color:#64748b;margin-top:2px;">{{ $c->displayPhone() }}</div>
-                                        @endif
-                                        @if($linkedAccount)
-                                            <div>
-                                                @if(auth()->user()?->isAdmin())
-                                                    <a href="{{ route('admin.settings.index', ['tab' => 'akun']) }}" class="courier-account-pill" title="Lihat akun ini di Pengaturan > Akun Pengguna">Akun: {{ $linkedAccount->email }}</a>
-                                                @else
-                                                    <span class="courier-account-pill">Akun: {{ $linkedAccount->email }}</span>
-                                                @endif
-                                            </div>
+                                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                                    <span style="font-weight:700;color:#0f172a;font-size:13.5px;">{{ $c->name }}</span>
+                                    @if($c->is_active)
+                                        <span class="status-badge-active" style="font-size:10.5px;padding:1px 6px;">Aktif</span>
+                                    @else
+                                        <span class="status-badge-inactive" style="font-size:10.5px;padding:1px 6px;">Nonaktif</span>
+                                    @endif
+                                </div>
+                                @if($c->phone)
+                                    <div style="font-size:11.5px;color:#64748b;margin-top:2px;">{{ $c->displayPhone() }}</div>
+                                @endif
+                                @if($linkedAccount)
+                                    <div style="font-size:11px;color:#0284c7;margin-top:2px;">
+                                        @if(auth()->user()?->isAdmin())
+                                            <a href="{{ route('admin.settings.index', ['tab' => 'akun']) }}" style="color:#0284c7;text-decoration:underline;" title="Lihat akun ini di Pengaturan > Akun Pengguna">Akun: {{ $linkedAccount->email }}</a>
+                                        @else
+                                            Akun: {{ $linkedAccount->email }}
                                         @endif
                                     </div>
-                                </div>
+                                @endif
                             </td>
                             <td>
                                 <div style="font-weight:600;font-size:12.5px;color:#0f172a;">
                                     {{ $c->assigned_area ?: 'Semua Wilayah' }}
                                 </div>
-                                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px;">
-                                    <span class="role-badge" style="font-size:10.5px;padding:1px 7px;">{{ $c->role_title }}</span>
-                                    @if($c->vehicle_info)
-                                        <span style="font-size:11.5px;color:#64748b;">&middot; {{ $c->vehicle_info }}</span>
-                                    @endif
+                                <div style="font-size:11.5px;color:#64748b;margin-top:2px;">
+                                    {{ $c->role_title }}@if($c->vehicle_info) &middot; {{ $c->vehicle_info }}@endif
                                 </div>
                             </td>
                             <td>
                                 <div style="font-size:12.5px;color:#0f172a;"><strong>{{ $stats['today_orders'] }}</strong> pesanan</div>
                                 @if($stats['active_orders'] > 0)
-                                    <div style="display:inline-block;margin-top:3px;padding:1px 7px;border-radius:999px;background:#e0f2fe;color:#0369a1;font-size:11px;font-weight:600;">{{ $stats['active_orders'] }} diantar</div>
+                                    <div style="font-size:11.5px;color:#0284c7;font-weight:600;margin-top:2px;">{{ $stats['active_orders'] }} diantar</div>
                                 @endif
                                 @if($stats['today_cod_amount'] > 0)
-                                    <div style="display:inline-block;margin-top:3px;padding:1px 7px;border-radius:999px;background:#fef3c7;color:#b45309;font-size:11px;font-weight:600;">COD Rp {{ number_format($stats['today_cod_amount'], 0, ',', '.') }}</div>
+                                    <div style="font-size:11.5px;color:#b45309;font-weight:600;margin-top:2px;">COD Rp {{ number_format($stats['today_cod_amount'], 0, ',', '.') }}</div>
                                 @endif
                             </td>
                             <td>
-                                <div class="courier-month-stat">
-                                    <div style="font-size:14px;font-weight:700;color:#15803d;line-height:1.25;">
-                                        {{ number_format($stats['month_gallons'] ?? 0, 0, ',', '.') }} <span style="font-size:12px;font-weight:500;color:#475569;">galon</span>
-                                    </div>
-                                    <div style="font-size:11px;color:#64748b;margin-top:1px;">
-                                        {{ number_format($stats['month_orders'] ?? 0, 0, ',', '.') }} pesanan
-                                    </div>
+                                <div style="font-size:14px;font-weight:700;color:#16a34a;line-height:1.25;">
+                                    {{ number_format($stats['month_gallons'] ?? 0, 0, ',', '.') }} <span style="font-size:12px;font-weight:500;color:#475569;">galon</span>
+                                </div>
+                                <div style="font-size:11.5px;color:#64748b;margin-top:2px;">
+                                    {{ number_format($stats['month_orders'] ?? 0, 0, ',', '.') }} pesanan
                                 </div>
                             </td>
                             <td style="text-align:right;">
@@ -1042,12 +940,8 @@
                                            target="_blank"
                                            rel="noopener noreferrer"
                                            class="btn-table-action"
-                                           style="height:32px;padding:0 10px;display:inline-flex;align-items:center;gap:5px;border-radius:8px;border:1px solid #bae6fd;color:#0284c7;background:#f0f9ff;font-size:11.5px;font-weight:700;text-decoration:none;"
+                                           style="height:32px;padding:0 8px;display:inline-flex;align-items:center;gap:4px;border-radius:8px;border:1px solid #bae6fd;color:#0284c7;background:#f0f9ff;font-size:11.5px;font-weight:700;text-decoration:none;"
                                            title="Buka Mode HP Kurir untuk {{ $c->name }}">
-                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
-                                                <line x1="12" y1="18" x2="12.01" y2="18"></line>
-                                            </svg>
                                             <span>Mode HP</span>
                                         </a>
 
@@ -1055,16 +949,8 @@
                                            target="_blank"
                                            rel="noopener noreferrer"
                                            class="btn-table-action"
-                                           style="height:32px;padding:0 10px;display:inline-flex;align-items:center;gap:5px;border-radius:8px;border:1px solid #86efac;color:#166534;background:#f0fdf4;font-size:11.5px;font-weight:700;text-decoration:none;"
+                                           style="height:32px;padding:0 8px;display:inline-flex;align-items:center;gap:4px;border-radius:8px;border:1px solid #86efac;color:#166534;background:#f0fdf4;font-size:11.5px;font-weight:700;text-decoration:none;"
                                            title="Kirim Daftar Antaran Hari Ini ke WA {{ $c->name }}">
-                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                <line x1="8" y1="6" x2="21" y2="6"></line>
-                                                <line x1="8" y1="12" x2="21" y2="12"></line>
-                                                <line x1="8" y1="18" x2="21" y2="18"></line>
-                                                <line x1="3" y1="6" x2="3.01" y2="6"></line>
-                                                <line x1="3" y1="12" x2="3.01" y2="12"></line>
-                                                <line x1="3" y1="18" x2="3.01" y2="18"></line>
-                                            </svg>
                                             <span>List WA</span>
                                         </a>
 
