@@ -13,13 +13,48 @@
         {{-- Tombol Cepat Beralih Peran (khusus Admin) & Keluar --}}
         <div style="display:flex;align-items:center;gap:8px;">
             @if(($authUser && $authUser->isAdmin()) || session('role_switch_from_admin') === true)
+                @php
+                    $switchStaffUsers = collect();
+                    $switchManagerUsers = collect();
+                    $switchKasirUsers = collect();
+                    try {
+                        if (\Illuminate\Support\Facades\Schema::hasTable('users')) {
+                            $switchStaffUsers = \App\Models\User::where('role', 'staff')->where('is_active', true)->orderBy('id')->get(['id', 'name']);
+                            $switchManagerUsers = \App\Models\User::where('role', 'manager')->where('is_active', true)->orderBy('id')->get(['id', 'name']);
+                            $switchKasirUsers = \App\Models\User::where('role', 'kasir')->where('is_active', true)->orderBy('id')->get(['id', 'name']);
+                        }
+                    } catch (\Throwable) {
+                    }
+                @endphp
                 <form action="{{ route('admin.switch-role') }}" method="POST" style="margin:0;display:inline-flex;" data-no-loading="true">
                     @csrf
                     <select name="target_role" onchange="this.form.submit()" style="height:34px;padding:0 26px 0 10px;border:1px solid #cbd5e1;border-radius:8px;background:#ffffff;font-size:12.5px;font-weight:600;color:#1e293b;cursor:pointer;">
                         <option value="owner" {{ ($authUser?->isAdmin()) ? 'selected' : '' }}>Ganti ke Admin</option>
-                        <option value="staff" {{ ($authUser?->isStaff()) ? 'selected' : '' }}>Ganti ke Staf</option>
-                        <option value="manager" {{ ($authUser?->isManager()) ? 'selected' : '' }}>Ganti ke Manager</option>
-                        <option value="kasir" {{ ($authUser?->isKasir()) ? 'selected' : '' }}>Ganti ke Kasir</option>
+                        @forelse($switchStaffUsers as $stafAcc)
+                            <option value="user:{{ $stafAcc->id }}" {{ ($authUser?->id === $stafAcc->id) ? 'selected' : '' }}>
+                                Ganti ke Pengantar {{ $loop->iteration }} ({{ $stafAcc->name }})
+                            </option>
+                        @empty
+                            <option value="staff" {{ ($authUser?->isStaff()) ? 'selected' : '' }}>Ganti ke Pengantar 1</option>
+                        @endforelse
+                        @if($switchManagerUsers->count() > 1)
+                            @foreach($switchManagerUsers as $mgrAcc)
+                                <option value="user:{{ $mgrAcc->id }}" {{ ($authUser?->id === $mgrAcc->id) ? 'selected' : '' }}>
+                                    Ganti ke Manager {{ $loop->iteration }} ({{ $mgrAcc->name }})
+                                </option>
+                            @endforeach
+                        @else
+                            <option value="manager" {{ ($authUser?->isManager()) ? 'selected' : '' }}>Ganti ke Manager</option>
+                        @endif
+                        @if($switchKasirUsers->count() > 1)
+                            @foreach($switchKasirUsers as $kasirAcc)
+                                <option value="user:{{ $kasirAcc->id }}" {{ ($authUser?->id === $kasirAcc->id) ? 'selected' : '' }}>
+                                    Ganti ke Kasir {{ $loop->iteration }} ({{ $kasirAcc->name }})
+                                </option>
+                            @endforeach
+                        @else
+                            <option value="kasir" {{ ($authUser?->isKasir()) ? 'selected' : '' }}>Ganti ke Kasir</option>
+                        @endif
                     </select>
                 </form>
             @endif

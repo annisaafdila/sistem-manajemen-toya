@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
+use App\Models\Courier;
 use App\Models\GallonLoan;
 use App\Models\Order;
 use App\Models\Product;
@@ -535,12 +536,27 @@ class AdminSettingController extends Controller
         ]);
 
         $newUser = User::create([
-            'name' => $data['name'],
-            'email' => $data['email'],
+            'name' => trim((string) $data['name']),
+            'email' => trim((string) $data['email']),
             'role' => $data['role'],
             'password' => Hash::make($data['password']),
             'is_active' => true,
         ]);
+
+        $courierMsg = '';
+        if ($newUser->role === 'staff' && Schema::hasTable('couriers')) {
+            $existingCourier = Courier::whereRaw('LOWER(name) = ?', [mb_strtolower($newUser->name)])->first();
+            if (! $existingCourier) {
+                Courier::create([
+                    'name' => $newUser->name,
+                    'role_title' => 'Pengantar',
+                    'is_active' => true,
+                ]);
+                $courierMsg = ' Profil pengantar juga otomatis ditambahkan ke menu Pengantar.';
+            } else {
+                $existingCourier->update(['is_active' => true]);
+            }
+        }
 
         ActivityLog::record(
             'pengaturan',
@@ -548,7 +564,7 @@ class AdminSettingController extends Controller
             "Menambahkan akun {$newUser->name} ({$newUser->email}) dengan peran {$newUser->roleLabel()}"
         );
 
-        return back()->with('success', 'Akun pengguna berhasil ditambahkan.');
+        return back()->with('success', "Akun pengguna {$newUser->name} berhasil ditambahkan.{$courierMsg}");
     }
 
     public function updateUser(Request $request, User $user)
@@ -561,12 +577,15 @@ class AdminSettingController extends Controller
             'is_active' => ['nullable', 'boolean'],
         ]);
 
+        $oldName = (string) $user->name;
+        $oldRole = (string) $user->role;
+
         $upd = [];
         if (! empty($data['name'])) {
-            $upd['name'] = $data['name'];
+            $upd['name'] = trim((string) $data['name']);
         }
         if (! empty($data['email'])) {
-            $upd['email'] = $data['email'];
+            $upd['email'] = trim((string) $data['email']);
         }
         if (! empty($data['role'])) {
             $upd['role'] = $data['role'];
@@ -580,6 +599,43 @@ class AdminSettingController extends Controller
 
         if (! empty($upd)) {
             $user->update($upd);
+
+            if (($oldRole === 'staff' || $user->role === 'staff') && Schema::hasTable('couriers')) {
+                $linkedCourier = Courier::whereRaw('LOWER(name) = ?', [mb_strtolower(trim($oldName))])->first()
+                    ?? Courier::whereRaw('LOWER(name) = ?', [mb_strtolower(trim((string) $user->name))])->first();
+
+                $mappedCourierRole = $user->role === 'kasir' ? 'Kasir' : 'Pengantar';
+
+                if ($linkedCourier) {
+                    $courierUpd = [
+                        'is_active' => (bool) ($user->is_active ?? true),
+                    ];
+                    if (in_array($user->role, ['staff', 'kasir'], true)) {
+                        $courierUpd['role_title'] = $mappedCourierRole;
+                    }
+                    $newNameTaken = strcasecmp($oldName, (string) $user->name) !== 0
+                        && Courier::whereRaw('LOWER(name) = ?', [mb_strtolower(trim((string) $user->name))])
+                            ->where('id', '!=', $linkedCourier->id)
+                            ->exists();
+                    if (! $newNameTaken) {
+                        $courierUpd['name'] = $user->name;
+                    }
+                    $linkedCourier->update($courierUpd);
+
+                    if ($oldName !== $user->name && ! $newNameTaken && Schema::hasColumn('orders', 'courier_name')) {
+                        Order::where('courier_name', $oldName)
+                            ->whereIn('status', ['menunggu_konfirmasi', 'dikonfirmasi', 'diproses', 'dikirim'])
+                            ->update(['courier_name' => $user->name]);
+                    }
+                } elseif ($user->role === 'staff' && ($user->is_active ?? true)) {
+                    Courier::create([
+                        'name' => $user->name,
+                        'role_title' => 'Pengantar',
+                        'is_active' => true,
+                    ]);
+                }
+            }
+
             ActivityLog::record(
                 'pengaturan',
                 'Ubah Data Akun',
@@ -602,6 +658,14 @@ class AdminSettingController extends Controller
 
         $userName = $user->name;
         $userEmail = $user->email;
+        $userRole = (string) $user->role;
+
+        if ($userRole === 'staff' && Schema::hasTable('couriers')) {
+            $linkedCourier = Courier::whereRaw('LOWER(name) = ?', [mb_strtolower(trim($userName))])->first();
+            if ($linkedCourier) {
+                $linkedCourier->update(['is_active' => false]);
+            }
+        }
 
         $user->delete();
 

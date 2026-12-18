@@ -117,11 +117,58 @@ class CourierAutoAccountTest extends TestCase
         $budiMobile->assertSee('Pelanggan Budi');
         $budiMobile->assertDontSee('Pelanggan Asep');
 
-        // 6. Halaman Tim Pengantar menampilkan email akun masing-masing
+        // 6. Halaman Tim Pengantar menampilkan email akun masing-masing + tombol Kelola Akun
         $timPage = $this->actingAs($admin)->get(route('admin.couriers.index', ['tab' => 'tim']));
         $timPage->assertOk();
         $timPage->assertSee('asep@toyaplus.id');
         $timPage->assertSee('budi.kurir@toyaplus.id');
+        $timPage->assertSee('Kelola Akun');
+
+        // 7. Halaman Pengaturan > Akun Pengguna menampilkan kedua akun dan dropdown header menampilkan Pengantar 1 & 2
+        $settingsAkunPage = $this->actingAs($admin)->get(route('admin.settings.index', ['tab' => 'akun']));
+        $settingsAkunPage->assertOk();
+        $settingsAkunPage->assertSee('asep@toyaplus.id');
+        $settingsAkunPage->assertSee('budi.kurir@toyaplus.id');
+        $settingsAkunPage->assertSee('Ganti ke Pengantar 1 (Asep)');
+        $settingsAkunPage->assertSee('Ganti ke Pengantar 2 (Budi)');
+
+        // 8. Admin dapat langsung beralih dari dropdown header ke Pengantar 1 (Asep) lalu ke Pengantar 2 (Budi)
+        $switchToAsep = $this->actingAs($admin)->post(route('admin.switch-role'), [
+            'target_role' => 'user:'.$asepUser->id,
+        ]);
+        $switchToAsep->assertRedirect(route('admin.couriers.mobile'));
+        $this->assertSame($asepUser->id, auth()->id());
+
+        $switchToBudi = $this->actingAs($asepUser)->post(route('admin.switch-role'), [
+            'target_role' => 'user:'.$budiUser->id,
+        ]);
+        $switchToBudi->assertRedirect(route('admin.couriers.mobile'));
+        $this->assertSame($budiUser->id, auth()->id());
+
+        // Kembali ke Admin utama
+        $switchBackAdmin = $this->actingAs($budiUser)->post(route('admin.switch-role'), [
+            'target_role' => 'owner',
+        ]);
+        $switchBackAdmin->assertRedirect(route('admin.dashboard'));
+        $this->assertSame($admin->id, auth()->id());
+
+        // 9. Tambah akun Staff/Pengantar dari Pengaturan > Akun Pengguna otomatis menambahkannya ke Pengantar
+        $this->actingAs($admin)->post(route('admin.settings.users.store'), [
+            'name' => 'Cahyo',
+            'email' => 'cahyo@toyaplus.id',
+            'role' => 'staff',
+            'password' => 'cahyo123',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('couriers', [
+            'name' => 'Cahyo',
+            'role_title' => 'Pengantar',
+            'is_active' => true,
+        ]);
+
+        $afterCahyoPage = $this->actingAs($admin)->get(route('admin.settings.index', ['tab' => 'akun']));
+        $afterCahyoPage->assertOk();
+        $afterCahyoPage->assertSee('Ganti ke Pengantar 3 (Cahyo)');
     }
 
     public function test_updating_and_deleting_courier_syncs_linked_user_account(): void

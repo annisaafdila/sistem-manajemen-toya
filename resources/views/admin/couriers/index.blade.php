@@ -644,6 +644,11 @@
     </div>
 
     <div class="courier-header-actions">
+        @if(auth()->user()?->isAdmin())
+            <a href="{{ route('admin.settings.index', ['tab' => 'akun']) }}" class="btn-action-outline" title="Lihat dan kelola akun login di Pengaturan > Akun Pengguna">
+                <span>Kelola Akun</span>
+            </a>
+        @endif
         <a href="{{ route('admin.couriers.mobile') }}" class="btn-action-outline" target="_blank" title="Buka Mode Pengantaran HP untuk Kurir" style="color:#0284c7;border-color:#bae6fd;background:#f0f9ff;">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
@@ -854,7 +859,13 @@
                                     <div style="font-size:11.5px;color:#64748b;margin-top:2px;">{{ $c->displayPhone() }}</div>
                                 @endif
                                 @if($linkedAccount)
-                                    <div style="font-size:11px;color:#0284c7;margin-top:2px;" title="Email login untuk akun pengantar ini">Akun: {{ $linkedAccount->email }}</div>
+                                    <div style="font-size:11px;color:#0284c7;margin-top:2px;">
+                                        @if(auth()->user()?->isAdmin())
+                                            <a href="{{ route('admin.settings.index', ['tab' => 'akun']) }}" style="color:#0284c7;text-decoration:underline;" title="Lihat akun ini di Pengaturan > Akun Pengguna">Akun: {{ $linkedAccount->email }}</a>
+                                        @else
+                                            Akun: {{ $linkedAccount->email }}
+                                        @endif
+                                    </div>
                                 @endif
                             </td>
                             <td>

@@ -909,7 +909,7 @@
                         <select name="role" class="form-control" required>
                             <option value="admin">Admin (Akses Penuh Seluruh Sistem)</option>
                             <option value="manager">Manager (Akses Pantau Transparan / Read-Only)</option>
-                            <option value="staff">Staff (Operasional Depot &amp; Gudang)</option>
+                            <option value="staff">Staff / Pengantar (Antrean Antar &amp; Mode HP Kurir)</option>
                             <option value="kasir">Kasir (Kasir Transaksi &amp; Input Pesanan)</option>
                         </select>
                     </div>
@@ -918,7 +918,10 @@
                         <input type="password" name="password" class="form-control" required minlength="6" placeholder="Minimal 6 karakter">
                     </div>
                 </div>
-                <div style="display:flex;justify-content:flex-end;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                    <span style="font-size:11.5px;color:#64748b;">
+                        Akun berperan <strong>Staff / Pengantar</strong> otomatis tersinkron ke daftar Pengantar dan pilihan ganti akun di pojok kanan atas.
+                    </span>
                     <button type="submit" class="set-btn primary">Tambah Akun</button>
                 </div>
             </form>

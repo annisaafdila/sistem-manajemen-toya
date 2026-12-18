@@ -174,9 +174,15 @@ class AdminAuthController extends Controller
             : $request->session()->get('role_switch_admin_id');
 
         $role = (string) $request->input('target_role', 'owner');
+        $isSpecificUserSwitch = str_starts_with($role, 'user:');
         $targetUser = null;
 
-        if (in_array($role, ['owner', 'admin'], true)) {
+        if ($isSpecificUserSwitch) {
+            $targetUserId = (int) substr($role, 5);
+            $targetUser = User::where('id', $targetUserId)
+                ->where('is_active', true)
+                ->first();
+        } elseif (in_array($role, ['owner', 'admin'], true)) {
             if ($originalAdminId) {
                 $candidate = User::find($originalAdminId);
                 if ($candidate && $candidate->isAdmin() && ($candidate->is_active ?? true)) {
@@ -223,6 +229,11 @@ class AdminAuthController extends Controller
             }
 
             if ($targetUser->isStaff()) {
+                if ($isSpecificUserSwitch) {
+                    return redirect()->route('admin.couriers.mobile')
+                        ->with('success', "Beralih ke akun Pengantar {$targetUser->name}.");
+                }
+
                 return redirect()->route('admin.orders.index')->with('success', 'Beralih ke peran Staf.');
             }
             if ($targetUser->isKasir()) {
