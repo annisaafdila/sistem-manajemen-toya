@@ -143,6 +143,8 @@ class AdminBootstrap
                 Setting::setValue('couriers_seeded_once', '1');
             }
 
+            Courier::syncAllMissingUserAccounts();
+
             if (Schema::hasTable('agents') && ! Setting::getValue('agents_seeded_once')) {
                 Setting::setValue('agents_seeded_once', '1');
             }

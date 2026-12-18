@@ -22,9 +22,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class AdminCourierController extends Controller
@@ -613,7 +611,7 @@ class AdminCourierController extends Controller
             'notes' => trim((string) ($data['notes'] ?? '')) ?: null,
         ]);
 
-        $accountMsg = $this->syncCourierAccount(
+        $accountMsg = Courier::syncUserAccount(
             $courier,
             null,
             trim((string) ($data['email'] ?? '')),
@@ -672,7 +670,7 @@ class AdminCourierController extends Controller
         }
 
         // Sinkronkan akun login Staff / Kasir yang terkait agar nama & status tetap konsisten (atau buat jika belum ada)
-        $accountMsg = $this->syncCourierAccount($courier, $oldName);
+        $accountMsg = Courier::syncUserAccount($courier, $oldName);
 
         ActivityLog::record(
             'pengantar',
@@ -702,7 +700,7 @@ class AdminCourierController extends Controller
         }
 
         if (Schema::hasTable('users')) {
-            $linkedUser = $this->findMatchingStaffUser($name);
+            $linkedUser = Courier::findMatchingUser($name);
             if ($linkedUser) {
                 $linkedUser->update(['is_active' => false]);
             }
@@ -1558,103 +1556,5 @@ class AdminCourierController extends Controller
             : 'https://wa.me/?text='.rawurlencode($msg);
 
         return redirect()->away($waUrl);
-    }
-
-    /**
-     * Memetakan jabatan pengantar/staff ke peran akun pengguna.
-     */
-    private function resolveUserRoleFromCourierRole(string $roleTitle): string
-    {
-        return strcasecmp(trim($roleTitle), 'Kasir') === 0 ? 'kasir' : 'staff';
-    }
-
-    /**
-     * Mencari akun pengguna staff/kasir yang namanya cocok dengan pengantar.
-     */
-    private function findMatchingStaffUser(string $name): ?User
-    {
-        $normalized = mb_strtolower(trim($name));
-        if ($normalized === '') {
-            return null;
-        }
-
-        return User::query()
-            ->whereIn('role', ['staff', 'kasir'])
-            ->whereRaw('LOWER(name) = ?', [$normalized])
-            ->first();
-    }
-
-    /**
-     * Membuat atau menyinkronkan akun login User untuk staff/pengantar.
-     */
-    private function syncCourierAccount(Courier $courier, ?string $oldName = null, string $customEmail = '', string $customPassword = ''): string
-    {
-        if (! Schema::hasTable('users')) {
-            return '';
-        }
-
-        $userRole = $this->resolveUserRoleFromCourierRole((string) $courier->role_title);
-        $linkedUser = null;
-
-        if ($customEmail === '') {
-            if ($oldName !== null && trim($oldName) !== '') {
-                $linkedUser = $this->findMatchingStaffUser($oldName);
-            }
-            if (! $linkedUser) {
-                $linkedUser = $this->findMatchingStaffUser((string) $courier->name);
-            }
-        }
-
-        if ($linkedUser) {
-            $linkedUser->update([
-                'name' => $courier->name,
-                'phone' => $courier->phone ?? $linkedUser->phone,
-                'role' => $userRole,
-                'is_active' => (bool) $courier->is_active,
-            ]);
-
-            return $oldName === null ? " Akun login terhubung: {$linkedUser->email}." : '';
-        }
-
-        if (! $courier->is_active) {
-            return '';
-        }
-
-        $email = $customEmail !== '' ? $customEmail : $this->generateUniqueCourierEmail((string) $courier->name);
-        $plainPassword = $customPassword !== ''
-            ? $customPassword
-            : ($userRole === 'kasir' ? 'kasir123' : 'staff123');
-
-        User::create([
-            'name' => $courier->name,
-            'email' => $email,
-            'phone' => $courier->phone,
-            'role' => $userRole,
-            'password' => Hash::make($plainPassword),
-            'is_active' => true,
-        ]);
-
-        return " Akun login otomatis dibuat (Email: {$email} | Password: {$plainPassword}).";
-    }
-
-    /**
-     * Membuat alamat email login unik untuk pengantar baru.
-     */
-    private function generateUniqueCourierEmail(string $name): string
-    {
-        $base = Str::slug($name, '.');
-        if ($base === '') {
-            $base = 'kurir';
-        }
-
-        $candidate = "{$base}@toyaplus.id";
-        $suffix = 2;
-
-        while (User::where('email', $candidate)->exists()) {
-            $candidate = "{$base}{$suffix}@toyaplus.id";
-            $suffix++;
-        }
-
-        return $candidate;
     }
 }

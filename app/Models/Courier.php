@@ -3,6 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 class Courier extends Model
 {
@@ -102,5 +105,121 @@ class Courier extends Model
         }
 
         return $url;
+    }
+
+    /**
+     * Memastikan setiap pengantar/staff aktif memiliki akun login di tabel users.
+     */
+    public static function syncAllMissingUserAccounts(): void
+    {
+        if (! Schema::hasTable('couriers') || ! Schema::hasTable('users')) {
+            return;
+        }
+
+        $activeCouriers = self::query()->where('is_active', true)->orderBy('id')->get();
+        foreach ($activeCouriers as $courier) {
+            $normalized = mb_strtolower(trim((string) $courier->name));
+            if ($normalized === '') {
+                continue;
+            }
+
+            $exists = User::query()
+                ->whereRaw('LOWER(name) = ?', [$normalized])
+                ->exists();
+
+            if (! $exists) {
+                self::syncUserAccount($courier);
+            }
+        }
+    }
+
+    /**
+     * Membuat atau menyinkronkan akun login User untuk staff/pengantar.
+     */
+    public static function syncUserAccount(self $courier, ?string $oldName = null, string $customEmail = '', string $customPassword = ''): string
+    {
+        if (! Schema::hasTable('users')) {
+            return '';
+        }
+
+        $userRole = strcasecmp(trim((string) $courier->role_title), 'Kasir') === 0 ? 'kasir' : 'staff';
+        $linkedUser = null;
+
+        if ($customEmail === '') {
+            if ($oldName !== null && trim($oldName) !== '') {
+                $linkedUser = self::findMatchingUser($oldName);
+            }
+            if (! $linkedUser) {
+                $linkedUser = self::findMatchingUser((string) $courier->name);
+            }
+        }
+
+        if ($linkedUser) {
+            $linkedUser->update([
+                'name' => $courier->name,
+                'phone' => $courier->phone ?? $linkedUser->phone,
+                'role' => $userRole,
+                'is_active' => (bool) $courier->is_active,
+            ]);
+
+            return $oldName === null ? " Akun login terhubung: {$linkedUser->email}." : '';
+        }
+
+        if (! $courier->is_active) {
+            return '';
+        }
+
+        $email = $customEmail !== '' ? $customEmail : self::generateUniqueUserEmail((string) $courier->name);
+        $plainPassword = $customPassword !== ''
+            ? $customPassword
+            : ($userRole === 'kasir' ? 'kasir123' : 'staff123');
+
+        User::create([
+            'name' => $courier->name,
+            'email' => $email,
+            'phone' => $courier->phone,
+            'role' => $userRole,
+            'password' => Hash::make($plainPassword),
+            'is_active' => true,
+        ]);
+
+        return " Akun login otomatis dibuat (Email: {$email} | Password: {$plainPassword}).";
+    }
+
+    /**
+     * Mencari akun pengguna staff/kasir yang namanya cocok dengan pengantar.
+     */
+    public static function findMatchingUser(string $name): ?User
+    {
+        $normalized = mb_strtolower(trim($name));
+        if ($normalized === '') {
+            return null;
+        }
+
+        return User::query()
+            ->whereIn('role', ['staff', 'kasir'])
+            ->whereRaw('LOWER(name) = ?', [$normalized])
+            ->first();
+    }
+
+    /**
+     * Membuat alamat email login unik untuk pengantar baru.
+     */
+    public static function generateUniqueUserEmail(string $name): string
+    {
+        $base = Str::slug($name, '.');
+        if ($base === '') {
+            $base = 'kurir';
+        }
+
+        $candidate = "{$base}@toyaplus.id";
+        $suffix = 2;
+
+        while (User::where('email', $candidate)->exists()) {
+            $candidate = "{$base}{$suffix}@toyaplus.id";
+            $suffix++;
+        }
+
+        return $candidate;
     }
 }

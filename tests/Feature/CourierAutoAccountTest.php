@@ -206,21 +206,22 @@ class CourierAutoAccountTest extends TestCase
         $this->actingAs($admin)->delete(route('admin.couriers.destroy', $courier))->assertRedirect();
         $this->assertFalse($user->fresh()->is_active);
 
-        // Jika ada kurir lama yang belum memiliki akun login, Ubah -> Simpan juga otomatis membuatkannya
-        $legacyCourier = Courier::create([
-            'name' => 'abcd',
+        // Jika ada kurir lama (mis. Abcd) yang belum memiliki akun login,
+        // membuka halaman Pengaturan > Akun atau Tim Pengantar langsung otomatis membuatkan akunnya
+        Courier::create([
+            'name' => 'Abcd',
             'role_title' => 'Pengantar',
+            'phone' => '085678900000',
             'is_active' => true,
         ]);
 
-        $this->actingAs($admin)->put(route('admin.couriers.update', $legacyCourier), [
-            'name' => 'abcd',
-            'role_title' => 'Pengantar',
-            'is_active' => '1',
-        ])->assertRedirect();
+        $settingsAfterAbcd = $this->actingAs($admin)->get(route('admin.settings.index', ['tab' => 'akun']));
+        $settingsAfterAbcd->assertOk();
+        $settingsAfterAbcd->assertSee('abcd@toyaplus.id');
+        $settingsAfterAbcd->assertSee('Ganti ke Pengantar 1 (Abcd)');
 
         $this->assertDatabaseHas('users', [
-            'name' => 'abcd',
+            'name' => 'Abcd',
             'email' => 'abcd@toyaplus.id',
             'role' => 'staff',
             'is_active' => true,
