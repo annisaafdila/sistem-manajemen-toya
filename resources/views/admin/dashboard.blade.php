@@ -134,6 +134,14 @@
         position: relative;
         padding-top: 6px;
     }
+    .bar-chart-scroll {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 4px;
+    }
+    .bar-chart-inner {
+        min-width: 760px;
+    }
     .bar-chart-area {
         position: relative;
         display: flex;
@@ -212,7 +220,7 @@
         background: #1d6fe8;
     }
     .bar-stick.expense {
-        background: #f96b27;
+        background: #dc2626;
     }
     .bar-month-labels {
         display: grid;
@@ -227,6 +235,40 @@
         color: #94a3b8;
         font-weight: 500;
     }
+    .bar-real-row {
+        display: flex;
+        align-items: center;
+        margin-top: 3px;
+    }
+    .bar-real-axis {
+        width: 48px;
+        flex-shrink: 0;
+        text-align: right;
+        padding-right: 6px;
+        font-size: 9.5px;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+    .bar-real-axis.income { color: #1d6fe8; }
+    .bar-real-axis.expense { color: #dc2626; }
+    .bar-real-grid {
+        flex: 1;
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 6px;
+        padding: 0 10px;
+    }
+    .bar-real-val {
+        text-align: center;
+        font-size: 9.5px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        line-height: 1.25;
+    }
+    .bar-real-val.income { color: #1d6fe8; }
+    .bar-real-val.expense { color: #dc2626; }
+    .bar-real-val.is-zero { color: #cbd5e1; font-weight: 500; }
     .chart-legend {
         display: flex;
         align-items: center;
@@ -320,9 +362,7 @@
     }
     @media (max-width: 640px) {
         .dash-kpi-grid { grid-template-columns: 1fr; }
-        .bar-stick { width: 7px; }
-        .bar-chart-area, .bar-month-labels { margin-left: 38px; }
-        .bar-grid-label { left: -40px; width: 34px; font-size: 10px; }
+        .bar-stick { width: 9px; }
     }
     .dash-btn-icon-detail {
         display: inline-flex;
@@ -426,53 +466,81 @@
     <h2 class="dash-card-title">Pemasukan dan pengeluaran per bulan</h2>
 
     <div class="bar-chart-wrap">
-        <div class="bar-chart-area">
-            {{-- Garis Grid Horizontal & Label Sumbu Y --}}
-            <div class="bar-chart-grid">
-                @foreach($moneyScale['ticks'] as $tick)
-                    <div class="bar-grid-line">
-                        <span class="bar-grid-label">{{ $tick['label'] }}</span>
-                    </div>
-                @endforeach
-            </div>
-
-            {{-- Kolom 12 Bulan --}}
-            <div class="bar-columns">
-                @foreach($monthlySeries as $m)
-                    @php
-                        $tooltipHtml = '<div style="font-weight:700;margin-bottom:3px;">' . e($m['label']) . ' ' . e($selectedYear) . '</div>'
-                            . '<div style="display:flex;align-items:center;gap:6px;">'
-                            . '<span style="width:8px;height:8px;border-radius:2px;background:#3b82f6;display:inline-block;"></span>'
-                            . '<span>Pemasukan: Rp ' . number_format($m['income'], 0, ',', '.') . '</span>'
-                            . '</div>'
-                            . '<div style="display:flex;align-items:center;gap:6px;margin-top:2px;">'
-                            . '<span style="width:8px;height:8px;border-radius:2px;background:#f97316;display:inline-block;"></span>'
-                            . '<span>Pengeluaran: Rp ' . number_format($m['expense'], 0, ',', '.') . '</span>'
-                            . '</div>';
-                    @endphp
-                    <div class="bar-month-col"
-                         data-tooltip="{{ $tooltipHtml }}"
-                         onmouseenter="showDashTooltip(event, this.dataset.tooltip)"
-                         onmousemove="moveDashTooltip(event)"
-                         onmouseleave="hideDashTooltip()">
-                        <div class="bar-pair">
-                            <div class="bar-stick income"
-                                 style="height:{{ $m['income'] > 0 ? $m['income_pct'] . '%' : '0px' }};">
+        <div class="bar-chart-scroll">
+            <div class="bar-chart-inner">
+                <div class="bar-chart-area">
+                    {{-- Garis Grid Horizontal & Label Sumbu Y --}}
+                    <div class="bar-chart-grid">
+                        @foreach($moneyScale['ticks'] as $tick)
+                            <div class="bar-grid-line">
+                                <span class="bar-grid-label">{{ $tick['label'] }}</span>
                             </div>
-                            <div class="bar-stick expense"
-                                 style="height:{{ $m['expense'] > 0 ? $m['expense_pct'] . '%' : '0px' }};">
-                            </div>
-                        </div>
+                        @endforeach
                     </div>
-                @endforeach
-            </div>
-        </div>
 
-        {{-- Label Bulan Sumbu X --}}
-        <div class="bar-month-labels">
-            @foreach($monthlySeries as $m)
-                <div class="bar-month-label">{{ $m['label'] }}</div>
-            @endforeach
+                    {{-- Kolom 12 Bulan --}}
+                    <div class="bar-columns">
+                        @foreach($monthlySeries as $m)
+                            @php
+                                $tooltipHtml = '<div style="font-weight:700;margin-bottom:3px;">' . e($m['label']) . ' ' . e($selectedYear) . '</div>'
+                                    . '<div style="display:flex;align-items:center;gap:6px;">'
+                                    . '<span style="width:8px;height:8px;border-radius:2px;background:#1d6fe8;display:inline-block;"></span>'
+                                    . '<span>Pemasukan: Rp ' . number_format($m['income'], 0, ',', '.') . '</span>'
+                                    . '</div>'
+                                    . '<div style="display:flex;align-items:center;gap:6px;margin-top:2px;">'
+                                    . '<span style="width:8px;height:8px;border-radius:2px;background:#dc2626;display:inline-block;"></span>'
+                                    . '<span>Pengeluaran: Rp ' . number_format($m['expense'], 0, ',', '.') . '</span>'
+                                    . '</div>';
+                            @endphp
+                            <div class="bar-month-col"
+                                 data-tooltip="{{ $tooltipHtml }}"
+                                 onmouseenter="showDashTooltip(event, this.dataset.tooltip)"
+                                 onmousemove="moveDashTooltip(event)"
+                                 onmouseleave="hideDashTooltip()">
+                                <div class="bar-pair">
+                                    <div class="bar-stick income"
+                                         style="height:{{ $m['income'] > 0 ? $m['income_pct'] . '%' : '0px' }};">
+                                    </div>
+                                    <div class="bar-stick expense"
+                                         style="height:{{ $m['expense'] > 0 ? $m['expense_pct'] . '%' : '0px' }};">
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+
+                {{-- Label Bulan Sumbu X --}}
+                <div class="bar-month-labels">
+                    @foreach($monthlySeries as $m)
+                        <div class="bar-month-label">{{ $m['label'] }}</div>
+                    @endforeach
+                </div>
+
+                {{-- Angka Real Pemasukan & Pengeluaran per Bulan --}}
+                <div class="bar-real-row" style="margin-top:6px;">
+                    <span class="bar-real-axis income">Masuk</span>
+                    <div class="bar-real-grid">
+                        @foreach($monthlySeries as $m)
+                            <div class="bar-real-val income {{ $m['income'] > 0 ? '' : 'is-zero' }}"
+                                 title="Pemasukan {{ $m['label'] }}: Rp {{ number_format($m['income'], 0, ',', '.') }}">
+                                {{ $m['income'] > 0 ? number_format($m['income'], 0, ',', '.') : '-' }}
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+                <div class="bar-real-row">
+                    <span class="bar-real-axis expense">Keluar</span>
+                    <div class="bar-real-grid">
+                        @foreach($monthlySeries as $m)
+                            <div class="bar-real-val expense {{ $m['expense'] > 0 ? '' : 'is-zero' }}"
+                                 title="Pengeluaran {{ $m['label'] }}: Rp {{ number_format($m['expense'], 0, ',', '.') }}">
+                                {{ $m['expense'] > 0 ? number_format($m['expense'], 0, ',', '.') : '-' }}
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div class="chart-legend">
@@ -481,7 +549,7 @@
                 Pemasukan
             </span>
             <span class="legend-item">
-                <span class="legend-dot" style="background:#f96b27;"></span>
+                <span class="legend-dot" style="background:#dc2626;"></span>
                 Pengeluaran
             </span>
         </div>

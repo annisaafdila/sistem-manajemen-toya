@@ -252,6 +252,14 @@
         position: relative;
         padding-top: 6px;
     }
+    .rep-bar-scroll {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 4px;
+    }
+    .rep-bar-inner {
+        min-width: 760px;
+    }
     .rep-bar-area {
         position: relative;
         display: flex;
@@ -326,8 +334,8 @@
         border-radius: 4px 4px 0 0;
         transition: opacity 0.15s ease;
     }
-    .rep-bar-stick.income { background: #3b82f6; }
-    .rep-bar-stick.expense { background: #f43f5e; }
+    .rep-bar-stick.income { background: #1d6fe8; }
+    .rep-bar-stick.expense { background: #dc2626; }
     .rep-month-labels {
         display: grid;
         grid-template-columns: repeat(12, 1fr);
@@ -341,6 +349,40 @@
         color: #94a3b8;
         font-weight: 500;
     }
+    .rep-real-row {
+        display: flex;
+        align-items: center;
+        margin-top: 3px;
+    }
+    .rep-real-axis {
+        width: 48px;
+        flex-shrink: 0;
+        text-align: right;
+        padding-right: 6px;
+        font-size: 9.5px;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+    .rep-real-axis.income { color: #1d6fe8; }
+    .rep-real-axis.expense { color: #dc2626; }
+    .rep-real-grid {
+        flex: 1;
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 6px;
+        padding: 0 10px;
+    }
+    .rep-real-val {
+        text-align: center;
+        font-size: 9.5px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        line-height: 1.25;
+    }
+    .rep-real-val.income { color: #1d6fe8; }
+    .rep-real-val.expense { color: #dc2626; }
+    .rep-real-val.is-zero { color: #cbd5e1; font-weight: 500; }
     .rep-legend {
         display: flex;
         align-items: center;
@@ -690,23 +732,20 @@
             font-size: 13.5px;
             margin-bottom: 10px;
         }
-        .rep-bar-area, .rep-month-labels {
-            margin-left: 34px;
+        .rep-bar-wrap {
+            padding-top: 4px;
+        }
+        .rep-bar-inner .rep-bar-area,
+        .rep-bar-inner .rep-month-labels {
+            margin-left: 48px;
+        }
+        .rep-bar-inner .rep-grid-label {
+            left: -50px;
+            width: 42px;
+            font-size: 11px;
         }
         .rep-bar-area {
-            height: 170px;
-        }
-        .rep-bar-columns {
-            gap: 3px;
-            padding: 0 4px;
-        }
-        .rep-grid-label {
-            left: -36px;
-            width: 32px;
-            font-size: 9.5px;
-        }
-        .rep-bar-stick {
-            width: 7px;
+            height: 185px;
         }
         .rep-card table th,
         .rep-card table td {
@@ -1327,52 +1366,79 @@
         @endif
 
         <div class="rep-bar-wrap">
-            <div class="rep-bar-area">
-                <div class="rep-bar-grid">
-                    @foreach($yearlyMoneyScale['ticks'] as $tick)
-                        <div class="rep-grid-line">
-                            <span class="rep-grid-label">{{ $tick['label'] }}</span>
+            <div class="rep-bar-scroll">
+                <div class="rep-bar-inner">
+                    <div class="rep-bar-area">
+                        <div class="rep-bar-grid">
+                            @foreach($yearlyMoneyScale['ticks'] as $tick)
+                                <div class="rep-grid-line">
+                                    <span class="rep-grid-label">{{ $tick['label'] }}</span>
+                                </div>
+                            @endforeach
                         </div>
-                    @endforeach
-                </div>
 
-                <div class="rep-bar-columns">
-                    @foreach($monthlyReport as $m)
-                        @php
-                            $tooltipHtml = '<strong>' . e($m['full_label'] . ' ' . $selectedYear) . '</strong>'
-                                . '<br><span style="color:#3b82f6;">■</span> Pemasukan: Rp ' . number_format($m['income'], 0, ',', '.')
-                                . (($m['piutang'] ?? 0) > 0 ? ('<br><span style="color:#f59e0b;">■</span> Piutang: Rp ' . number_format($m['piutang'], 0, ',', '.')) : '')
-                                . '<br><span style="color:#f43f5e;">■</span> Pengeluaran: Rp ' . number_format($m['expense'], 0, ',', '.')
-                                . '<br><span style="color:#6366f1;">■</span> Laba Real: Rp ' . number_format($m['profit'], 0, ',', '.')
-                                . (($m['piutang'] ?? 0) > 0 ? ('<br><span style="color:#10b981;">■</span> Laba stlh Piutang: Rp ' . number_format($m['profit_after_receivable'], 0, ',', '.')) : '');
-                        @endphp
-                        <div class="rep-bar-col"
-                             onmouseenter="showRepTooltip(event, '{{ $tooltipHtml }}')"
-                             onmousemove="moveRepTooltip(event)"
-                             onmouseleave="hideRepTooltip()"
-                             onclick="window.location='{{ route('admin.reports.index', ['tab' => 'monthly', 'year' => $selectedYear, 'period' => 'custom', 'date_from' => $m['start_date'], 'date_to' => $m['end_date']]) }}'">
-                            <div class="rep-bar-pair">
-                                <div class="rep-bar-stick income" style="height: {{ max(0, min(100, $m['income_pct'])) }}%;"></div>
-                                <div class="rep-bar-stick expense" style="height: {{ max(0, min(100, $m['expense_pct'])) }}%;"></div>
-                            </div>
+                        <div class="rep-bar-columns">
+                            @foreach($monthlyReport as $m)
+                                @php
+                                    $tooltipHtml = '<strong>' . e($m['full_label'] . ' ' . $selectedYear) . '</strong>'
+                                        . '<br><span style="color:#1d6fe8;">■</span> Pemasukan: Rp ' . number_format($m['income'], 0, ',', '.')
+                                        . (($m['piutang'] ?? 0) > 0 ? ('<br><span style="color:#f59e0b;">■</span> Piutang: Rp ' . number_format($m['piutang'], 0, ',', '.')) : '')
+                                        . '<br><span style="color:#dc2626;">■</span> Pengeluaran: Rp ' . number_format($m['expense'], 0, ',', '.')
+                                        . '<br><span style="color:#6366f1;">■</span> Laba Real: Rp ' . number_format($m['profit'], 0, ',', '.')
+                                        . (($m['piutang'] ?? 0) > 0 ? ('<br><span style="color:#10b981;">■</span> Laba stlh Piutang: Rp ' . number_format($m['profit_after_receivable'], 0, ',', '.')) : '');
+                                @endphp
+                                <div class="rep-bar-col"
+                                     onmouseenter="showRepTooltip(event, '{{ $tooltipHtml }}')"
+                                     onmousemove="moveRepTooltip(event)"
+                                     onmouseleave="hideRepTooltip()"
+                                     onclick="window.location='{{ route('admin.reports.index', ['tab' => 'monthly', 'year' => $selectedYear, 'period' => 'custom', 'date_from' => $m['start_date'], 'date_to' => $m['end_date']]) }}'">
+                                    <div class="rep-bar-pair">
+                                        <div class="rep-bar-stick income" style="height: {{ max(0, min(100, $m['income_pct'])) }}%;"></div>
+                                        <div class="rep-bar-stick expense" style="height: {{ max(0, min(100, $m['expense_pct'])) }}%;"></div>
+                                    </div>
+                                </div>
+                            @endforeach
                         </div>
-                    @endforeach
-                </div>
-            </div>
+                    </div>
 
-            <div class="rep-month-labels">
-                @foreach($monthlyReport as $m)
-                    <div class="rep-month-label">{{ $m['short_label'] }}</div>
-                @endforeach
+                    <div class="rep-month-labels">
+                        @foreach($monthlyReport as $m)
+                            <div class="rep-month-label">{{ $m['short_label'] }}</div>
+                        @endforeach
+                    </div>
+
+                    <div class="rep-real-row" style="margin-top:6px;">
+                        <span class="rep-real-axis income">Masuk</span>
+                        <div class="rep-real-grid">
+                            @foreach($monthlyReport as $m)
+                                <div class="rep-real-val income {{ $m['income'] > 0 ? '' : 'is-zero' }}"
+                                     title="Pemasukan {{ $m['full_label'] }}: Rp {{ number_format($m['income'], 0, ',', '.') }}">
+                                    {{ $m['income'] > 0 ? number_format($m['income'], 0, ',', '.') : '-' }}
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                    <div class="rep-real-row">
+                        <span class="rep-real-axis expense">Keluar</span>
+                        <div class="rep-real-grid">
+                            @foreach($monthlyReport as $m)
+                                <div class="rep-real-val expense {{ $m['expense'] > 0 ? '' : 'is-zero' }}"
+                                     title="Pengeluaran {{ $m['full_label'] }}: Rp {{ number_format($m['expense'], 0, ',', '.') }}">
+                                    {{ $m['expense'] > 0 ? number_format($m['expense'], 0, ',', '.') : '-' }}
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <div class="rep-legend">
                 <span class="rep-legend-item">
-                    <span class="rep-legend-square" style="background:#3b82f6;"></span>
+                    <span class="rep-legend-square" style="background:#1d6fe8;"></span>
                     <span>Pemasukan</span>
                 </span>
                 <span class="rep-legend-item">
-                    <span class="rep-legend-square" style="background:#f43f5e;"></span>
+                    <span class="rep-legend-square" style="background:#dc2626;"></span>
                     <span>Pengeluaran</span>
                 </span>
             </div>
