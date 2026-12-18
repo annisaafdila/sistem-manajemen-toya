@@ -28,20 +28,64 @@
     .dash-card {
         background: #ffffff;
         border: 1px solid #e2e8f0;
-        border-radius: 12px;
-        padding: 20px 22px 18px;
+        border-radius: 14px;
+        padding: 20px 22px;
         margin-bottom: 16px;
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.02);
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
         min-width: 0;
         max-width: 100%;
     }
+    .ie-card-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+    }
+    .ie-card-title-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+    }
+    .ie-card-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .ie-card-icon.blue {
+        background: #eff6ff;
+        color: #1d6fe8;
+        border: 1px solid #dbeafe;
+    }
+    .ie-card-icon.green {
+        background: #ecfdf5;
+        color: #059669;
+        border: 1px solid #d1fae5;
+    }
+    .ie-card-icon.slate {
+        background: #f8fafc;
+        color: #475569;
+        border: 1px solid #e2e8f0;
+    }
     .dash-card-title {
         font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-        font-size: 14.5px;
+        font-size: 15px;
         font-weight: 700;
         color: #0f172a;
         letter-spacing: -0.2px;
-        margin: 0 0 16px 0;
+        margin: 0;
+    }
+    .ie-card-desc {
+        font-size: 12px;
+        color: #64748b;
+        margin: 2px 0 0 0;
+        line-height: 1.4;
     }
     .dash-action-btn {
         display: inline-flex;
@@ -70,8 +114,18 @@
         display: flex;
         align-items: center;
         flex-wrap: wrap;
-        gap: 10px 18px;
-        margin-bottom: 14px;
+        gap: 10px 14px;
+        padding: 10px 14px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        margin-bottom: 16px;
+    }
+    .ie-step-divider {
+        width: 18px;
+        height: 1px;
+        background: #cbd5e1;
+        display: inline-block;
     }
     .ie-step-item {
         display: inline-flex;
@@ -90,7 +144,7 @@
         align-items: center;
         justify-content: center;
         font-size: 11px;
-        font-weight: 600;
+        font-weight: 700;
         color: #64748b;
         background: #ffffff;
         transition: all 0.15s ease;
@@ -103,6 +157,7 @@
         background: #1d6fe8;
         border-color: #1d6fe8;
         color: #ffffff;
+        box-shadow: 0 2px 6px rgba(29, 111, 232, 0.25);
     }
     .ie-step-item.done {
         color: #1d6fe8;
@@ -112,21 +167,125 @@
         border-color: #60a5fa;
         color: #1d6fe8;
     }
+    .ie-step-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        align-items: start;
+        margin-bottom: 14px;
+    }
+    .ie-field-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 13px 14px;
+        min-width: 0;
+    }
+    .ie-field-label {
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 6px;
+    }
+    .ie-dropzone {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        background: #ffffff;
+        border: 1.5px dashed #93c5fd;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .ie-dropzone:hover {
+        background: #f8fbff;
+        border-color: #1d6fe8;
+    }
+    .ie-dropzone.has-file {
+        border-style: solid;
+        border-color: #34d399;
+        background: #f0fdf4;
+    }
+    .ie-dropzone input[type="file"] {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
+        margin: 0;
+    }
+    .ie-dropzone-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        background: #eff6ff;
+        color: #1d6fe8;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .ie-dropzone.has-file .ie-dropzone-icon {
+        background: #dcfce7;
+        color: #15803d;
+    }
+    .ie-dropzone-text {
+        min-width: 0;
+        flex: 1;
+    }
+    .ie-dropzone-main {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #0f172a;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .ie-dropzone-sub {
+        font-size: 11px;
+        color: #64748b;
+        margin-top: 2px;
+    }
+    .ie-check-card {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        padding: 9px 10px;
+        border-radius: 8px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        font-size: 12.5px;
+        color: #0f172a;
+        cursor: pointer;
+        margin: 0;
+        min-width: 0;
+        transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .ie-check-card:hover {
+        border-color: #93c5fd;
+        background: #f8fbff;
+    }
     .ie-primary-btn {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        height: 36px;
-        padding: 0 16px;
+        gap: 7px;
+        height: 38px;
+        padding: 0 18px;
         background: #1d6fe8;
         border: 1px solid #1d6fe8;
-        border-radius: 8px;
+        border-radius: 9px;
         font-family: inherit;
-        font-size: 12.5px;
+        font-size: 13px;
         font-weight: 600;
         color: #ffffff;
         cursor: pointer;
-        transition: background 0.15s ease;
+        box-shadow: 0 1px 3px rgba(29, 111, 232, 0.22);
+        transition: background 0.15s ease, transform 0.1s ease;
         white-space: nowrap;
     }
     .ie-primary-btn:hover {
@@ -168,24 +327,34 @@
     }
     table.ie-history-table thead th {
         text-align: left;
-        padding: 6px 6px 10px;
+        padding: 9px 10px;
         font-size: 11.5px;
-        font-weight: 500;
-        color: #64748b;
-        border-bottom: 1px solid #eef2f6;
+        font-weight: 600;
+        color: #475569;
+        background: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
     }
     table.ie-history-table tbody tr {
         border-bottom: 1px solid #f1f5f9;
+        transition: background 0.12s ease;
+    }
+    table.ie-history-table tbody tr:hover {
+        background: #f8fafc;
     }
     table.ie-history-table tbody tr:last-child {
         border-bottom: none;
     }
     table.ie-history-table tbody td {
-        padding: 11px 6px;
+        padding: 11px 10px;
         color: #0f172a;
     }
+    .ie-history-wrap {
+        scrollbar-width: thin;
+        scrollbar-color: #cbd5e1 transparent;
+    }
     @media (max-width: 900px) {
-        .ie-bottom-grid {
+        .ie-bottom-grid,
+        .ie-step-grid {
             grid-template-columns: minmax(0, 1fr);
         }
     }
@@ -252,17 +421,33 @@
 
 {{-- Kartu Atas: Impor laporan bulanan (3 Langkah) --}}
 <div class="dash-card">
-    <h2 class="dash-card-title" style="margin-bottom:12px;">Impor laporan bulanan</h2>
+    <div class="ie-card-head" style="margin-bottom:14px;">
+        <div class="ie-card-title-group">
+            <span class="ie-card-icon blue" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+            </span>
+            <div>
+                <h2 class="dash-card-title">Impor laporan bulanan</h2>
+                <p class="ie-card-desc">Pilih file spreadsheet <strong>(.csv atau .xlsx)</strong> data pengeluaran, penjualan, arus kas, atau data pelanggan.</p>
+            </div>
+        </div>
+    </div>
 
     <div class="ie-stepper" id="ieStepper">
         <div class="ie-step-item active" data-step="1">
             <span class="ie-step-num">1</span>
             <span>Unggah file</span>
         </div>
+        <span class="ie-step-divider" aria-hidden="true"></span>
         <div class="ie-step-item" data-step="2">
             <span class="ie-step-num">2</span>
             <span>Cek data</span>
         </div>
+        <span class="ie-step-divider" aria-hidden="true"></span>
         <div class="ie-step-item" data-step="3">
             <span class="ie-step-num">3</span>
             <span>Konfirmasi</span>
@@ -275,35 +460,54 @@
         @if(! $isManagerReadOnly)
             {{-- Langkah 1: Unggah File --}}
             <div id="ieStepPanel-1">
-                <p style="font-size:13px;color:#334155;margin:0 0 10px 0;">
-                    Pilih file spreadsheet <strong>(.csv atau .xlsx)</strong> data pengeluaran, penjualan, arus kas, atau data pelanggan.
-                </p>
-                <div style="margin-bottom:12px;">
-                    <label style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;display:block;">
-                        Mode Pembacaan Excel:
-                    </label>
-                    <select name="import_type" id="ieImportType" class="form-control" style="max-width:440px;height:36px;font-size:12.5px;padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1;">
-                        <option value="auto" selected>Otomatis (Deteksi Cerdas: Pengeluaran &amp; Pemasukan)</option>
-                        <option value="expenses">Khusus Pengeluaran (Semua data masuk ke Pengeluaran)</option>
-                        <option value="sales">Khusus Penjualan / Pemasukan (Semua data masuk ke Pesanan)</option>
-                        <option value="customers">Data Master Pelanggan</option>
-                    </select>
-                    <div style="font-size:11.5px;color:#64748b;margin-top:4px;">
-                        Sistem otomatis mendeteksi apakah data Excel berupa pengeluaran atau pemasukan. Data pengeluaran otomatis masuk ke modul Pengeluaran (Kas Harian).
+                <div class="ie-step-grid">
+                    <div class="ie-field-box">
+                        <label for="ieImportType" class="ie-field-label">
+                            Mode Pembacaan Excel:
+                        </label>
+                        <select name="import_type" id="ieImportType" class="ie-select">
+                            <option value="auto" selected>Otomatis (Deteksi Cerdas: Pengeluaran &amp; Pemasukan)</option>
+                            <option value="expenses">Khusus Pengeluaran (Semua data masuk ke Pengeluaran)</option>
+                            <option value="sales">Khusus Penjualan / Pemasukan (Semua data masuk ke Pesanan)</option>
+                            <option value="customers">Data Master Pelanggan</option>
+                        </select>
+                        <div style="font-size:11.5px;color:#64748b;margin-top:6px;line-height:1.45;">
+                            Sistem otomatis mendeteksi apakah data Excel berupa pengeluaran atau pemasukan. Data pengeluaran otomatis masuk ke modul Pengeluaran (Kas Harian).
+                        </div>
+                    </div>
+
+                    <div class="ie-field-box">
+                        <span class="ie-field-label">Pilih file spreadsheet (.csv atau .xlsx)</span>
+                        <label id="ieFileDropzone" class="ie-dropzone">
+                            <input type="file"
+                                   id="ieSpreadsheetFile"
+                                   name="spreadsheet_file"
+                                   accept=".csv,.txt,.xlsx"
+                                   onchange="handleImportFileSelected()">
+                            <span class="ie-dropzone-icon" aria-hidden="true">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                    <polyline points="14 2 14 8 20 8"></polyline>
+                                    <line x1="12" y1="18" x2="12" y2="12"></line>
+                                    <line x1="9" y1="15" x2="15" y2="15"></line>
+                                </svg>
+                            </span>
+                            <span class="ie-dropzone-text">
+                                <span id="ieSelectedFileName" class="ie-dropzone-main" style="display:block;">Klik untuk memilih file (.csv / .xlsx)</span>
+                                <span class="ie-dropzone-sub" style="display:block;">Belum ada file dipilih &middot; Format Excel &amp; CSV</span>
+                            </span>
+                        </label>
                     </div>
                 </div>
-                <div style="margin-bottom:12px;">
-                    <input type="file"
-                           id="ieSpreadsheetFile"
-                           name="spreadsheet_file"
-                           accept=".csv,.txt,.xlsx"
-                           class="form-control"
-                           style="max-width:440px;padding:7px 10px;"
-                           onchange="handleImportFileSelected()">
-                </div>
-                <div id="ieStepError" style="display:none;color:#dc2626;font-size:12px;margin-bottom:10px;"></div>
+                <div id="ieStepError" style="display:none;color:#dc2626;font-size:12px;background:#fef2f2;border:1px solid #fecaca;padding:8px 12px;border-radius:8px;margin-bottom:10px;"></div>
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                    <button type="button" id="iePreviewBtn" class="ie-primary-btn" onclick="previewImportCsv()">Lanjut</button>
+                    <button type="button" id="iePreviewBtn" class="ie-primary-btn" onclick="previewImportCsv()">
+                        <span>Lanjut</span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </button>
                 </div>
             </div>
 
@@ -365,17 +569,28 @@
         $thisMonthLabel = ($indoMonths[$nowMonth] ?? 'Bulan Ini').' '.$nowYear;
     @endphp
     <div class="dash-card" style="margin-bottom:0;display:flex;flex-direction:column;">
-        <h2 class="dash-card-title" style="margin-bottom:4px;">Ekspor &amp; Backup Excel</h2>
-        <p style="font-size:12px;color:#64748b;margin:0 0 14px 0;">
-            Unduh rekap pesanan dan pemasukan/pengeluaran dalam format Excel pembukuan TOYA+.
-        </p>
+        <div class="ie-card-head">
+            <div class="ie-card-title-group">
+                <span class="ie-card-icon green" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                </span>
+                <div>
+                    <h2 class="dash-card-title">Ekspor &amp; Backup Excel</h2>
+                    <p class="ie-card-desc">Unduh rekap pesanan dan pemasukan/pengeluaran dalam format Excel pembukuan TOYA+.</p>
+                </div>
+            </div>
+        </div>
 
         <form id="dashExportDataForm"
               method="GET"
               action="{{ route('admin.reports.export') }}"
               data-no-loading
               onsubmit="return handleExportDataSubmit()"
-              style="display:flex;flex-direction:column;gap:10px;flex:1;">
+              style="display:flex;flex-direction:column;gap:12px;flex:1;">
             <input type="hidden" name="export_type" id="ieHiddenExportType" value="backup_toya">
             <input type="hidden" name="format" id="ieHiddenFormat" value="xlsx">
             <input type="hidden" name="scope" id="ieHiddenScope" value="this_month">
@@ -387,37 +602,40 @@
             <input type="hidden" name="include_incomes" id="ieHiddenIncludeIncomes" value="1">
             <input type="hidden" name="include_expenses" id="ieHiddenIncludeExpenses" value="1">
 
-            <select id="ieExportDataset" class="ie-select" onchange="syncExportDataForm()" aria-label="Pilih jenis data ekspor">
-                <option value="backup_toya" selected>Backup Excel Format TOYA+ (Pesanan, Pemasukan Lain &amp; Pengeluaran)</option>
-                <option value="sales">Transaksi penjualan (Laporan Pivot)</option>
-                <option value="cashflow">Semua transaksi (Pemasukan &amp; Pengeluaran Pivot)</option>
-                <option value="expenses">Pengeluaran operasional</option>
-                <option value="customers">Data pelanggan</option>
-            </select>
+            <div>
+                <label for="ieExportDataset" class="ie-field-label" style="font-size:11.5px;color:#475569;">Jenis Laporan / Backup</label>
+                <select id="ieExportDataset" class="ie-select" onchange="syncExportDataForm()" aria-label="Pilih jenis data ekspor">
+                    <option value="backup_toya" selected>Backup Excel Format TOYA+ (Pesanan, Pemasukan Lain &amp; Pengeluaran)</option>
+                    <option value="sales">Transaksi penjualan (Laporan Pivot)</option>
+                    <option value="cashflow">Semua transaksi (Pemasukan &amp; Pengeluaran Pivot)</option>
+                    <option value="expenses">Pengeluaran operasional</option>
+                    <option value="customers">Data pelanggan</option>
+                </select>
+            </div>
 
-            <div id="ieBackupChecklist" style="display:flex;flex-direction:column;gap:8px;padding:10px 12px;background:#f8fbff;border:1px solid #dbeafe;border-radius:8px;min-width:0;">
+            <div id="ieBackupChecklist" style="display:flex;flex-direction:column;gap:8px;padding:12px;background:#f8fbff;border:1px solid #dbeafe;border-radius:10px;min-width:0;">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-bottom:6px;border-bottom:1px solid #dbeafe;">
-                    <span style="font-size:11.5px;font-weight:700;color:#1e40af;">Pilih data yang ingin diunduh:</span>
+                    <span style="font-size:12px;font-weight:700;color:#1e40af;">Pilih data yang ingin diunduh:</span>
                     <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:#1d6fe8;cursor:pointer;margin:0;white-space:nowrap;">
                         <input type="checkbox" id="ieCheckAllBackup" checked onchange="toggleAllBackupSheets(this.checked)">
                         <span>Pilih Semua</span>
                     </label>
                 </div>
-                <label style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:#0f172a;cursor:pointer;margin:0;min-width:0;">
+                <label class="ie-check-card">
                     <input type="checkbox" id="ieCheckSales" checked onchange="syncExportDataForm()" style="margin-top:2px;flex-shrink:0;">
                     <span style="min-width:0;flex:1;">
                         <strong>Pesanan / Penjualan</strong>
                         <span style="display:block;font-size:11px;color:#64748b;line-height:1.35;">Format 13 kolom: No, Tanggal, Customer ID, Nama, Kode &amp; Nama Barang, Qty, Harga Beli/Jual, Profit</span>
                     </span>
                 </label>
-                <label style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:#0f172a;cursor:pointer;margin:0;min-width:0;">
+                <label class="ie-check-card">
                     <input type="checkbox" id="ieCheckIncomes" checked onchange="syncExportDataForm()" style="margin-top:2px;flex-shrink:0;">
                     <span style="min-width:0;flex:1;">
                         <strong>Pemasukan Lain</strong>
                         <span style="display:block;font-size:11px;color:#64748b;line-height:1.35;">No, Tanggal, Kategori, Keterangan, Metode Bayar, Nominal &amp; Total</span>
                     </span>
                 </label>
-                <label style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:#0f172a;cursor:pointer;margin:0;min-width:0;">
+                <label class="ie-check-card">
                     <input type="checkbox" id="ieCheckExpenses" checked onchange="syncExportDataForm()" style="margin-top:2px;flex-shrink:0;">
                     <span style="min-width:0;flex:1;">
                         <strong>Pengeluaran</strong>
@@ -426,12 +644,15 @@
                 </label>
             </div>
 
-            <select id="ieExportScope" class="ie-select" onchange="syncExportDataForm()" aria-label="Pilih cakupan periode ekspor">
-                <option value="this_month" selected>Bulan Ini ({{ $thisMonthLabel }})</option>
-                <option value="month">Pilih Bulan Tertentu...</option>
-                <option value="year">Tahun Tertentu</option>
-                <option value="all">Semua Data (Keseluruhan Riwayat)</option>
-            </select>
+            <div>
+                <label for="ieExportScope" class="ie-field-label" style="font-size:11.5px;color:#475569;">Periode Data</label>
+                <select id="ieExportScope" class="ie-select" onchange="syncExportDataForm()" aria-label="Pilih cakupan periode ekspor">
+                    <option value="this_month" selected>Bulan Ini ({{ $thisMonthLabel }})</option>
+                    <option value="month">Pilih Bulan Tertentu...</option>
+                    <option value="year">Tahun Tertentu</option>
+                    <option value="all">Semua Data (Keseluruhan Riwayat)</option>
+                </select>
+            </div>
 
             <div id="iePeriodSubRow" style="display:none;grid-template-columns:1fr 1fr;gap:8px;">
                 <select id="ieExportMonth" class="ie-select" onchange="syncExportDataForm()" aria-label="Pilih bulan ekspor">
@@ -454,8 +675,8 @@
                 <option value="csv">Spreadsheet (.csv — Kompatibel Excel)</option>
             </select>
 
-            <div style="margin-top:4px;">
-                <button type="submit" id="ieBtnDownloadExport" class="ie-primary-btn">
+            <div style="margin-top:auto;padding-top:4px;">
+                <button type="submit" id="ieBtnDownloadExport" class="ie-primary-btn" style="width:100%;">
                     Unduh Backup Excel (.xlsx)
                 </button>
             </div>
@@ -464,11 +685,19 @@
 
     {{-- Kanan: Riwayat impor --}}
     <div class="dash-card" style="margin-bottom:0;display:flex;flex-direction:column;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-            <div>
-                <h2 class="dash-card-title" style="margin:0;">Riwayat impor</h2>
-                <div style="font-size:11.5px;color:#64748b;margin-top:2px;">
-                    {{ ($importHistories ?? collect())->count() }} file tersimpan &middot; Mode aman aktif
+        <div class="ie-card-head" style="margin-bottom:12px;">
+            <div class="ie-card-title-group">
+                <span class="ie-card-icon slate" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                </span>
+                <div>
+                    <h2 class="dash-card-title">Riwayat impor</h2>
+                    <div class="ie-card-desc">
+                        {{ ($importHistories ?? collect())->count() }} file tersimpan &middot; Mode aman aktif
+                    </div>
                 </div>
             </div>
             @if(! $isManagerReadOnly && ($importHistories ?? collect())->isNotEmpty())
@@ -659,6 +888,25 @@
     function handleImportFileSelected() {
         const errorBox = document.getElementById('ieStepError');
         if (errorBox) errorBox.style.display = 'none';
+
+        const input = document.getElementById('ieSpreadsheetFile');
+        const dropzone = document.getElementById('ieFileDropzone');
+        const nameEl = document.getElementById('ieSelectedFileName');
+        const subEl = dropzone ? dropzone.querySelector('.ie-dropzone-sub') : null;
+
+        if (input && input.files && input.files.length > 0) {
+            const file = input.files[0];
+            if (dropzone) dropzone.classList.add('has-file');
+            if (nameEl) nameEl.textContent = file.name;
+            if (subEl) {
+                const kb = Math.max(1, Math.round(file.size / 1024));
+                subEl.textContent = kb.toLocaleString('id-ID') + ' KB · Klik Lanjut untuk cek data';
+            }
+        } else {
+            if (dropzone) dropzone.classList.remove('has-file');
+            if (nameEl) nameEl.textContent = 'Klik untuk memilih file (.csv / .xlsx)';
+            if (subEl) subEl.textContent = 'Belum ada file dipilih · Format Excel & CSV';
+        }
     }
 
     function formatIdr(num) {
@@ -768,7 +1016,7 @@
         } finally {
             if (previewBtn) {
                 previewBtn.disabled = false;
-                previewBtn.textContent = 'Lanjut';
+                previewBtn.innerHTML = '<span>Lanjut</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>';
             }
         }
     }
