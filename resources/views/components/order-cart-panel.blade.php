@@ -1097,7 +1097,7 @@
                 </div>
 
                 @php
-                    $qrisActive = \App\Models\Setting::getValue('payment_qris_active', '0') === '1';
+                    $qrisActive = false;
                 @endphp
                 <div class="toya-field">
                     <label class="toya-label">Metode pembayaran</label>
@@ -1172,9 +1172,11 @@
                             Bukti transfer bisa dikirim via chat WhatsApp.
                         </div>
                     </div>
-                    <div class="toya-payment-box" id="qrisInfoBox">
-                        <strong>Pembayaran QRIS:</strong> Kode QRIS TOYA+ tampil setelah pesanan disimpan. Bukti pembayaran bisa dikirim via WhatsApp.
-                    </div>
+                    @if($qrisActive)
+                        <div class="toya-payment-box" id="qrisInfoBox">
+                            <strong>Pembayaran QRIS:</strong> Kode QRIS TOYA+ tampil setelah pesanan disimpan. Bukti pembayaran bisa dikirim via WhatsApp.
+                        </div>
+                    @endif
                     @error('payment_method')
                         <div class="toya-error-msg">{{ $message }}</div>
                     @enderror
@@ -1644,8 +1646,12 @@
     function syncPaymentInfo() {
         const checked = document.querySelector('input[name="payment_method"]:checked');
         const val = checked ? checked.value : 'cod';
-        $transferInfoBox.style.display = val === 'transfer' ? 'block' : 'none';
-        $qrisInfoBox.style.display = val === 'qris' ? 'block' : 'none';
+        if ($transferInfoBox) {
+            $transferInfoBox.style.display = val === 'transfer' ? 'block' : 'none';
+        }
+        if ($qrisInfoBox) {
+            $qrisInfoBox.style.display = val === 'qris' ? 'block' : 'none';
+        }
     }
 
     document.querySelectorAll('input[name="payment_method"]').forEach(radio => {

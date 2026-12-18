@@ -1462,14 +1462,10 @@
                 </h1>
 
                 <p class="hero-description">
-                    TOYA+ menyediakan air minum berkualitas dari mata air pegunungan. Dengan kandungan mineral dan kesegaran alami, TOYA+ berkomitmen menghadirkan manfaat lebih serta menebarkan kebaikan bagi umat.
+                    TOYA+ menyediakan air minum berkualitas dari mata air pegunungan. Dengan kandungan mineral dan kesegaran alami, TOYA+ berkomitmen menghadirkan manfaat lebih serta menebarkan kebaikan bagi masyarakat.
                 </p>
 
                 <div class="hero-actions">
-                    <a href="{{ route('order.create') }}" class="btn" data-open-cart>
-                        Pesan Galon Sekarang
-                    </a>
-
                     <a href="#tentang" class="btn btn-hero-outline">
                         Kenali TOYA+
                     </a>
@@ -1587,7 +1583,7 @@
                         <div class="product-price">Rp {{ number_format($priceIsiUlang, 0, ',', '.') }}</div>
                         <div class="product-unit">/ galon</div>
 
-                        <a href="{{ route('order.create', ['produk' => 'isi_ulang']) }}" class="btn" data-open-cart data-product="isi_ulang">
+                        <a href="{{ route('order.create', ['produk' => 'isi_ulang']) }}" class="btn btn-hero-outline" data-open-cart data-product="isi_ulang">
                             Pesan Sekarang
                         </a>
                     </div>
@@ -1689,7 +1685,7 @@
                     <article class="cara-pesan-card">
                         <div class="cara-pesan-badge">3</div>
                         <h3>Kami konfirmasi &amp; antar</h3>
-                        <p>Admin konfirmasi pesanan dan kurir segera mengantar sampai depan pintu. Bayar tunai (COD), transfer, atau QRIS.</p>
+                        <p>Admin konfirmasi pesanan dan kurir segera mengantar sampai depan pintu. Bayar tunai (COD) atau transfer bank.</p>
                     </article>
                 </div>
             </div>
@@ -1800,7 +1796,7 @@
                     </div>
 
                     <p class="footer-desc">
-                        TOYA+ menyediakan air minum berkualitas dari mata air pegunungan untuk memenuhi kebutuhan keluarga setiap hari. Dengan kandungan mineral dan kesegaran alami, TOYA+ berkomitmen menghadirkan manfaat lebih serta menebarkan kebaikan bagi umat.
+                        TOYA+ menyediakan air minum berkualitas dari mata air pegunungan untuk memenuhi kebutuhan keluarga setiap hari. Dengan kandungan mineral dan kesegaran alami, TOYA+ berkomitmen menghadirkan manfaat lebih serta menebarkan kebaikan bagi masyarakat.
                     </p>
 
                     <div class="footer-meta">

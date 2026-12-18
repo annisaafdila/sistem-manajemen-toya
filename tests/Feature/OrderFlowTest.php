@@ -27,6 +27,23 @@ class OrderFlowTest extends TestCase
         $response->assertSee(Order::serviceAreas()[0]);
     }
 
+    public function test_public_checkout_and_home_hide_qris_and_hero_order_button(): void
+    {
+        $checkout = $this->get(route('order.create'));
+        $checkout->assertOk();
+        $checkout->assertDontSee('pay_qris');
+        $checkout->assertDontSee('Scan QR');
+
+        $home = $this->get(route('home'));
+        $home->assertOk();
+        $home->assertDontSee('Pesan Galon Sekarang');
+        $home->assertSee('class="btn btn-hero-outline" data-open-cart data-product="isi_ulang"', false);
+        $home->assertSee('kebaikan bagi masyarakat');
+        $home->assertDontSee('kebaikan bagi umat');
+        $home->assertDontSee('pay_qris');
+        $home->assertDontSee('Scan QR');
+    }
+
     public function test_can_order_mixed_products_with_landmark_maps_and_saves_to_db_first(): void
     {
         $area = Order::serviceAreas()[0];

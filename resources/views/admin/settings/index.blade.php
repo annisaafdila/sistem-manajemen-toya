@@ -420,7 +420,7 @@
                         <span>Transfer Bank Manual</span>
                     </label>
                     <label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#0f172a;cursor:pointer;">
-                        <input type="checkbox" name="payment_qris_active" value="1" {{ old('payment_qris_active', $settings['payment_qris_active'] ?? '1') === '1' ? 'checked' : '' }} style="width:16px;height:16px;accent-color:#1d6fe8;">
+                        <input type="checkbox" name="payment_qris_active" value="1" {{ old('payment_qris_active', $settings['payment_qris_active'] ?? '0') === '1' ? 'checked' : '' }} style="width:16px;height:16px;accent-color:#1d6fe8;">
                         <span>Pembayaran QRIS Dinamis</span>
                     </label>
                 </div>
