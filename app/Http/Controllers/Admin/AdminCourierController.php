@@ -613,38 +613,12 @@ class AdminCourierController extends Controller
             'notes' => trim((string) ($data['notes'] ?? '')) ?: null,
         ]);
 
-        $accountMsg = '';
-        if (Schema::hasTable('users')) {
-            $userRole = $this->resolveUserRoleFromCourierRole((string) $courier->role_title);
-            $customEmail = trim((string) ($data['email'] ?? ''));
-            $customPassword = trim((string) ($data['password'] ?? ''));
-            $existingUser = $customEmail === '' ? $this->findMatchingStaffUser((string) $courier->name) : null;
-
-            if ($existingUser) {
-                $existingUser->update([
-                    'phone' => $courier->phone ?? $existingUser->phone,
-                    'role' => $userRole,
-                    'is_active' => true,
-                ]);
-                $accountMsg = " Akun login terhubung: {$existingUser->email}.";
-            } else {
-                $email = $customEmail !== '' ? $customEmail : $this->generateUniqueCourierEmail((string) $courier->name);
-                $plainPassword = $customPassword !== ''
-                    ? $customPassword
-                    : ($userRole === 'kasir' ? 'kasir123' : 'staff123');
-
-                User::create([
-                    'name' => $courier->name,
-                    'email' => $email,
-                    'phone' => $courier->phone,
-                    'role' => $userRole,
-                    'password' => Hash::make($plainPassword),
-                    'is_active' => true,
-                ]);
-
-                $accountMsg = " Akun login otomatis dibuat (Email: {$email} | Password: {$plainPassword}).";
-            }
-        }
+        $accountMsg = $this->syncCourierAccount(
+            $courier,
+            null,
+            trim((string) ($data['email'] ?? '')),
+            trim((string) ($data['password'] ?? ''))
+        );
 
         ActivityLog::record(
             'pengantar',
@@ -697,18 +671,8 @@ class AdminCourierController extends Controller
                 ->update(['courier_name' => $newName]);
         }
 
-        // Sinkronkan akun login Staff / Kasir yang terkait agar nama & status tetap konsisten
-        if (Schema::hasTable('users')) {
-            $linkedUser = $this->findMatchingStaffUser($oldName) ?? $this->findMatchingStaffUser($newName);
-            if ($linkedUser) {
-                $linkedUser->update([
-                    'name' => $newName,
-                    'phone' => $courier->phone ?? $linkedUser->phone,
-                    'role' => $this->resolveUserRoleFromCourierRole((string) $courier->role_title),
-                    'is_active' => (bool) $courier->is_active,
-                ]);
-            }
-        }
+        // Sinkronkan akun login Staff / Kasir yang terkait agar nama & status tetap konsisten (atau buat jika belum ada)
+        $accountMsg = $this->syncCourierAccount($courier, $oldName);
 
         ActivityLog::record(
             'pengantar',
@@ -719,7 +683,7 @@ class AdminCourierController extends Controller
 
         return redirect()
             ->route('admin.couriers.index', ['tab' => 'tim'])
-            ->with('success', "Data {$courier->name} berhasil diperbarui.");
+            ->with('success', "Data {$courier->name} berhasil diperbarui.{$accountMsg}");
     }
 
     /**
@@ -1618,6 +1582,59 @@ class AdminCourierController extends Controller
             ->whereIn('role', ['staff', 'kasir'])
             ->whereRaw('LOWER(name) = ?', [$normalized])
             ->first();
+    }
+
+    /**
+     * Membuat atau menyinkronkan akun login User untuk staff/pengantar.
+     */
+    private function syncCourierAccount(Courier $courier, ?string $oldName = null, string $customEmail = '', string $customPassword = ''): string
+    {
+        if (! Schema::hasTable('users')) {
+            return '';
+        }
+
+        $userRole = $this->resolveUserRoleFromCourierRole((string) $courier->role_title);
+        $linkedUser = null;
+
+        if ($customEmail === '') {
+            if ($oldName !== null && trim($oldName) !== '') {
+                $linkedUser = $this->findMatchingStaffUser($oldName);
+            }
+            if (! $linkedUser) {
+                $linkedUser = $this->findMatchingStaffUser((string) $courier->name);
+            }
+        }
+
+        if ($linkedUser) {
+            $linkedUser->update([
+                'name' => $courier->name,
+                'phone' => $courier->phone ?? $linkedUser->phone,
+                'role' => $userRole,
+                'is_active' => (bool) $courier->is_active,
+            ]);
+
+            return $oldName === null ? " Akun login terhubung: {$linkedUser->email}." : '';
+        }
+
+        if (! $courier->is_active) {
+            return '';
+        }
+
+        $email = $customEmail !== '' ? $customEmail : $this->generateUniqueCourierEmail((string) $courier->name);
+        $plainPassword = $customPassword !== ''
+            ? $customPassword
+            : ($userRole === 'kasir' ? 'kasir123' : 'staff123');
+
+        User::create([
+            'name' => $courier->name,
+            'email' => $email,
+            'phone' => $courier->phone,
+            'role' => $userRole,
+            'password' => Hash::make($plainPassword),
+            'is_active' => true,
+        ]);
+
+        return " Akun login otomatis dibuat (Email: {$email} | Password: {$plainPassword}).";
     }
 
     /**

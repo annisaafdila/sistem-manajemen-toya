@@ -205,5 +205,25 @@ class CourierAutoAccountTest extends TestCase
 
         $this->actingAs($admin)->delete(route('admin.couriers.destroy', $courier))->assertRedirect();
         $this->assertFalse($user->fresh()->is_active);
+
+        // Jika ada kurir lama yang belum memiliki akun login, Ubah -> Simpan juga otomatis membuatkannya
+        $legacyCourier = Courier::create([
+            'name' => 'abcd',
+            'role_title' => 'Pengantar',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($admin)->put(route('admin.couriers.update', $legacyCourier), [
+            'name' => 'abcd',
+            'role_title' => 'Pengantar',
+            'is_active' => '1',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('users', [
+            'name' => 'abcd',
+            'email' => 'abcd@toyaplus.id',
+            'role' => 'staff',
+            'is_active' => true,
+        ]);
     }
 }
