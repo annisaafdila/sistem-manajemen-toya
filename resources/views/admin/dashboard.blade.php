@@ -298,13 +298,118 @@
         gap: 16px;
         align-items: stretch;
     }
-    .gallon-point-group .gallon-hover-dot {
-        opacity: 0;
-        transition: opacity 0.12s ease;
+    .gallon-chart-scroll {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 2px;
+    }
+    .gallon-chart-inner {
+        min-width: 430px;
+    }
+    .gallon-chart-area {
+        position: relative;
+        display: flex;
+        height: 180px;
+        margin-left: 38px;
+        border-left: 1px solid #e2e8f0;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    .gallon-chart-grid {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
         pointer-events: none;
     }
-    .gallon-point-group:hover .gallon-hover-dot {
-        opacity: 1;
+    .gallon-grid-line {
+        position: relative;
+        width: 100%;
+        border-top: 1px dashed #eef2f6;
+        height: 0;
+    }
+    .gallon-grid-line:last-child {
+        border-top: none;
+    }
+    .gallon-grid-label {
+        position: absolute;
+        left: -42px;
+        top: -7px;
+        width: 36px;
+        text-align: right;
+        font-size: 10.5px;
+        color: #94a3b8;
+        font-weight: 400;
+    }
+    .gallon-columns {
+        position: relative;
+        z-index: 2;
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        width: 100%;
+        height: 100%;
+        gap: 4px;
+        padding: 0 6px;
+    }
+    .gallon-col {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: center;
+        height: 100%;
+        cursor: pointer;
+        border-radius: 6px 6px 0 0;
+        transition: background 0.15s ease;
+    }
+    .gallon-col:hover {
+        background: rgba(239, 246, 255, 0.7);
+    }
+    .gallon-bar-val {
+        font-size: 10px;
+        font-weight: 700;
+        color: #1e40af;
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+        margin-bottom: 4px;
+        white-space: nowrap;
+    }
+    .gallon-bar-val.is-peak {
+        color: #0369a1;
+        background: #e0f2fe;
+        padding: 2px 5px;
+        border-radius: 5px;
+    }
+    .gallon-bar-val.is-zero {
+        color: #cbd5e1;
+        font-weight: 500;
+    }
+    .gallon-bar-stick {
+        width: 16px;
+        max-width: 72%;
+        border-radius: 6px 6px 2px 2px;
+        background: linear-gradient(180deg, #1d6fe8 0%, #60a5fa 100%);
+        transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .gallon-bar-stick.is-peak {
+        background: linear-gradient(180deg, #0284c7 0%, #1d6fe8 100%);
+        box-shadow: 0 3px 10px rgba(29, 111, 232, 0.25);
+    }
+    .gallon-col:hover .gallon-bar-stick {
+        transform: translateY(-1px);
+        opacity: 0.92;
+    }
+    .gallon-month-labels {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        margin-left: 38px;
+        gap: 4px;
+        padding: 8px 6px 0;
+    }
+    .gallon-month-label {
+        text-align: center;
+        font-size: 10.5px;
+        color: #94a3b8;
+        font-weight: 500;
     }
 
     /* Pelanggan Loyal */
@@ -559,96 +664,62 @@
 {{-- Baris 3: Galon Terjual per Bulan & Pelanggan Loyal --}}
 <div class="dash-bottom-grid">
     {{-- Kiri: Galon terjual per bulan --}}
+    @php
+        $totalYearlyGallonsSeries = (int) collect($monthlySeries)->sum('gallons');
+        $peakGallonValue = (int) (collect($monthlySeries)->max('gallons') ?? 0);
+        $safeGallonMax = max(1, (int) $gallonMax);
+    @endphp
     <div class="dash-card" style="margin-bottom:0;display:flex;flex-direction:column;">
-        <h2 class="dash-card-title" style="margin-bottom:10px;">Galon terjual per bulan</h2>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+            <h2 class="dash-card-title" style="margin:0;">Galon terjual per bulan</h2>
+            <span style="font-size:11.5px;font-weight:700;color:#0369a1;background:#eff6ff;border:1px solid #bfdbfe;padding:3px 9px;border-radius:999px;">
+                Total: {{ number_format($totalYearlyGallonsSeries, 0, ',', '.') }} galon
+            </span>
+        </div>
 
-        @php
-            $svgW = 460;
-            $svgH = 195;
-            $padL = 38;
-            $padR = 12;
-            $padT = 14;
-            $padB = 26;
-            $plotW = $svgW - $padL - $padR;
-            $plotH = $svgH - $padT - $padB;
-            $baseY = $padT + $plotH;
+        <div class="gallon-chart-scroll" style="flex:1;">
+            <div class="gallon-chart-inner">
+                <div class="gallon-chart-area" role="img" aria-label="Grafik batang galon terjual per bulan">
+                    {{-- Garis Grid & Label Y --}}
+                    <div class="gallon-chart-grid">
+                        @foreach($gallonScale['ticks'] as $tick)
+                            <div class="gallon-grid-line">
+                                <span class="gallon-grid-label">{{ $tick['label'] }}</span>
+                            </div>
+                        @endforeach
+                    </div>
 
-            $pts = [];
-            $countM = count($monthlySeries);
-            foreach ($monthlySeries as $idx => $m) {
-                $px = $padL + ($countM > 1 ? ($idx / ($countM - 1)) * $plotW : $plotW / 2);
-                $py = $baseY - (($m['gallons'] / $gallonMax) * $plotH);
-                $pts[] = [
-                    'x'       => round($px, 2),
-                    'y'       => round($py, 2),
-                    'label'   => $m['label'],
-                    'gallons' => $m['gallons'],
-                ];
-            }
+                    {{-- Kolom Batang 12 Bulan + Angka Real --}}
+                    <div class="gallon-columns">
+                        @foreach($monthlySeries as $m)
+                            @php
+                                $galVal = (int) ($m['gallons'] ?? 0);
+                                $isPeak = $peakGallonValue > 0 && $galVal === $peakGallonValue;
+                                $barHeightPct = $galVal > 0
+                                    ? min(84, max(4, round(($galVal / $safeGallonMax) * 84, 1)))
+                                    : 0;
+                            @endphp
+                            <div class="gallon-col"
+                                 onmouseenter="showDashTooltip(event, '<strong>{{ e($m['label']) }} {{ e($selectedYear) }}</strong><br>Galon terjual: {{ number_format($galVal, 0, ',', '.') }} galon')"
+                                 onmousemove="moveDashTooltip(event)"
+                                 onmouseleave="hideDashTooltip()">
+                                <span class="gallon-bar-val {{ $galVal === 0 ? 'is-zero' : ($isPeak ? 'is-peak' : '') }}">
+                                    {{ $galVal > 0 ? number_format($galVal, 0, ',', '.') : '0' }}
+                                </span>
+                                <div class="gallon-bar-stick {{ $isPeak ? 'is-peak' : '' }}"
+                                     style="height:{{ $barHeightPct > 0 ? $barHeightPct . '%' : '0px' }};">
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
 
-            $linePath = '';
-            if (! empty($pts)) {
-                $linePath = 'M ' . $pts[0]['x'] . ' ' . $pts[0]['y'];
-                for ($i = 0; $i < count($pts) - 1; $i++) {
-                    $p1 = $pts[$i];
-                    $p2 = $pts[$i + 1];
-                    $dx = ($p2['x'] - $p1['x']) * 0.45;
-                    $cx1 = round($p1['x'] + $dx, 2);
-                    $cx2 = round($p2['x'] - $dx, 2);
-                    $linePath .= " C {$cx1} {$p1['y']}, {$cx2} {$p2['y']}, {$p2['x']} {$p2['y']}";
-                }
-                $firstX = $pts[0]['x'];
-                $lastX  = $pts[count($pts) - 1]['x'];
-                $areaPath = $linePath . " L {$lastX} {$baseY} L {$firstX} {$baseY} Z";
-            } else {
-                $areaPath = '';
-            }
-        @endphp
-
-        <div style="flex:1;display:flex;align-items:center;">
-            <svg viewBox="0 0 {{ $svgW }} {{ $svgH }}" style="width:100%;height:auto;overflow:visible;" role="img" aria-label="Grafik galon terjual per bulan">
-                <defs>
-                    <linearGradient id="gallonAreaGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="#1d6fe8" stop-opacity="0.16"></stop>
-                        <stop offset="100%" stop-color="#1d6fe8" stop-opacity="0.06"></stop>
-                    </linearGradient>
-                </defs>
-
-                {{-- Sumbu Y Vertikal --}}
-                <line x1="{{ $padL }}" y1="{{ $padT }}" x2="{{ $padL }}" y2="{{ $baseY }}" stroke="#e2e8f0" stroke-width="1"></line>
-
-                {{-- Garis Grid & Label Y --}}
-                @foreach($gallonScale['ticks'] as $tick)
-                    @php
-                        $gy = round($baseY - (($tick['value'] / $gallonMax) * $plotH), 2);
-                    @endphp
-                    <line x1="{{ $padL }}" y1="{{ $gy }}" x2="{{ $svgW - $padR }}" y2="{{ $gy }}"
-                          stroke="{{ $tick['value'] === 0 ? '#e2e8f0' : '#eef2f6' }}" stroke-width="1"></line>
-                    <text x="{{ $padL - 7 }}" y="{{ $gy + 4 }}" text-anchor="end" fill="#94a3b8" font-size="10.5" font-family="Inter, sans-serif">
-                        {{ $tick['label'] }}
-                    </text>
-                @endforeach
-
-                {{-- Area & Kurva Halus --}}
-                @if($areaPath !== '')
-                    <path d="{{ $areaPath }}" fill="url(#gallonAreaGradient)"></path>
-                    <path d="{{ $linePath }}" fill="none" stroke="#1d6fe8" stroke-width="2" stroke-linecap="round"></path>
-                @endif
-
-                {{-- Label Bulan & Area Hover --}}
-                @foreach($pts as $pt)
-                    <text x="{{ $pt['x'] }}" y="{{ $svgH - 6 }}" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-family="Inter, sans-serif">
-                        {{ $pt['label'] }}
-                    </text>
-                    <g class="gallon-point-group">
-                        <circle class="gallon-hover-dot" cx="{{ $pt['x'] }}" cy="{{ $pt['y'] }}" r="4" fill="#1d6fe8" stroke="#ffffff" stroke-width="2"></circle>
-                        <rect x="{{ $pt['x'] - 16 }}" y="{{ $padT }}" width="32" height="{{ $plotH + 8 }}" fill="transparent" style="cursor:pointer;"
-                              onmouseenter="showDashTooltip(event, '<strong>{{ $pt['label'] }} {{ $selectedYear }}</strong><br>Galon terjual: {{ number_format($pt['gallons'], 0, ',', '.') }} galon')"
-                              onmousemove="moveDashTooltip(event)"
-                              onmouseleave="hideDashTooltip()"></rect>
-                    </g>
-                @endforeach
-            </svg>
+                <div class="gallon-month-labels">
+                    @foreach($monthlySeries as $m)
+                        <div class="gallon-month-label">{{ $m['label'] }}</div>
+                    @endforeach
+                </div>
+            </div>
         </div>
     </div>
 

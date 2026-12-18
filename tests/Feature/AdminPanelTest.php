@@ -417,6 +417,9 @@ class AdminPanelTest extends TestCase
         $response->assertSee('#1d6fe8', false);
         $response->assertSee('#f96b27', false);
         $response->assertSee('Galon terjual per bulan');
+        $response->assertSee('gallon-bar-val');
+        $response->assertSee('Total: 9 galon');
+        $response->assertDontSee('gallonAreaGradient');
         $response->assertSee('Pelanggan loyal');
         $response->assertSee('Bu Rina');
         $response->assertSee('2x order');
