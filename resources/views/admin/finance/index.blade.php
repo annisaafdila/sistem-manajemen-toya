@@ -465,17 +465,17 @@
         background: rgba(241, 245, 249, 0.7);
     }
     .rep-profit-stick {
-        width: 15px;
-        max-width: 70%;
-        transition: opacity 0.15s ease, transform 0.15s ease;
+        width: 14px;
+        max-width: 68%;
+        transition: opacity 0.15s ease;
     }
     .rep-profit-stick.pos {
-        border-radius: 5px 5px 0 0;
-        background: linear-gradient(180deg, #059669 0%, #34d399 100%);
+        border-radius: 4px 4px 0 0;
+        background: #1d6fe8;
     }
     .rep-profit-stick.neg {
-        border-radius: 0 0 5px 5px;
-        background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
+        border-radius: 0 0 4px 4px;
+        background: #f96b27;
     }
     .rep-profit-labels-grid {
         display: grid;
@@ -492,13 +492,13 @@
     .rep-profit-real-val {
         text-align: center;
         font-size: 9.5px;
-        font-weight: 700;
+        font-weight: 600;
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
         line-height: 1.25;
     }
-    .rep-profit-real-val.pos { color: #059669; }
-    .rep-profit-real-val.neg { color: #dc2626; }
+    .rep-profit-real-val.pos { color: #1d6fe8; }
+    .rep-profit-real-val.neg { color: #f96b27; }
     .rep-profit-real-val.zero { color: #cbd5e1; font-weight: 500; }
     .donut-slice {
         cursor: pointer;
@@ -1518,42 +1518,59 @@
         </div>
     </div>
 
-    {{-- Grid Analitik 2x2 --}}
-    <div class="rep-grid-2col">
-        {{-- Kartu 1: Laba bersih per bulan (Grafik Batang Untung / Defisit + Angka Real) --}}
-        <div class="rep-card">
-            @php
-                $totalYearlyProfitVal = (int) collect($monthlyReport)->sum('profit');
-                $profitsArr = array_map(fn ($row) => (int) ($row['profit'] ?? 0), $monthlyReport);
-                $maxPosProfit = max(0, ! empty($profitsArr) ? max($profitsArr) : 0);
-                $maxNegProfit = max(0, ! empty($profitsArr) ? abs(min(0, min($profitsArr))) : 0);
-                $hasNegativeProfit = $maxNegProfit > 0;
+    {{-- Laba Bersih per Bulan (Sederhana + Angka Real) --}}
+    <div class="rep-card">
+        <h2 class="rep-card-title">Laba bersih per bulan</h2>
+        @php
+            $profitsArr = array_map(fn ($row) => (int) ($row['profit'] ?? 0), $monthlyReport);
+            $maxPosProfit = max(0, ! empty($profitsArr) ? max($profitsArr) : 0);
+            $maxNegProfit = max(0, ! empty($profitsArr) ? abs(min(0, min($profitsArr))) : 0);
+            $hasNegativeProfit = $maxNegProfit > 0;
 
-                if ($hasNegativeProfit) {
-                    $totalSpan = max(1, $maxPosProfit + $maxNegProfit);
-                    $posZonePct = min(72, max(28, (int) round(($maxPosProfit / $totalSpan) * 100)));
-                    $negZonePct = 100 - $posZonePct;
-                } else {
-                    $posZonePct = 100;
-                    $negZonePct = 0;
-                }
-            @endphp
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
-                <h2 class="rep-card-title" style="margin:0;">Laba bersih per bulan</h2>
-                <span style="font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;{{ $totalYearlyProfitVal >= 0 ? 'color:#15803d;background:#dcfce7;border:1px solid #bbf7d0;' : 'color:#b91c1c;background:#fee2e2;border:1px solid #fecaca;' }}">
-                    Total: {{ $totalYearlyProfitVal < 0 ? '-Rp ' . number_format(abs($totalYearlyProfitVal), 0, ',', '.') : 'Rp ' . number_format($totalYearlyProfitVal, 0, ',', '.') }}
-                </span>
-            </div>
+            if ($hasNegativeProfit) {
+                $totalSpan = max(1, $maxPosProfit + $maxNegProfit);
+                $posZonePct = min(72, max(28, (int) round(($maxPosProfit / $totalSpan) * 100)));
+                $negZonePct = 100 - $posZonePct;
+            } else {
+                $posZonePct = 100;
+                $negZonePct = 0;
+            }
+        @endphp
 
-            <div class="rep-profit-scroll" style="flex:1;">
-                <div class="rep-profit-inner">
-                    <div class="rep-profit-plot" role="img" aria-label="Grafik batang laba bersih per bulan" style="{{ $hasNegativeProfit ? 'border-bottom:none;' : '' }}">
-                        <div class="rep-profit-zone pos" style="height:{{ $posZonePct }}%;">
+        <div class="rep-profit-scroll">
+            <div class="rep-profit-inner">
+                <div class="rep-profit-plot" role="img" aria-label="Grafik batang laba bersih per bulan" style="height:165px;{{ $hasNegativeProfit ? 'border-bottom:none;' : '' }}">
+                    <div class="rep-profit-zone pos" style="height:{{ $posZonePct }}%;">
+                        @foreach($monthlyReport as $m)
+                            @php
+                                $pVal = (int) ($m['profit'] ?? 0);
+                                $posHeightPct = ($pVal > 0 && $maxPosProfit > 0)
+                                    ? min(92, max(6, round(($pVal / $maxPosProfit) * 92, 1)))
+                                    : 0;
+                                $pTooltip = '<strong>' . e($m['full_label'] . ' ' . $selectedYear) . '</strong>'
+                                    . '<br><span style="color:#1d6fe8;">■</span> Pemasukan: Rp ' . number_format($m['income'], 0, ',', '.')
+                                    . '<br><span style="color:#f96b27;">■</span> Pengeluaran: Rp ' . number_format($m['expense'], 0, ',', '.')
+                                    . '<br><strong>Laba bersih: ' . ($pVal < 0 ? '-Rp ' . number_format(abs($pVal), 0, ',', '.') : 'Rp ' . number_format($pVal, 0, ',', '.')) . '</strong>';
+                            @endphp
+                            <div class="rep-profit-col"
+                                 onmouseenter="showRepTooltip(event, '{{ $pTooltip }}')"
+                                 onmousemove="moveRepTooltip(event)"
+                                 onmouseleave="hideRepTooltip()"
+                                 onclick="window.location='{{ route('admin.reports.index', ['tab' => 'monthly', 'year' => $selectedYear, 'period' => 'custom', 'date_from' => $m['start_date'], 'date_to' => $m['end_date']]) }}'">
+                                @if($posHeightPct > 0)
+                                    <div class="rep-profit-stick pos" style="height:{{ $posHeightPct }}%;"></div>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+
+                    @if($hasNegativeProfit)
+                        <div class="rep-profit-zone neg" style="height:{{ $negZonePct }}%;">
                             @foreach($monthlyReport as $m)
                                 @php
                                     $pVal = (int) ($m['profit'] ?? 0);
-                                    $posHeightPct = ($pVal > 0 && $maxPosProfit > 0)
-                                        ? min(92, max(6, round(($pVal / $maxPosProfit) * 92, 1)))
+                                    $negHeightPct = ($pVal < 0 && $maxNegProfit > 0)
+                                        ? min(92, max(6, round((abs($pVal) / $maxNegProfit) * 92, 1)))
                                         : 0;
                                     $pTooltip = '<strong>' . e($m['full_label'] . ' ' . $selectedYear) . '</strong>'
                                         . '<br><span style="color:#1d6fe8;">■</span> Pemasukan: Rp ' . number_format($m['income'], 0, ',', '.')
@@ -1565,79 +1582,45 @@
                                      onmousemove="moveRepTooltip(event)"
                                      onmouseleave="hideRepTooltip()"
                                      onclick="window.location='{{ route('admin.reports.index', ['tab' => 'monthly', 'year' => $selectedYear, 'period' => 'custom', 'date_from' => $m['start_date'], 'date_to' => $m['end_date']]) }}'">
-                                    @if($posHeightPct > 0)
-                                        <div class="rep-profit-stick pos" style="height:{{ $posHeightPct }}%;"></div>
+                                    @if($negHeightPct > 0)
+                                        <div class="rep-profit-stick neg" style="height:{{ $negHeightPct }}%;"></div>
                                     @endif
                                 </div>
                             @endforeach
                         </div>
+                    @endif
+                </div>
 
-                        @if($hasNegativeProfit)
-                            <div class="rep-profit-zone neg" style="height:{{ $negZonePct }}%;">
-                                @foreach($monthlyReport as $m)
-                                    @php
-                                        $pVal = (int) ($m['profit'] ?? 0);
-                                        $negHeightPct = ($pVal < 0 && $maxNegProfit > 0)
-                                            ? min(92, max(6, round((abs($pVal) / $maxNegProfit) * 92, 1)))
-                                            : 0;
-                                        $pTooltip = '<strong>' . e($m['full_label'] . ' ' . $selectedYear) . '</strong>'
-                                            . '<br><span style="color:#1d6fe8;">■</span> Pemasukan: Rp ' . number_format($m['income'], 0, ',', '.')
-                                            . '<br><span style="color:#f96b27;">■</span> Pengeluaran: Rp ' . number_format($m['expense'], 0, ',', '.')
-                                            . '<br><strong>Laba bersih: ' . ($pVal < 0 ? '-Rp ' . number_format(abs($pVal), 0, ',', '.') : 'Rp ' . number_format($pVal, 0, ',', '.')) . '</strong>';
-                                    @endphp
-                                    <div class="rep-profit-col"
-                                         onmouseenter="showRepTooltip(event, '{{ $pTooltip }}')"
-                                         onmousemove="moveRepTooltip(event)"
-                                         onmouseleave="hideRepTooltip()"
-                                         onclick="window.location='{{ route('admin.reports.index', ['tab' => 'monthly', 'year' => $selectedYear, 'period' => 'custom', 'date_from' => $m['start_date'], 'date_to' => $m['end_date']]) }}'">
-                                        @if($negHeightPct > 0)
-                                            <div class="rep-profit-stick neg" style="height:{{ $negHeightPct }}%;"></div>
-                                        @endif
-                                    </div>
-                                @endforeach
-                            </div>
-                        @endif
-                    </div>
+                <div class="rep-profit-labels-grid">
+                    @foreach($monthlyReport as $m)
+                        <div class="rep-profit-month-lbl">{{ $m['short_label'] }}</div>
+                    @endforeach
+                </div>
 
-                    <div class="rep-profit-labels-grid">
-                        @foreach($monthlyReport as $m)
-                            <div class="rep-profit-month-lbl">{{ $m['short_label'] }}</div>
-                        @endforeach
-                    </div>
-
-                    <div class="rep-profit-labels-grid" style="padding-top:4px;">
-                        @foreach($monthlyReport as $m)
-                            @php
-                                $pVal = (int) ($m['profit'] ?? 0);
-                            @endphp
-                            <div class="rep-profit-real-val {{ $pVal > 0 ? 'pos' : ($pVal < 0 ? 'neg' : 'zero') }}"
-                                 title="Laba bersih {{ $m['full_label'] }}: {{ $pVal < 0 ? '-Rp ' . number_format(abs($pVal), 0, ',', '.') : 'Rp ' . number_format($pVal, 0, ',', '.') }}">
-                                @if($pVal > 0)
-                                    +{{ number_format($pVal, 0, ',', '.') }}
-                                @elseif($pVal < 0)
-                                    -{{ number_format(abs($pVal), 0, ',', '.') }}
-                                @else
-                                    -
-                                @endif
-                            </div>
-                        @endforeach
-                    </div>
+                <div class="rep-profit-labels-grid" style="padding-top:4px;">
+                    @foreach($monthlyReport as $m)
+                        @php
+                            $pVal = (int) ($m['profit'] ?? 0);
+                        @endphp
+                        <div class="rep-profit-real-val {{ $pVal > 0 ? 'pos' : ($pVal < 0 ? 'neg' : 'zero') }}"
+                             title="Laba bersih {{ $m['full_label'] }}: {{ $pVal < 0 ? '-Rp ' . number_format(abs($pVal), 0, ',', '.') : 'Rp ' . number_format($pVal, 0, ',', '.') }}">
+                            @if($pVal > 0)
+                                +{{ number_format($pVal, 0, ',', '.') }}
+                            @elseif($pVal < 0)
+                                -{{ number_format(abs($pVal), 0, ',', '.') }}
+                            @else
+                                -
+                            @endif
+                        </div>
+                    @endforeach
                 </div>
             </div>
-
-            <div class="rep-legend">
-                <span class="rep-legend-item">
-                    <span class="rep-legend-square" style="background:#10b981;"></span>
-                    <span>Untung (+)</span>
-                </span>
-                <span class="rep-legend-item">
-                    <span class="rep-legend-square" style="background:#e11d48;"></span>
-                    <span>Defisit (-)</span>
-                </span>
-            </div>
         </div>
+    </div>
 
-        {{-- Kartu 2: Komposisi pengeluaran (Donut Chart) --}}
+    {{-- Grid Analitik: Komposisi Pengeluaran & Metode Pembayaran --}}
+    <div class="rep-grid-2col">
+        {{-- Kartu 1: Komposisi pengeluaran (Donut Chart) --}}
         <div class="rep-card">
             <h2 class="rep-card-title">Komposisi pengeluaran</h2>
 
@@ -1679,25 +1662,7 @@
             </div>
         </div>
 
-        {{-- Kartu 3: Pemasukan per produk --}}
-        <div class="rep-card">
-            <h2 class="rep-card-title">Pemasukan per produk</h2>
-            <div class="rep-progress-list">
-                @foreach($productBreakdown as $prod)
-                    <div class="rep-progress-row">
-                        <div class="rep-progress-head">
-                            <span class="rep-progress-name">{{ $prod['label'] }}</span>
-                            <span class="rep-progress-meta">{{ $prod['compact'] }} ({{ $prod['pct'] }}%)</span>
-                        </div>
-                        <div class="rep-progress-track">
-                            <div class="rep-progress-fill" style="width:{{ max(0, min(100, $prod['pct'])) }}%;background:{{ $prod['color'] }};"></div>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
-        </div>
-
-        {{-- Kartu 4: Metode pembayaran --}}
+        {{-- Kartu 2: Metode pembayaran --}}
         <div class="rep-card">
             <h2 class="rep-card-title">Metode pembayaran</h2>
             <div class="rep-progress-list">

@@ -418,7 +418,6 @@ class AdminPanelTest extends TestCase
         $response->assertSee('#f96b27', false);
         $response->assertSee('Galon terjual per bulan');
         $response->assertSee('gallon-bar-val');
-        $response->assertSee('Total: 9 galon');
         $response->assertDontSee('gallonAreaGradient');
         $response->assertSee('Pelanggan loyal');
         $response->assertSee('Bu Rina');
@@ -941,7 +940,7 @@ class AdminPanelTest extends TestCase
         $yearlyResponse->assertSee('rep-profit-real-val');
         $yearlyResponse->assertDontSee('profitAreaGradient');
         $yearlyResponse->assertSee('Komposisi pengeluaran');
-        $yearlyResponse->assertSee('Pemasukan per produk');
+        $yearlyResponse->assertDontSee('Pemasukan per produk');
         $yearlyResponse->assertSee('Metode pembayaran');
         $yearlyResponse->assertSee('Rekap per bulan');
         $yearlyResponse->assertSee('Lihat');
@@ -2325,7 +2324,7 @@ class AdminPanelTest extends TestCase
         $yearly->assertSee('Galon terjual');
         $yearly->assertSee('Pemasukan dan pengeluaran per bulan');
         $yearly->assertSee('Komposisi pengeluaran');
-        $yearly->assertSee('Pemasukan per produk');
+        $yearly->assertDontSee('Pemasukan per produk');
         $yearly->assertSee('Jumlah transaksi');
         $yearly->assertSee('Customer aktif');
         $yearly->assertSee('Rata-rata per transaksi');
