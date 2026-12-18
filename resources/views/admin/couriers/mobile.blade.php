@@ -469,13 +469,24 @@
             <div class="cm-subtitle">MODE KURIR HP &middot; Antrean &amp; Pengantaran Galon</div>
         </div>
         @if(auth()->user() && ! (method_exists(auth()->user(), 'isStaff') && auth()->user()->isStaff()))
-            <a href="{{ route('admin.couriers.index') }}" class="cm-admin-mode-link">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M19 12H5"></path>
-                    <path d="m12 19-7-7 7-7"></path>
-                </svg>
-                <span>Kembali ke Tampilan Admin</span>
-            </a>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                @if($selectedCourier !== '' && $selectedCourier !== 'all')
+                    <a href="{{ route('admin.couriers.mobile', array_merge(request()->query(), ['courier' => 'all'])) }}" class="cm-admin-mode-link">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M19 12H5"></path>
+                            <path d="m12 19-7-7 7-7"></path>
+                        </svg>
+                        <span>Kembali ke Semua Kurir</span>
+                    </a>
+                @endif
+                <a href="{{ route('admin.couriers.index') }}" class="cm-admin-mode-link">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M19 12H5"></path>
+                        <path d="m12 19-7-7 7-7"></path>
+                    </svg>
+                    <span>Kembali ke Tampilan Admin</span>
+                </a>
+            </div>
         @endif
     </div>
 

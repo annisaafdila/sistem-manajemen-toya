@@ -235,6 +235,7 @@ class CourierMobileModeTest extends TestCase
         $ekoView = $this->actingAs($admin)->get(route('admin.couriers.mobile', ['courier' => 'Eko']));
         $ekoView->assertOk();
         $ekoView->assertSee('<h1 class="cm-heading">Eko</h1>', false);
+        $ekoView->assertSee('Kembali ke Semua Kurir');
         $ekoView->assertDontSee('Pilih Pengantar:');
         $ekoView->assertDontSee('courier=Asep');
         $ekoView->assertSee('Pelanggan Untuk Eko');
@@ -244,6 +245,7 @@ class CourierMobileModeTest extends TestCase
         $asepView = $this->actingAs($admin)->get(route('admin.couriers.mobile', ['courier' => 'Asep']));
         $asepView->assertOk();
         $asepView->assertSee('<h1 class="cm-heading">Asep</h1>', false);
+        $asepView->assertSee('Kembali ke Semua Kurir');
         $asepView->assertDontSee('Pilih Pengantar:');
         $asepView->assertDontSee('courier=Eko');
         $asepView->assertSee('Pelanggan Untuk Asep');
@@ -255,6 +257,7 @@ class CourierMobileModeTest extends TestCase
         $allView->assertOk();
         $allView->assertSee('<h1 class="cm-heading">Pengantar</h1>', false);
         $allView->assertSee('Pilih Pengantar:');
+        $allView->assertDontSee('Kembali ke Semua Kurir');
 
         $staff = User::create([
             'name' => 'Kurir Staff',
