@@ -1542,8 +1542,6 @@
                             <div style="font-size:12px;color:var(--text);">Unit Usaha Pemberdayaan Ekonomi Masyarakat</div>
                         </div>
                     </div>
-
-                    <a href="{{ route('order.create') }}" class="btn" data-open-cart>Pesan Sekarang</a>
                 </div>
             </div>
 

@@ -37,6 +37,7 @@ class OrderFlowTest extends TestCase
         $home = $this->get(route('home'));
         $home->assertOk();
         $home->assertDontSee('Pesan Galon Sekarang');
+        $home->assertDontSee('class="btn" data-open-cart>Pesan Sekarang</a>', false);
         $home->assertSee('class="btn btn-hero-outline" data-open-cart data-product="isi_ulang"', false);
         $home->assertSee('kebaikan bagi masyarakat');
         $home->assertDontSee('kebaikan bagi umat');
