@@ -20,6 +20,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -181,41 +182,13 @@ class AdminDashboardController extends Controller
         }
         unset($row);
 
-        // Pelanggan Loyal (Top pelanggan berdasarkan frekuensi order pada tahun/bulan terpilih)
+        // Pelanggan Loyal (Top pelanggan tersinkron dari order sah pada periode terpilih)
         $loyalCustomers = collect();
         try {
-            $loyalCustomers = Order::query()
-                ->whereNotIn('status', ['dibatalkan', 'menunggu_konfirmasi'])
-                ->whereYear('created_at', $selectedYear)
-                ->when($selectedMonth !== null, fn ($q) => $q->whereMonth('created_at', $selectedMonth))
-                ->whereNotIn('customer_phone', ['6280000000000', '080000000000', ''])
-                ->select([
-                    'customer_phone',
-                    DB::raw('MAX(customer_name) as customer_name'),
-                    DB::raw('COUNT(*) as order_count'),
-                    DB::raw('SUM(total) as total_spent'),
-                ])
-                ->groupBy('customer_phone')
-                ->orderByDesc('order_count')
-                ->orderByDesc('total_spent')
-                ->limit(5)
-                ->get();
+            $loyalCustomers = $this->computeLoyalCustomers($selectedYear, $selectedMonth);
 
             if ($loyalCustomers->isEmpty() && $selectedMonth === null) {
-                $loyalCustomers = Order::query()
-                    ->whereNotIn('status', ['dibatalkan', 'menunggu_konfirmasi'])
-                    ->whereNotIn('customer_phone', ['6280000000000', '080000000000', ''])
-                    ->select([
-                        'customer_phone',
-                        DB::raw('MAX(customer_name) as customer_name'),
-                        DB::raw('COUNT(*) as order_count'),
-                        DB::raw('SUM(total) as total_spent'),
-                    ])
-                    ->groupBy('customer_phone')
-                    ->orderByDesc('order_count')
-                    ->orderByDesc('total_spent')
-                    ->limit(5)
-                    ->get();
+                $loyalCustomers = $this->computeLoyalCustomers(null, null);
             }
         } catch (\Throwable) {
         }
@@ -1680,6 +1653,69 @@ class AdminDashboardController extends Controller
     protected function formatCompactRupiah(int $amount): string
     {
         return ChartFormatter::compactRupiah($amount);
+    }
+
+    /**
+     * Mengagregasi Top 5 pelanggan loyal berdasarkan identitas pelanggan yang konsisten.
+     *
+     * @return Collection<int, object>
+     */
+    protected function computeLoyalCustomers(?int $year, ?int $month): Collection
+    {
+        $orders = Order::query()
+            ->whereNotIn('status', ['dibatalkan', 'menunggu_konfirmasi'])
+            ->when($year !== null, fn ($q) => $q->whereYear('created_at', $year))
+            ->when($month !== null, fn ($q) => $q->whereMonth('created_at', $month))
+            ->get(['id', 'customer_id', 'customer_name', 'customer_phone', 'quantity', 'total']);
+
+        $grouped = [];
+
+        foreach ($orders as $order) {
+            $rawPhone = trim((string) ($order->customer_phone ?? ''));
+            $rawName = trim((string) ($order->customer_name ?? ''));
+            $isPlaceholderPhone = in_array($rawPhone, ['6280000000000', '080000000000', ''], true)
+                || str_starts_with(strtoupper($rawPhone), 'WALKIN-');
+
+            if (! $order->customer_id && $isPlaceholderPhone && $rawName === '') {
+                continue;
+            }
+
+            if ($order->customer_id) {
+                $key = 'cid:'.$order->customer_id;
+            } elseif (! $isPlaceholderPhone) {
+                $key = 'ph:'.Order::normalizePhone($rawPhone);
+            } else {
+                $key = 'nm:'.mb_strtolower($rawName);
+            }
+
+            if (! isset($grouped[$key])) {
+                $grouped[$key] = [
+                    'customer_name' => $rawName !== '' ? $rawName : $rawPhone,
+                    'customer_phone' => $rawPhone,
+                    'search_query' => ! $isPlaceholderPhone ? $rawPhone : ($rawName !== '' ? $rawName : $rawPhone),
+                    'order_count' => 0,
+                    'total_gallons' => 0,
+                    'total_spent' => 0,
+                ];
+            }
+
+            if ($rawName !== '' && (mb_strlen($rawName) >= mb_strlen($grouped[$key]['customer_name']) || $grouped[$key]['customer_name'] === $grouped[$key]['customer_phone'])) {
+                $grouped[$key]['customer_name'] = $rawName;
+            }
+
+            $grouped[$key]['order_count']++;
+            $grouped[$key]['total_gallons'] += (int) ($order->quantity ?? 0);
+            $grouped[$key]['total_spent'] += (int) ($order->total ?? 0);
+        }
+
+        return collect($grouped)
+            ->sort(function (array $a, array $b): int {
+                return [$b['order_count'], $b['total_gallons'], $b['total_spent']]
+                    <=> [$a['order_count'], $a['total_gallons'], $a['total_spent']];
+            })
+            ->take(5)
+            ->map(fn (array $row): object => (object) $row)
+            ->values();
     }
 
     /**

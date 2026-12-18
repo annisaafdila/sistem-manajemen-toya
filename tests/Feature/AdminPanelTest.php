@@ -423,6 +423,8 @@ class AdminPanelTest extends TestCase
         $response->assertSee('Pelanggan loyal');
         $response->assertSee('Bu Rina');
         $response->assertSee('2x order');
+        $response->assertSee('7 galon');
+        $response->assertSee('Rp 56.000');
         $response->assertSee('Pak Dede');
         $response->assertSee('1x order');
     }

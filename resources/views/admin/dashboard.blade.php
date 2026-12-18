@@ -416,31 +416,91 @@
     .loyal-list {
         display: flex;
         flex-direction: column;
+        gap: 6px;
     }
     .loyal-item {
         display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 13px 4px;
-        border-bottom: 1px solid #f1f5f9;
-        transition: background 0.15s ease;
-    }
-    .loyal-item:last-child {
-        border-bottom: none;
+        flex-direction: column;
+        gap: 6px;
+        padding: 9px 10px;
+        border: 1px solid #f1f5f9;
+        border-radius: 10px;
+        background: #ffffff;
+        transition: all 0.15s ease;
     }
     .loyal-item:hover {
         background: #f8fafc;
-        border-radius: 6px;
+        border-color: #cbd5e1;
+    }
+    .loyal-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+    .loyal-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        flex: 1;
+    }
+    .loyal-rank {
+        width: 24px;
+        height: 24px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 800;
+        flex-shrink: 0;
+        background: #f1f5f9;
+        color: #475569;
+    }
+    .loyal-rank.rank-1 { background: #fef3c7; color: #b45309; }
+    .loyal-rank.rank-2 { background: #e0f2fe; color: #0369a1; }
+    .loyal-rank.rank-3 { background: #e0e7ff; color: #4338ca; }
+    .loyal-info {
+        min-width: 0;
+        flex: 1;
     }
     .loyal-name {
         font-size: 13px;
-        font-weight: 500;
-        color: #334155;
+        font-weight: 700;
+        color: #0f172a;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .loyal-meta {
+        font-size: 11px;
+        color: #64748b;
+        margin-top: 1px;
+        font-variant-numeric: tabular-nums;
     }
     .loyal-orders {
-        font-size: 12.5px;
-        font-weight: 400;
-        color: #64748b;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #1d6fe8;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        padding: 3px 9px;
+        border-radius: 999px;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+    .loyal-bar-track {
+        width: 100%;
+        height: 5px;
+        border-radius: 999px;
+        background: #f1f5f9;
+        overflow: hidden;
+    }
+    .loyal-bar-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #1d6fe8 0%, #60a5fa 100%);
     }
 
     /* Tooltip Melayang */
@@ -725,20 +785,50 @@
 
     {{-- Kanan: Pelanggan loyal --}}
     <div class="dash-card" style="margin-bottom:0;display:flex;flex-direction:column;">
-        <h2 class="dash-card-title" style="margin-bottom:6px;">Pelanggan loyal</h2>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+            <h2 class="dash-card-title" style="margin:0;">Pelanggan loyal</h2>
+            <a href="{{ route('admin.customers.index') }}" class="view-all-link">
+                <span>Lihat Pelanggan</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+            </a>
+        </div>
 
         @if($loyalCustomers->isEmpty())
             <div class="empty-state-modern" style="flex:1;">
                 <div class="empty-state-text">Belum ada data pelanggan loyal pada {{ $periodLabel }}.</div>
             </div>
         @else
+            @php
+                $maxLoyalOrders = max(1, (int) ($loyalCustomers->max('order_count') ?? 1));
+            @endphp
             <div class="loyal-list">
                 @foreach($loyalCustomers as $cust)
-                    <a href="{{ route('admin.orders.index', ['q' => $cust->customer_phone]) }}"
+                    @php
+                        $rankNum = $loop->iteration;
+                        $rankClass = $rankNum <= 3 ? 'rank-' . $rankNum : '';
+                        $pctWidth = min(100, max(8, round((((int) $cust->order_count) / $maxLoyalOrders) * 100, 1)));
+                    @endphp
+                    <a href="{{ route('admin.orders.index', ['q' => $cust->search_query ?? $cust->customer_phone]) }}"
                        class="loyal-item"
-                       title="Lihat riwayat pesanan {{ $cust->customer_name }} (Total belanja: Rp {{ number_format((int) $cust->total_spent, 0, ',', '.') }})">
-                        <span class="loyal-name">{{ $cust->customer_name }}</span>
-                        <span class="loyal-orders">{{ number_format((int) $cust->order_count, 0, ',', '.') }}x order</span>
+                       title="Lihat riwayat pesanan {{ $cust->customer_name }} ({{ number_format((int) ($cust->total_gallons ?? 0), 0, ',', '.') }} galon · Rp {{ number_format((int) $cust->total_spent, 0, ',', '.') }})">
+                        <div class="loyal-top">
+                            <div class="loyal-left">
+                                <span class="loyal-rank {{ $rankClass }}">{{ $rankNum }}</span>
+                                <div class="loyal-info">
+                                    <div class="loyal-name">{{ $cust->customer_name }}</div>
+                                    <div class="loyal-meta">
+                                        {{ number_format((int) ($cust->total_gallons ?? 0), 0, ',', '.') }} galon &middot; Rp {{ number_format((int) ($cust->total_spent ?? 0), 0, ',', '.') }}
+                                    </div>
+                                </div>
+                            </div>
+                            <span class="loyal-orders">{{ number_format((int) $cust->order_count, 0, ',', '.') }}x order</span>
+                        </div>
+                        <div class="loyal-bar-track">
+                            <div class="loyal-bar-fill" style="width: {{ $pctWidth }}%;"></div>
+                        </div>
                     </a>
                 @endforeach
             </div>
