@@ -119,6 +119,23 @@
         padding: 20px 22px 18px;
         margin-bottom: 16px;
         box-shadow: 0 1px 2px rgba(15, 23, 42, 0.02);
+        min-width: 0;
+        max-width: 100%;
+        overflow: hidden;
+    }
+    .dash-card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 14px;
+        flex-wrap: wrap;
+    }
+    .chart-mobile-hint {
+        display: none;
+        font-size: 10.5px;
+        color: #94a3b8;
+        font-weight: 500;
     }
     .dash-card-title {
         font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
@@ -297,11 +314,16 @@
         grid-template-columns: 1fr 1.25fr;
         gap: 16px;
         align-items: stretch;
+        min-width: 0;
+    }
+    .dash-bottom-grid > * {
+        min-width: 0;
     }
     .gallon-chart-scroll {
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
-        padding-bottom: 2px;
+        padding-bottom: 4px;
+        max-width: 100%;
     }
     .gallon-chart-inner {
         min-width: 430px;
@@ -465,14 +487,80 @@
     }
 
     @media (max-width: 1100px) {
-        .dash-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+        .dash-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 900px) {
         .dash-bottom-grid { grid-template-columns: 1fr; }
     }
-    @media (max-width: 640px) {
-        .dash-kpi-grid { grid-template-columns: 1fr; }
-        .bar-stick { width: 9px; }
+    @media (max-width: 768px) {
+        .dash-heading { font-size: 19px; }
+        .dash-kpi-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+        .dash-kpi-card {
+            padding: 12px 14px;
+        }
+        .dash-kpi-value {
+            font-size: 16px;
+        }
+        .dash-card {
+            padding: 14px 12px;
+        }
+        .dash-card-title {
+            font-size: 13.5px;
+        }
+        .chart-mobile-hint {
+            display: inline-block;
+        }
+        .bar-chart-inner {
+            min-width: 640px;
+        }
+        .bar-chart-area {
+            height: 165px;
+            margin-left: 38px;
+        }
+        .bar-month-labels {
+            margin-left: 38px;
+        }
+        .bar-grid-label {
+            left: -42px;
+            width: 36px;
+            font-size: 10px;
+        }
+        .bar-real-axis {
+            width: 38px;
+            font-size: 9px;
+        }
+        .bar-stick {
+            width: 9px;
+        }
+        .gallon-chart-inner {
+            min-width: 400px;
+        }
+        .gallon-chart-area {
+            height: 150px;
+            margin-left: 32px;
+        }
+        .gallon-month-labels {
+            margin-left: 32px;
+        }
+        .gallon-grid-label {
+            left: -36px;
+            width: 30px;
+            font-size: 9.5px;
+        }
+        .gallon-bar-stick {
+            width: 11px;
+        }
+        .gallon-bar-val {
+            font-size: 9.5px;
+        }
+    }
+    @media (max-width: 420px) {
+        .dash-kpi-grid {
+            grid-template-columns: 1fr;
+        }
     }
     .dash-btn-icon-detail {
         display: inline-flex;
@@ -573,7 +661,10 @@
 
 {{-- Baris 2: Grafik Batang Pemasukan dan Pengeluaran per Bulan --}}
 <div class="dash-card">
-    <h2 class="dash-card-title">Pemasukan dan pengeluaran per bulan</h2>
+    <div class="dash-card-head">
+        <h2 class="dash-card-title" style="margin:0;">Pemasukan dan pengeluaran per bulan</h2>
+        <span class="chart-mobile-hint">Geser ke samping &rarr;</span>
+    </div>
 
     <div class="bar-chart-wrap">
         <div class="bar-chart-scroll">
@@ -673,7 +764,10 @@
         $safeGallonMax = max(1, (int) $gallonMax);
     @endphp
     <div class="dash-card" style="margin-bottom:0;display:flex;flex-direction:column;">
-        <h2 class="dash-card-title" style="margin-bottom:10px;">Galon terjual per bulan</h2>
+        <div class="dash-card-head" style="margin-bottom:10px;">
+            <h2 class="dash-card-title" style="margin:0;">Galon terjual per bulan</h2>
+            <span class="chart-mobile-hint">Geser &rarr;</span>
+        </div>
 
         <div class="gallon-chart-scroll" style="flex:1;">
             <div class="gallon-chart-inner">

@@ -237,6 +237,9 @@
         padding: 20px 22px 18px;
         margin-bottom: 16px;
         box-shadow: 0 1px 2px rgba(15, 23, 42, 0.02);
+        min-width: 0;
+        max-width: 100%;
+        overflow: hidden;
     }
     .rep-card-title {
         font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
@@ -413,6 +416,10 @@
         grid-template-columns: repeat(2, 1fr);
         gap: 16px;
         margin-bottom: 16px;
+        min-width: 0;
+    }
+    .rep-grid-2col > * {
+        min-width: 0;
     }
     .rep-grid-2col .rep-card {
         margin-bottom: 0;
