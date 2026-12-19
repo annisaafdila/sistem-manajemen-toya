@@ -2583,16 +2583,14 @@
     </div>
 @elseif($activeTab === 'target')
     {{-- ===================================================================== --}}
-    {{-- TAB 5: ANALISIS BULANAN, TARGET GALON & KEPUTUSAN                     --}}
+    {{-- TAB 5: ANALISIS & TARGET LABA (RINGKAS)                               --}}
     {{-- ===================================================================== --}}
     @php
         $ta = $targetAnalysis ?? [];
         $taPeriod = $ta['period_label'] ?? (($monthOptions[$selectedMonth] ?? '') . ' ' . $selectedYear);
         $taActualGal = (int) ($ta['actual_gallons'] ?? 0);
         $taBepGal = (int) ($ta['bep_gallons'] ?? 0);
-        $taBepDay = (int) ($ta['bep_per_day'] ?? 0);
         $taTargetGal = (int) ($ta['target_gallons'] ?? 0);
-        $taTargetDay = (float) ($ta['target_per_day'] ?? 0);
         $taProfitTarget = (int) ($ta['profit_target'] ?? 3000000);
         $taNetProfit = (int) ($ta['actual_net_profit'] ?? 0);
         $taProgress = (int) ($ta['progress_pct'] ?? 0);
@@ -2603,75 +2601,68 @@
         $taIsTargetMet = $taGap <= 0 && $taActualGal > 0;
     @endphp
 
-    {{-- 4 Kartu KPI Utama (Sederhana & Langsung Paham) --}}
+    {{-- 4 Kartu Ringkasan --}}
     <div class="rep-kpi-grid-4">
         <div class="rep-kpi-card">
-            <div class="rep-kpi-label">Galon Terjual ({{ $taPeriod }})</div>
+            <div class="rep-kpi-label">Galon Terjual</div>
             <div class="rep-kpi-value" style="color:#0f172a;">
                 {{ number_format($taActualGal, 0, ',', '.') }}
                 <span style="font-size:13px;font-weight:500;color:#64748b;">galon</span>
             </div>
             <div class="rep-kpi-note">
                 @if($taGrowth !== null)
-                    <span style="font-weight:700;color:{{ $taGrowth >= 0 ? '#16a34a' : '#dc2626' }};">
+                    <span style="font-weight:600;color:{{ $taGrowth >= 0 ? '#16a34a' : '#dc2626' }};">
                         {{ $taGrowth >= 0 ? '+' : '' }}{{ number_format($taGrowth, 1, ',', '.') }}%
                     </span>
-                    vs {{ $ta['prev_period_label'] ?? 'bulan lalu' }} ({{ number_format((int) ($ta['prev_gallons'] ?? 0), 0, ',', '.') }} galon)
+                    dari {{ $ta['prev_period_label'] ?? 'bulan lalu' }}
                 @else
-                    {{ number_format((int) ($ta['actual_orders'] ?? 0), 0, ',', '.') }} pesanan tercatat
+                    {{ $taPeriod }} &middot; {{ number_format((int) ($ta['actual_orders'] ?? 0), 0, ',', '.') }} pesanan
                 @endif
             </div>
         </div>
 
         <div class="rep-kpi-card">
-            <div class="rep-kpi-label">Minimal Balik Modal (BEP)</div>
-            <div class="rep-kpi-value" style="color:#0284c7;">
-                {{ number_format($taBepGal, 0, ',', '.') }}
-                <span style="font-size:13px;font-weight:500;color:#64748b;">galon</span>
-            </div>
-            <div class="rep-kpi-note">
-                ~{{ $taBepDay }} galon/hari &middot;
-                <span style="font-weight:700;color:{{ $taIsAboveBep ? '#16a34a' : '#d97706' }};">
-                    {{ $taIsAboveBep ? 'Sudah Impas' : 'Belum Impas' }}
-                </span>
-            </div>
-        </div>
-
-        <div class="rep-kpi-card">
-            <div class="rep-kpi-label">Target Galon Untuk Laba</div>
-            <div class="rep-kpi-value" style="color:#1d6fe8;">
-                {{ number_format($taTargetGal, 0, ',', '.') }}
-                <span style="font-size:13px;font-weight:500;color:#64748b;">galon</span>
-            </div>
-            <div class="rep-kpi-note">
-                ~{{ number_format($taTargetDay, 1, ',', '.') }} galon/hari (Target Rp {{ number_format($taProfitTarget, 0, ',', '.') }})
-            </div>
-        </div>
-
-        <div class="rep-kpi-card">
-            <div class="rep-kpi-label">Laba Bersih Aktual</div>
+            <div class="rep-kpi-label">Laba Bersih</div>
             <div class="rep-kpi-value" style="color:{{ $taNetProfit >= 0 ? '#16a34a' : '#dc2626' }};">
                 Rp {{ number_format($taNetProfit, 0, ',', '.') }}
             </div>
             <div class="rep-kpi-note">
-                Omzet Rp {{ number_format((int) ($ta['actual_omzet'] ?? 0), 0, ',', '.') }} &minus; Biaya Rp {{ number_format((int) ($ta['total_expenses'] ?? 0), 0, ',', '.') }}
+                Masuk Rp {{ number_format((int) ($ta['actual_omzet'] ?? 0), 0, ',', '.') }} &minus; Keluar Rp {{ number_format((int) ($ta['total_expenses'] ?? 0), 0, ',', '.') }}
+            </div>
+        </div>
+
+        <div class="rep-kpi-card">
+            <div class="rep-kpi-label">Target Laba</div>
+            <div class="rep-kpi-value" style="color:#1d6fe8;">
+                Rp {{ number_format($taProfitTarget, 0, ',', '.') }}
+            </div>
+            <div class="rep-kpi-note">
+                Setara {{ number_format($taTargetGal, 0, ',', '.') }} galon / bulan
+            </div>
+        </div>
+
+        <div class="rep-kpi-card">
+            <div class="rep-kpi-label">Batas Balik Modal</div>
+            <div class="rep-kpi-value" style="color:#0284c7;">
+                {{ number_format($taBepGal, 0, ',', '.') }}
+                <span style="font-size:13px;font-weight:500;color:#64748b;">galon</span>
+            </div>
+            <div class="rep-kpi-note" style="font-weight:600;color:{{ $taIsAboveBep ? '#16a34a' : '#64748b' }};">
+                {{ $taIsAboveBep ? 'Sudah balik modal' : 'Belum balik modal' }}
             </div>
         </div>
     </div>
 
-    {{-- Progress Target & Pengaturan Target Laba --}}
-    <div class="rep-card" style="margin-bottom:18px;">
+    {{-- Progress & Pengaturan Target Laba --}}
+    <div class="rep-card" style="margin-bottom:16px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:12px;">
             <div>
-                <h2 class="rep-card-title" style="margin:0;">Pencapaian Target Penjualan — {{ $taPeriod }}</h2>
+                <h2 class="rep-card-title" style="margin:0;">Target Laba &mdash; {{ $taPeriod }}</h2>
                 <div style="font-size:12.5px;color:#64748b;margin-top:3px;">
                     @if($taIsTargetMet)
-                        <strong style="color:#16a34a;">Target tercapai (+{{ number_format($taSurplus, 0, ',', '.') }} galon di atas target).</strong>
+                        <span style="font-weight:600;color:#16a34a;">Target tercapai (+{{ number_format($taSurplus, 0, ',', '.') }} galon).</span>
                     @else
-                        Kurang <strong style="color:#d97706;">{{ number_format($taGap, 0, ',', '.') }} galon</strong> lagi untuk mencapai target laba Rp {{ number_format($taProfitTarget, 0, ',', '.') }}.
-                        @if(! empty($ta['is_current_month']) && ($ta['needed_per_remaining_day'] ?? 0) > 0)
-                            Butuh rata-rata <strong>{{ $ta['needed_per_remaining_day'] }} galon/hari</strong> di sisa {{ $ta['remaining_days'] }} hari.
-                        @endif
+                        Kurang <strong style="color:#0f172a;">{{ number_format($taGap, 0, ',', '.') }} galon</strong> lagi dari target {{ number_format($taTargetGal, 0, ',', '.') }} galon.
                     @endif
                 </div>
             </div>
@@ -2681,7 +2672,7 @@
                     @csrf
                     <input type="hidden" name="year" value="{{ $ta['year'] ?? $selectedYear }}">
                     <input type="hidden" name="month" value="{{ $ta['month'] ?? $selectedMonth }}">
-                    <label for="monthlyProfitTargetInput" style="font-size:12px;font-weight:600;color:#475569;white-space:nowrap;">Target Laba / Bulan:</label>
+                    <label for="monthlyProfitTargetInput" style="font-size:12px;font-weight:600;color:#475569;white-space:nowrap;">Ubah Target:</label>
                     <div style="display:flex;align-items:center;border:1px solid #cbd5e1;border-radius:8px;background:#ffffff;overflow:hidden;">
                         <span style="padding:0 8px;font-size:12px;font-weight:600;color:#64748b;background:#f8fafc;border-right:1px solid #e2e8f0;line-height:34px;">Rp</span>
                         <input type="text"
@@ -2692,91 +2683,49 @@
                                style="width:120px;height:34px;border:none;padding:0 10px;font-size:13px;font-weight:700;color:#0f172a;outline:none;">
                     </div>
                     <button type="submit" style="height:36px;padding:0 14px;background:#1d6fe8;color:#ffffff;border:none;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;">
-                        Simpan Target
+                        Simpan
                     </button>
                 </form>
             @endif
         </div>
 
         <div style="display:flex;align-items:center;gap:12px;">
-            <div style="flex:1;height:12px;background:#e2e8f0;border-radius:999px;overflow:hidden;">
-                <div style="width:{{ $taProgress }}%;height:100%;background:{{ $taIsTargetMet ? '#16a34a' : '#1d6fe8' }};border-radius:999px;transition:width 0.3s ease;"></div>
+            <div style="flex:1;height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden;">
+                <div style="width:{{ $taProgress }}%;height:100%;background:{{ $taIsTargetMet ? '#16a34a' : '#1d6fe8' }};border-radius:999px;"></div>
             </div>
-            <div style="font-size:14px;font-weight:800;color:{{ $taIsTargetMet ? '#16a34a' : '#1d6fe8' }};min-width:48px;text-align:right;">
+            <div style="font-size:13.5px;font-weight:700;color:{{ $taIsTargetMet ? '#16a34a' : '#1d6fe8' }};min-width:44px;text-align:right;">
                 {{ $taProgress }}%
             </div>
         </div>
-        <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#64748b;margin-top:6px;">
-            <span>0 galon</span>
-            <span>BEP: {{ number_format($taBepGal, 0, ',', '.') }} galon</span>
-            <span>Target: {{ number_format($taTargetGal, 0, ',', '.') }} galon</span>
-        </div>
     </div>
 
-    {{-- 2 Kolom: Rincian Hitungan Per Galon + Rekomendasi Keputusan --}}
-    <div class="rep-grid-2col">
-        {{-- Kiri: Dasar Hitungan (Sederhana & Transparan) --}}
-        <div class="rep-card">
-            <h2 class="rep-card-title" style="margin-bottom:12px;">Dasar Hitungan Margin per Galon</h2>
-            <table style="width:100%;border-collapse:collapse;font-size:13px;">
-                <tbody>
-                    <tr style="border-bottom:1px solid #f1f5f9;">
-                        <td style="padding:10px 0;color:#475569;">Harga jual rata-rata / galon</td>
-                        <td style="padding:10px 0;text-align:right;font-weight:700;color:#0f172a;">Rp {{ number_format((int) ($ta['avg_price_per_gallon'] ?? 0), 0, ',', '.') }}</td>
-                    </tr>
-                    <tr style="border-bottom:1px solid #f1f5f9;">
-                        <td style="padding:10px 0;color:#475569;">Biaya air tangki / galon</td>
-                        <td style="padding:10px 0;text-align:right;font-weight:600;color:#dc2626;">&minus; Rp {{ number_format((int) ($ta['water_cost_per_gallon'] ?? 0), 0, ',', '.') }}</td>
-                    </tr>
-                    <tr style="border-bottom:1px solid #f1f5f9;">
-                        <td style="padding:10px 0;color:#475569;">Upah pengantar / galon</td>
-                        <td style="padding:10px 0;text-align:right;font-weight:600;color:#dc2626;">&minus; Rp {{ number_format((int) ($ta['courier_wage_per_gallon'] ?? 1000), 0, ',', '.') }}</td>
-                    </tr>
-                    <tr style="border-bottom:1px solid #e2e8f0;background:#f8fafc;">
-                        <td style="padding:11px 8px;font-weight:700;color:#0f172a;">Untung bersih / galon (Margin)</td>
-                        <td style="padding:11px 8px;text-align:right;font-weight:800;color:#16a34a;font-size:14px;">Rp {{ number_format((int) ($ta['margin_per_gallon'] ?? 0), 0, ',', '.') }}</td>
-                    </tr>
-                    <tr>
-                        <td style="padding:10px 0;color:#475569;">Biaya operasional tetap ({{ $taPeriod }})</td>
-                        <td style="padding:10px 0;text-align:right;font-weight:700;color:#0f172a;">Rp {{ number_format((int) ($ta['fixed_op_expenses'] ?? 0), 0, ',', '.') }}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-
-        {{-- Kanan: Rekomendasi Keputusan Otomatis --}}
-        <div class="rep-card">
-            <h2 class="rep-card-title" style="margin-bottom:12px;">Rekomendasi Keputusan ({{ $taPeriod }})</h2>
-            <div style="display:flex;flex-direction:column;gap:10px;">
-                @foreach(($ta['recommendations'] ?? []) as $rec)
-                    @php
-                        $toneStyle = match ($rec['tone'] ?? 'neutral') {
-                            'success' => ['bg' => '#f0fdf4', 'border' => '#bbf7d0', 'title' => '#166534'],
-                            'warning' => ['bg' => '#fffbeb', 'border' => '#fde68a', 'title' => '#92400e'],
-                            'danger' => ['bg' => '#fef2f2', 'border' => '#fecaca', 'title' => '#991b1b'],
-                            'info' => ['bg' => '#eff6ff', 'border' => '#bfdbfe', 'title' => '#1e40af'],
-                            default => ['bg' => '#f8fafc', 'border' => '#e2e8f0', 'title' => '#0f172a'],
-                        };
-                    @endphp
-                    <div style="background:{{ $toneStyle['bg'] }};border:1px solid {{ $toneStyle['border'] }};border-radius:10px;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-                        <div style="flex:1;min-width:200px;">
-                            <div style="font-size:13px;font-weight:700;color:{{ $toneStyle['title'] }};margin-bottom:2px;">
-                                {{ $rec['title'] }}
-                            </div>
-                            <div style="font-size:12px;color:#334155;line-height:1.45;">
-                                {{ $rec['text'] }}
-                            </div>
-                        </div>
-                        @if(! empty($rec['action_url']))
-                            <a href="{{ $rec['action_url'] }}"
-                               style="font-size:12px;font-weight:600;color:{{ $toneStyle['title'] }};background:#ffffff;border:1px solid {{ $toneStyle['border'] }};padding:5px 10px;border-radius:7px;text-decoration:none;white-space:nowrap;">
-                                {{ $rec['action_label'] ?? 'Lihat' }} &rarr;
-                            </a>
-                        @endif
-                    </div>
-                @endforeach
-            </div>
-        </div>
+    {{-- Rincian Hitungan Per Galon --}}
+    <div class="rep-card">
+        <h2 class="rep-card-title" style="margin-bottom:10px;">Rincian Hitungan per Galon</h2>
+        <table style="width:100%;border-collapse:collapse;font-size:13px;">
+            <tbody>
+                <tr style="border-bottom:1px solid #f1f5f9;">
+                    <td style="padding:9px 0;color:#475569;">Harga jual rata-rata / galon</td>
+                    <td style="padding:9px 0;text-align:right;font-weight:600;color:#0f172a;">Rp {{ number_format((int) ($ta['avg_price_per_gallon'] ?? 0), 0, ',', '.') }}</td>
+                </tr>
+                <tr style="border-bottom:1px solid #f1f5f9;">
+                    <td style="padding:9px 0;color:#475569;">Biaya air tangki / galon</td>
+                    <td style="padding:9px 0;text-align:right;color:#dc2626;">&minus; Rp {{ number_format((int) ($ta['water_cost_per_gallon'] ?? 0), 0, ',', '.') }}</td>
+                </tr>
+                <tr style="border-bottom:1px solid #f1f5f9;">
+                    <td style="padding:9px 0;color:#475569;">Upah pengantar / galon</td>
+                    <td style="padding:9px 0;text-align:right;color:#dc2626;">&minus; Rp {{ number_format((int) ($ta['courier_wage_per_gallon'] ?? 1000), 0, ',', '.') }}</td>
+                </tr>
+                <tr style="border-bottom:1px solid #e2e8f0;background:#f8fafc;">
+                    <td style="padding:10px 8px;font-weight:700;color:#0f172a;">Untung bersih / galon</td>
+                    <td style="padding:10px 8px;text-align:right;font-weight:700;color:#16a34a;">Rp {{ number_format((int) ($ta['margin_per_gallon'] ?? 0), 0, ',', '.') }}</td>
+                </tr>
+                <tr>
+                    <td style="padding:9px 0;color:#475569;">Biaya operasional tetap ({{ $taPeriod }})</td>
+                    <td style="padding:9px 0;text-align:right;font-weight:600;color:#0f172a;">Rp {{ number_format((int) ($ta['fixed_op_expenses'] ?? 0), 0, ',', '.') }}</td>
+                </tr>
+            </tbody>
+        </table>
     </div>
 @endif
 

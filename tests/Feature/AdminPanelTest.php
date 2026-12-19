@@ -3894,4 +3894,29 @@ class AdminPanelTest extends TestCase
         $exportCustomers->assertOk();
         $this->assertStringContainsString('text/csv', (string) $exportCustomers->headers->get('content-type'));
     }
+
+    public function test_target_profit_tab_displays_simplified_summary_and_saves_target(): void
+    {
+        $owner = $this->createAdmin('owner');
+
+        $targetTab = $this->actingAs($owner)->get(route('admin.reports.index', [
+            'tab' => 'target',
+            'year' => 2026,
+            'month' => 12,
+        ]));
+
+        $targetTab->assertOk();
+        $targetTab->assertSee('Batas Balik Modal');
+        $targetTab->assertSee('Rincian Hitungan per Galon');
+        $targetTab->assertDontSee('Rekomendasi Keputusan');
+
+        $saveRes = $this->actingAs($owner)->post(route('admin.reports.save-target'), [
+            'year' => 2026,
+            'month' => 12,
+            'monthly_profit_target' => '4.500.000',
+        ]);
+
+        $saveRes->assertRedirect();
+        $this->assertSame('4500000', Setting::getValue('monthly_profit_target'));
+    }
 }
