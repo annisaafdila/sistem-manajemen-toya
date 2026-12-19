@@ -1848,10 +1848,11 @@
 
 @elseif($activeTab === 'products')
     {{-- ===================================================================== --}}
-    {{-- TAB 3: PRODUK & PROFITABILITAS                                        --}}
+    {{-- TAB 3: PRODUK & PROFITABILITAS (RINGKAS)                              --}}
     {{-- ===================================================================== --}}
     @php
         $prodScopeLabel = $selectedMonth ? ($monthOptions[$selectedMonth] ?? '') . ' ' . $selectedYear : 'Tahun ' . $selectedYear;
+        $mpScaleMax = max(1, (int) ($modalProfitScale['max'] ?? 1));
     @endphp
 
     <div class="rep-kpi-grid-4">
@@ -1863,106 +1864,107 @@
         <div class="rep-kpi-card">
             <div class="rep-kpi-label">Total modal (HPP)</div>
             <div class="rep-kpi-value" style="color:#475569;">Rp {{ number_format($productKpis['cost'] ?? 0, 0, ',', '.') }}</div>
-            <div class="rep-kpi-note">Berdasarkan harga beli barang</div>
+            <div class="rep-kpi-note">Harga beli barang</div>
         </div>
         <div class="rep-kpi-card">
             <div class="rep-kpi-label">Laba kotor barang</div>
-            <div class="rep-kpi-value" style="color:#6366f1;">Rp {{ number_format($productKpis['profit'] ?? 0, 0, ',', '.') }}</div>
-            <div class="rep-kpi-note">Selisih harga jual &amp; modal barang</div>
+            <div class="rep-kpi-value" style="color:#16a34a;">Rp {{ number_format($productKpis['profit'] ?? 0, 0, ',', '.') }}</div>
+            <div class="rep-kpi-note">Omzet &minus; modal barang</div>
         </div>
         <div class="rep-kpi-card">
             <div class="rep-kpi-label">Margin rata-rata produk</div>
             <div class="rep-kpi-value">{{ number_format($productKpis['margin_pct'], 1, ',', '.') }}%</div>
-            <div class="rep-kpi-note">Keuntungan per Rp omzet</div>
+            <div class="rep-kpi-note">Persentase keuntungan</div>
         </div>
     </div>
 
-    <div class="rep-grid-2col">
-        {{-- Stacked Bar Chart: Modal vs Profit per Bulan --}}
-        <div class="rep-card">
-            <h2 class="rep-card-title">Modal vs profit per bulan ({{ $selectedYear }})</h2>
+    {{-- Grafik Modal vs Profit per Bulan (Sederhana + Angka Real) --}}
+    <div class="rep-card" style="margin-bottom:16px;">
+        <h2 class="rep-card-title">Modal vs profit per bulan ({{ $selectedYear }})</h2>
 
-            <div class="rep-bar-wrap">
-                <div class="rep-bar-area">
-                    <div class="rep-bar-grid">
-                        @foreach($modalProfitScale['ticks'] as $tick)
-                            <div class="rep-grid-line">
-                                <span class="rep-grid-label">{{ $tick['label'] }}</span>
-                            </div>
-                        @endforeach
-                    </div>
-
-                    <div class="rep-bar-columns">
-                        @foreach($monthlyModalProfit as $mp)
-                            @php
-                                $mpTooltip = '<strong>' . e($mp['full_label'] . ' ' . $selectedYear) . '</strong>'
-                                    . '<br>Omzet: Rp ' . number_format($mp['revenue'], 0, ',', '.')
-                                    . '<br><span style="color:#cbd5e1;">■</span> Modal (HPP): Rp ' . number_format($mp['cost'], 0, ',', '.')
-                                    . '<br><span style="color:#6366f1;">■</span> Profit: Rp ' . number_format($mp['profit'], 0, ',', '.')
-                                    . '<br>Margin: ' . number_format($mp['margin_pct'], 1, ',', '.') . '%';
-                            @endphp
-                            <div class="rep-bar-col"
-                                 onmouseenter="showRepTooltip(event, '{{ $mpTooltip }}')"
-                                 onmousemove="moveRepTooltip(event)"
-                                 onmouseleave="hideRepTooltip()">
-                                <div class="rep-stacked-stick">
-                                    @if($mp['profit_pct'] > 0)
-                                        <div class="rep-stack-seg profit" style="height: {{ $mp['profit_pct'] }}%;"></div>
-                                    @endif
-                                    @if($mp['cost_pct'] > 0)
-                                        <div class="rep-stack-seg cost" style="height: {{ $mp['cost_pct'] }}%;"></div>
-                                    @endif
+        <div class="rep-bar-wrap">
+            <div class="rep-bar-scroll">
+                <div class="rep-bar-inner">
+                    <div class="rep-bar-area">
+                        <div class="rep-bar-grid">
+                            @foreach($modalProfitScale['ticks'] as $tick)
+                                <div class="rep-grid-line">
+                                    <span class="rep-grid-label">{{ $tick['label'] }}</span>
                                 </div>
-                            </div>
+                            @endforeach
+                        </div>
+
+                        <div class="rep-bar-columns">
+                            @foreach($monthlyModalProfit as $mp)
+                                @php
+                                    $mpProfitH = min(100, max(0, (int) round(((int) ($mp['profit'] ?? 0) / $mpScaleMax) * 100)));
+                                    $mpCostH = min(100, max(0, (int) round(((int) ($mp['cost'] ?? 0) / $mpScaleMax) * 100)));
+                                    $mpTooltip = '<strong>' . e($mp['full_label'] . ' ' . $selectedYear) . '</strong>'
+                                        . '<br>Omzet: Rp ' . number_format($mp['revenue'], 0, ',', '.')
+                                        . '<br><span style="color:#1d6fe8;">■</span> Untung: Rp ' . number_format($mp['profit'], 0, ',', '.')
+                                        . '<br><span style="color:#f96b27;">■</span> Modal: Rp ' . number_format($mp['cost'], 0, ',', '.')
+                                        . '<br>Margin: ' . number_format($mp['margin_pct'], 1, ',', '.') . '%';
+                                @endphp
+                                <div class="rep-bar-col"
+                                     onmouseenter="showRepTooltip(event, '{{ $mpTooltip }}')"
+                                     onmousemove="moveRepTooltip(event)"
+                                     onmouseleave="hideRepTooltip()">
+                                    <div class="rep-bar-pair">
+                                        <div class="rep-bar-stick income" style="height: {{ $mpProfitH }}%;"></div>
+                                        <div class="rep-bar-stick expense" style="height: {{ $mpCostH }}%;"></div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    <div class="rep-month-labels">
+                        @foreach($monthlyModalProfit as $mp)
+                            <div class="rep-month-label">{{ $mp['short_label'] }}</div>
                         @endforeach
                     </div>
-                </div>
 
-                <div class="rep-month-labels">
-                    @foreach($monthlyModalProfit as $mp)
-                        <div class="rep-month-label">{{ $mp['short_label'] }}</div>
-                    @endforeach
-                </div>
-
-                <div class="rep-legend">
-                    <span class="rep-legend-item">
-                        <span class="rep-legend-square" style="background:#6366f1;"></span>
-                        <span>Keuntungan (Profit)</span>
-                    </span>
-                    <span class="rep-legend-item">
-                        <span class="rep-legend-square" style="background:#94a3b8;"></span>
-                        <span>Modal (HPP)</span>
-                    </span>
-                </div>
-            </div>
-        </div>
-
-        {{-- Bar Horizontal Kontribusi Omzet per Produk --}}
-        <div class="rep-card">
-            <h2 class="rep-card-title">Kontribusi omzet per barang ({{ $prodScopeLabel }})</h2>
-            <div class="rep-progress-list">
-                @foreach($productRows as $pr)
-                    <div class="rep-progress-row">
-                        <div class="rep-progress-head">
-                            <span class="rep-progress-name">
-                                <strong style="color:#0b2545;">{{ $pr['code'] }}</strong> • {{ $pr['name'] }}
-                            </span>
-                            <span class="rep-progress-meta">
-                                {{ $pr['compact_revenue'] }} ({{ number_format($pr['qty'], 0, ',', '.') }} {{ $pr['unit'] }} • {{ number_format($pr['revenue_pct'], 1, ',', '.') }}%)
-                            </span>
-                        </div>
-                        <div class="rep-progress-track">
-                            <div class="rep-progress-fill" style="width:{{ $pr['bar_pct'] }}%;background:{{ $pr['badge_tone'] === 'amber' ? '#f59e0b' : '#3b82f6' }};"></div>
+                    <div class="rep-real-row" style="margin-top:6px;">
+                        <span class="rep-real-axis income">Untung</span>
+                        <div class="rep-real-grid">
+                            @foreach($monthlyModalProfit as $mp)
+                                <div class="rep-real-val income {{ ($mp['profit'] ?? 0) > 0 ? '' : 'is-zero' }}"
+                                     title="Untung {{ $mp['full_label'] }}: Rp {{ number_format($mp['profit'] ?? 0, 0, ',', '.') }}">
+                                    {{ ($mp['profit'] ?? 0) > 0 ? number_format($mp['profit'], 0, ',', '.') : '-' }}
+                                </div>
+                            @endforeach
                         </div>
                     </div>
-                @endforeach
+                    <div class="rep-real-row">
+                        <span class="rep-real-axis expense">Modal</span>
+                        <div class="rep-real-grid">
+                            @foreach($monthlyModalProfit as $mp)
+                                <div class="rep-real-val expense {{ ($mp['cost'] ?? 0) > 0 ? '' : 'is-zero' }}"
+                                     title="Modal {{ $mp['full_label'] }}: Rp {{ number_format($mp['cost'] ?? 0, 0, ',', '.') }}">
+                                    {{ ($mp['cost'] ?? 0) > 0 ? number_format($mp['cost'], 0, ',', '.') : '-' }}
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rep-legend">
+                <span class="rep-legend-item">
+                    <span class="rep-legend-square" style="background:#1d6fe8;"></span>
+                    <span>Keuntungan (Profit)</span>
+                </span>
+                <span class="rep-legend-item">
+                    <span class="rep-legend-square" style="background:#f96b27;"></span>
+                    <span>Modal (HPP)</span>
+                </span>
             </div>
         </div>
     </div>
 
-    {{-- Tabel Evaluasi Profit & Margin per Barang --}}
+    {{-- Tabel Profit & Margin per Barang (Ringkas) --}}
     <div class="rep-card">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
             <h2 class="rep-card-title" style="margin-bottom:0;">Evaluasi margin &amp; keuntungan per barang</h2>
             <a href="{{ route('admin.products-stock.index') }}" class="rekap-lihat-btn">Kelola Data Barang</a>
         </div>
@@ -1970,29 +1972,26 @@
             <table class="rekap-table">
                 <thead>
                     <tr>
-                        <th>Kode</th>
-                        <th>Nama Barang</th>
-                        <th>Satuan</th>
-                        <th class="num">Qty Terjual</th>
+                        <th>Barang</th>
+                        <th class="num">Terjual</th>
                         <th class="num">Omzet</th>
-                        <th class="num">Total Modal</th>
-                        <th class="num">Keuntungan</th>
+                        <th class="num">Modal (HPP)</th>
+                        <th class="num">Untung</th>
                         <th class="num">Margin</th>
-                        <th>Catatan</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach($productRows as $pr)
                         <tr>
-                            <td style="font-weight:700;color:#0b2545;">{{ $pr['code'] }}</td>
-                            <td>{{ $pr['name'] }}</td>
-                            <td>{{ $pr['unit'] }}</td>
-                            <td class="num">{{ number_format($pr['qty'], 0, ',', '.') }}</td>
+                            <td>
+                                <span style="font-weight:700;color:#0b2545;">{{ $pr['code'] }}</span>
+                                <span style="color:#475569;">&middot; {{ $pr['name'] }}</span>
+                            </td>
+                            <td class="num">{{ number_format($pr['qty'], 0, ',', '.') }} {{ $pr['unit'] }}</td>
                             <td class="num" style="font-weight:600;">Rp {{ number_format($pr['revenue'], 0, ',', '.') }}</td>
-                            <td class="num">Rp {{ number_format($pr['cost'], 0, ',', '.') }}</td>
-                            <td class="num" style="font-weight:700;color:#6366f1;">Rp {{ number_format($pr['profit'], 0, ',', '.') }}</td>
+                            <td class="num" style="color:#475569;">Rp {{ number_format($pr['cost'], 0, ',', '.') }}</td>
+                            <td class="num" style="font-weight:700;color:#16a34a;">Rp {{ number_format($pr['profit'], 0, ',', '.') }}</td>
                             <td class="num">{{ number_format($pr['margin_pct'], 1, ',', '.') }}%</td>
-                            <td><span class="rep-badge-soft {{ $pr['badge_tone'] }}">{{ $pr['badge_label'] }}</span></td>
                         </tr>
                     @endforeach
                 </tbody>

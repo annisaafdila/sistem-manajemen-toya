@@ -3919,4 +3919,24 @@ class AdminPanelTest extends TestCase
         $saveRes->assertRedirect();
         $this->assertSame('4500000', Setting::getValue('monthly_profit_target'));
     }
+
+    public function test_products_profitability_tab_displays_simplified_chart_and_table(): void
+    {
+        $owner = $this->createAdmin('owner');
+
+        $productsTab = $this->actingAs($owner)->get(route('admin.reports.index', [
+            'tab' => 'products',
+            'year' => 2026,
+        ]));
+
+        $productsTab->assertOk();
+        $productsTab->assertSee('Total modal (HPP)');
+        $productsTab->assertSee('Laba kotor barang');
+        $productsTab->assertSee('Modal vs profit per bulan (2026)');
+        $productsTab->assertSee('Evaluasi margin &amp; keuntungan per barang', false);
+        $productsTab->assertSee('TY-101');
+        $productsTab->assertSee('TY-202');
+        $productsTab->assertDontSee('Kontribusi omzet per barang');
+        $productsTab->assertDontSee('<th>Catatan</th>', false);
+    }
 }
