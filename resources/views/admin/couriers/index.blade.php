@@ -124,7 +124,7 @@
         justify-content: space-between;
         gap: 10px;
         flex-wrap: wrap;
-        margin-bottom: 14px;
+        margin-bottom: 12px;
     }
     .courier-tabs-row {
         display: flex;
@@ -139,10 +139,10 @@
         flex-wrap: wrap;
     }
     .courier-period-inline select {
-        height: 34px;
+        height: 36px;
         padding: 0 26px 0 10px;
         border: 1px solid #e2e8f0;
-        border-radius: 8px;
+        border-radius: 9px;
         background: #ffffff;
         font-family: inherit;
         font-size: 12.5px;
@@ -151,43 +151,73 @@
         cursor: pointer;
     }
     .courier-period-inline select:focus,
-    .courier-period-inline input[type="date"]:focus {
+    .courier-date-input:focus {
         outline: none;
         border-color: #1d6fe8;
     }
-    .courier-period-inline input[type="date"] {
-        height: 34px;
-        padding: 0 8px;
-        border: 1px solid #e2e8f0;
-        border-radius: 8px;
+    /* Panel Cari Tanggal & Rekap Mingguan */
+    .courier-insight-panel {
         background: #ffffff;
-        font-family: inherit;
-        font-size: 12px;
-        font-weight: 500;
-        color: #1e293b;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 12px 16px;
+        margin-bottom: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
     }
-    .courier-date-group {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
+    .courier-date-search-form {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 10px;
         flex-wrap: wrap;
     }
-    .courier-date-sep {
-        font-size: 11.5px;
-        color: #94a3b8;
+    .courier-date-fields {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+        flex-wrap: wrap;
+        flex: 1 1 auto;
+    }
+    .courier-date-field {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+    .courier-date-field label {
+        font-size: 11px;
         font-weight: 600;
+        color: #64748b;
+    }
+    .courier-date-input {
+        height: 36px;
+        padding: 0 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 9px;
+        background: #f8fafc;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: #0f172a;
+    }
+    .courier-date-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
     }
     .courier-date-btn {
-        height: 34px;
-        padding: 0 12px;
-        border-radius: 8px;
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 9px;
         border: 1px solid #1d6fe8;
         background: #1d6fe8;
         color: #ffffff;
         font-family: inherit;
-        font-size: 12px;
+        font-size: 12.5px;
         font-weight: 600;
         cursor: pointer;
+        white-space: nowrap;
     }
     .courier-date-btn:hover {
         background: #1d4ed8;
@@ -195,78 +225,120 @@
     .courier-date-reset {
         display: inline-flex;
         align-items: center;
-        height: 34px;
-        padding: 0 10px;
-        border-radius: 8px;
-        border: 1px solid #e2e8f0;
+        height: 36px;
+        padding: 0 12px;
+        border-radius: 9px;
+        border: 1px solid #cbd5e1;
         background: #ffffff;
-        color: #64748b;
-        font-size: 12px;
+        color: #475569;
+        font-size: 12.5px;
         font-weight: 600;
         text-decoration: none;
+        white-space: nowrap;
     }
     .courier-date-reset:hover {
         background: #f8fafc;
         color: #0f172a;
     }
-    .courier-weekly-strip {
+    .courier-date-active-banner {
         display: flex;
         align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding: 10px 14px;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-radius: 10px;
+        font-size: 12.5px;
+        color: #1e3a8a;
+    }
+    .courier-weekly-section {
+        border-top: 1px solid #eef2f6;
+        padding-top: 10px;
+    }
+    .courier-weekly-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
         gap: 8px;
         flex-wrap: wrap;
-        padding: 10px 16px;
-        background: #f8fafc;
-        border-bottom: 1px solid #eef2f6;
+        margin-bottom: 8px;
     }
-    .courier-weekly-strip-title {
+    .courier-weekly-title {
         font-size: 12px;
-        font-weight: 600;
-        color: #475569;
-        margin-right: 4px;
-    }
-    .courier-week-chip {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        padding: 4px 10px;
-        border-radius: 999px;
-        border: 1px solid #e2e8f0;
-        background: #ffffff;
-        font-size: 11.5px;
+        font-weight: 700;
         color: #334155;
+    }
+    .courier-weekly-hint {
+        font-size: 11px;
+        color: #64748b;
+    }
+    .courier-weekly-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+        gap: 8px;
+    }
+    .courier-week-card {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 8px 11px;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
         text-decoration: none;
         transition: all 0.15s ease;
     }
-    .courier-week-chip:hover {
+    .courier-week-card:hover {
         border-color: #93c5fd;
         background: #eff6ff;
     }
-    .courier-week-chip.active {
+    .courier-week-card.active {
         border-color: #1d6fe8;
         background: #eff6ff;
-        color: #1d4ed8;
-        font-weight: 700;
+        box-shadow: 0 0 0 1px rgba(29, 111, 232, 0.15);
     }
-    .courier-week-chip strong {
+    .courier-week-card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #64748b;
+    }
+    .courier-week-card.active .courier-week-card-top {
+        color: #1d6fe8;
+    }
+    .courier-week-card-val {
+        font-size: 14px;
+        font-weight: 800;
         color: #0f172a;
-        font-weight: 700;
+        line-height: 1.25;
     }
-    .courier-week-chip.active strong {
+    .courier-week-card.active .courier-week-card-val {
         color: #1d4ed8;
+    }
+    .courier-week-card-sub {
+        font-size: 10.5px;
+        color: #64748b;
     }
     .courier-inline-weeks {
-        display: flex;
-        flex-wrap: wrap;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
         gap: 4px;
-        margin-top: 5px;
+        margin-top: 6px;
     }
     .courier-inline-week-tag {
-        display: inline-block;
-        padding: 1px 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 2px 7px;
         border-radius: 6px;
         font-size: 10.5px;
-        background: #f1f5f9;
-        color: #475569;
+        background: #f8fafc;
+        color: #64748b;
         border: 1px solid #e2e8f0;
         white-space: nowrap;
     }
@@ -277,7 +349,9 @@
         font-weight: 700;
     }
     .courier-inline-week-tag.has-qty {
-        color: #0f172a;
+        background: #f0fdf4;
+        border-color: #bbf7d0;
+        color: #15803d;
         font-weight: 600;
     }
     .courier-tab-pill {
@@ -581,22 +655,40 @@
         .courier-period-inline {
             width: 100%;
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 6px;
         }
         .courier-period-inline select {
             width: 100%;
             min-width: 0;
             font-size: 12px;
+            padding: 0 20px 0 8px;
         }
-        .courier-date-group {
-            grid-column: 1 / -1;
+        .courier-insight-panel {
+            padding: 10px 12px;
+        }
+        .courier-date-fields {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            width: 100%;
+            gap: 8px;
+        }
+        .courier-date-input {
+            width: 100%;
+            min-width: 0;
+            font-size: 12px;
+        }
+        .courier-date-actions {
             width: 100%;
         }
-        .courier-date-group input[type="date"] {
-            flex: 1 1 115px;
-            min-width: 0;
-            font-size: 11.5px;
+        .courier-date-btn {
+            flex: 1;
+        }
+        .courier-weekly-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        table.courier-table-tim .courier-inline-weeks {
+            display: none;
         }
         .courier-filter-bar {
             display: grid !important;
@@ -902,39 +994,97 @@
         @if(request('queue'))<input type="hidden" name="queue" value="{{ request('queue') }}">@endif
         @if(request('courier'))<input type="hidden" name="courier" value="{{ request('courier') }}">@endif
 
-        <select name="month" onchange="var f=this.form;if(f.date_from)f.date_from.value='';if(f.date_to)f.date_to.value='';f.submit();" title="Pilih bulan">
+        <select name="month" onchange="this.form.submit()" title="Pilih bulan">
             <option value="0" {{ $selectedMonth === 0 ? 'selected' : '' }}>Semua Bulan</option>
             @foreach($monthOptions as $mNum => $mName)
                 <option value="{{ $mNum }}" {{ $selectedMonth === (int) $mNum ? 'selected' : '' }}>{{ $mName }}</option>
             @endforeach
         </select>
 
-        <select name="year" onchange="var f=this.form;if(f.date_from)f.date_from.value='';if(f.date_to)f.date_to.value='';f.submit();" title="Pilih tahun">
+        <select name="year" onchange="this.form.submit()" title="Pilih tahun">
             @foreach($availableYears as $yNum)
                 <option value="{{ $yNum }}" {{ $selectedYear === (int) $yNum ? 'selected' : '' }}>{{ $yNum }}</option>
             @endforeach
         </select>
 
         @if($selectedMonth > 0 && ! $hasCustomDateRange)
-            <select name="week" onchange="var f=this.form;if(f.date_from)f.date_from.value='';if(f.date_to)f.date_to.value='';f.submit();" title="Pilih minggu">
+            <select name="week" onchange="this.form.submit()" title="Pilih minggu">
                 <option value="0" {{ $selectedWeek === 0 ? 'selected' : '' }}>Semua Minggu</option>
                 @foreach($weekDateRanges as $wNum => $wInfo)
                     <option value="{{ $wNum }}" {{ $selectedWeek === (int) $wNum ? 'selected' : '' }}>{{ $wInfo['label'] }}</option>
                 @endforeach
             </select>
         @endif
+    </form>
+</div>
 
-        <div class="courier-date-group" title="Cari pengiriman berdasarkan rentang tanggal">
-            <input type="date" name="date_from" value="{{ $dateFrom }}" aria-label="Dari tanggal">
-            <span class="courier-date-sep">–</span>
-            <input type="date" name="date_to" value="{{ $dateTo }}" aria-label="Sampai tanggal">
-            <button type="submit" class="courier-date-btn">Cari Tgl</button>
+{{-- Panel Cari Tanggal & Ringkasan Kirim per Minggu --}}
+@if($activeTab !== 'tugas')
+<div class="courier-insight-panel">
+    <form action="{{ route('admin.couriers.index') }}" method="GET" class="courier-date-search-form">
+        <input type="hidden" name="tab" value="{{ $activeTab }}">
+        @if(request('q'))<input type="hidden" name="q" value="{{ request('q') }}">@endif
+        @if(request('role'))<input type="hidden" name="role" value="{{ request('role') }}">@endif
+        @if(request('status'))<input type="hidden" name="status" value="{{ request('status') }}">@endif
+        @if(request('queue'))<input type="hidden" name="queue" value="{{ request('queue') }}">@endif
+        @if(request('courier'))<input type="hidden" name="courier" value="{{ request('courier') }}">@endif
+
+        <div class="courier-date-fields">
+            <div class="courier-date-field">
+                <label for="courierDateFrom">Dari Tanggal</label>
+                <input id="courierDateFrom" type="date" name="date_from" value="{{ $dateFrom }}" class="courier-date-input">
+            </div>
+            <div class="courier-date-field">
+                <label for="courierDateTo">Sampai Tanggal</label>
+                <input id="courierDateTo" type="date" name="date_to" value="{{ $dateTo }}" class="courier-date-input">
+            </div>
+        </div>
+        <div class="courier-date-actions">
+            <button type="submit" class="courier-date-btn">Cari Tanggal</button>
             @if($hasCustomDateRange)
-                <a href="{{ route('admin.couriers.index', ['tab' => $activeTab, 'month' => $selectedMonth, 'year' => $selectedYear]) }}" class="courier-date-reset">Reset Tgl</a>
+                <a href="{{ route('admin.couriers.index', ['tab' => $activeTab, 'month' => $selectedMonth, 'year' => $selectedYear]) }}" class="courier-date-reset">Reset</a>
             @endif
         </div>
     </form>
+
+    @if($hasCustomDateRange)
+        <div class="courier-date-active-banner">
+            <span>Menampilkan pengantaran pada tanggal <strong>{{ $dateRangeLabel }}</strong></span>
+            <span>Total diantar: <strong>{{ number_format($monthDeliveredGallons, 0, ',', '.') }} galon</strong></span>
+        </div>
+    @elseif($selectedMonth > 0)
+        <div class="courier-weekly-section">
+            <div class="courier-weekly-header">
+                <span class="courier-weekly-title">Rekap Kirim per Minggu &mdash; {{ $monthOptions[$selectedMonth] ?? '' }} {{ $selectedYear }}</span>
+                <span class="courier-weekly-hint">Klik kartu minggu untuk memfilter</span>
+            </div>
+            <div class="courier-weekly-grid">
+                @foreach($weekDateRanges as $wNum => $wInfo)
+                    @php
+                        $oWeekGal = $overallWeeklyBreakdown[$wNum]['gallons'] ?? 0;
+                        $oWeekOrd = $overallWeeklyBreakdown[$wNum]['orders'] ?? 0;
+                        $isActWeek = $selectedWeek === (int) $wNum;
+                        $wFilterUrl = route('admin.couriers.index', [
+                            'tab' => $activeTab,
+                            'month' => $selectedMonth,
+                            'year' => $selectedYear,
+                            'week' => $isActWeek ? 0 : $wNum,
+                        ]);
+                    @endphp
+                    <a href="{{ $wFilterUrl }}" class="courier-week-card {{ $isActWeek ? 'active' : '' }}" title="{{ $wInfo['label'] }}">
+                        <div class="courier-week-card-top">
+                            <span>Minggu {{ $wNum }}</span>
+                            <span>{{ $wInfo['range'] }}</span>
+                        </div>
+                        <div class="courier-week-card-val">{{ number_format($oWeekGal, 0, ',', '.') }} galon</div>
+                        <div class="courier-week-card-sub">{{ number_format($oWeekOrd, 0, ',', '.') }} pesanan</div>
+                    </a>
+                @endforeach
+            </div>
+        </div>
+    @endif
 </div>
+@endif
 
 {{-- TAB 1: DAFTAR TIM STAFF & PENGANTAR --}}
 @if($activeTab === 'tim')
@@ -975,33 +1125,6 @@
                 </a>
             @endif
         </form>
-
-        @if($hasCustomDateRange)
-            <div class="courier-weekly-strip">
-                <span class="courier-weekly-strip-title">Pencarian Tanggal: {{ $dateRangeLabel }}</span>
-                <span class="courier-week-chip active">Total: <strong>{{ number_format($monthDeliveredGallons, 0, ',', '.') }} galon</strong></span>
-            </div>
-        @elseif($selectedMonth > 0)
-            <div class="courier-weekly-strip">
-                <span class="courier-weekly-strip-title">Kirim per Minggu ({{ $monthOptions[$selectedMonth] ?? '' }} {{ $selectedYear }}):</span>
-                @foreach($weekDateRanges as $wNum => $wInfo)
-                    @php
-                        $oWeekGal = $overallWeeklyBreakdown[$wNum]['gallons'] ?? 0;
-                        $isActWeek = $selectedWeek === (int) $wNum;
-                        $wFilterUrl = route('admin.couriers.index', [
-                            'tab' => 'tim',
-                            'month' => $selectedMonth,
-                            'year' => $selectedYear,
-                            'week' => $isActWeek ? 0 : $wNum,
-                        ]);
-                    @endphp
-                    <a href="{{ $wFilterUrl }}" class="courier-week-chip {{ $isActWeek ? 'active' : '' }}" title="{{ $wInfo['label'] }}">
-                        <span>{{ $wInfo['short'] }} ({{ $wInfo['compact'] ?? $wInfo['range'] }}):</span>
-                        <strong>{{ number_format($oWeekGal, 0, ',', '.') }} gln</strong>
-                    </a>
-                @endforeach
-            </div>
-        @endif
 
         <div class="table-responsive">
             <table class="courier-table courier-table-tim">
@@ -1591,7 +1714,7 @@
                                 <div style="font-size:11px;font-weight:600;color:#64748b;margin-bottom:6px;">
                                     Rincian per minggu (klik untuk filter):
                                 </div>
-                                <div style="display:grid;grid-template-columns:repeat({{ max(4, count($weekDateRanges)) }},minmax(0,1fr));gap:8px;">
+                                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;">
                                     @foreach($weekDateRanges as $wNum => $wInfo)
                                         @php
                                             $wGal = $weeklyBreakdown[$wNum]['gallons'] ?? 0;
@@ -1690,28 +1813,6 @@
                 Rekap Antar &amp; Setoran COD — {{ $periodHeadingLabel }}
             </div>
         </div>
-
-        @if($selectedMonth > 0 && ! $hasCustomDateRange)
-            <div class="courier-weekly-strip">
-                <span class="courier-weekly-strip-title">Kirim per Minggu:</span>
-                @foreach($weekDateRanges as $wNum => $wInfo)
-                    @php
-                        $oWeekGal = $overallWeeklyBreakdown[$wNum]['gallons'] ?? 0;
-                        $isActWeek = $selectedWeek === (int) $wNum;
-                        $wFilterUrl = route('admin.couriers.index', [
-                            'tab' => 'rekap',
-                            'month' => $selectedMonth,
-                            'year' => $selectedYear,
-                            'week' => $isActWeek ? 0 : $wNum,
-                        ]);
-                    @endphp
-                    <a href="{{ $wFilterUrl }}" class="courier-week-chip {{ $isActWeek ? 'active' : '' }}" title="{{ $wInfo['label'] }}">
-                        <span>{{ $wInfo['short'] }} ({{ $wInfo['compact'] ?? $wInfo['range'] }}):</span>
-                        <strong>{{ number_format($oWeekGal, 0, ',', '.') }} gln</strong>
-                    </a>
-                @endforeach
-            </div>
-        @endif
 
         <div class="table-responsive">
             <table class="courier-table courier-table-rekap">

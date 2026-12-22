@@ -128,129 +128,177 @@
         color: var(--cm-blue-dark);
     }
 
-    /* Filter Periode Bulanan & Rekap Galon Antar */
+    /* Filter Periode Bulanan, Mingguan, Tanggal & Rekap Galon Antar */
     .cm-period-bar {
         display: flex;
-        align-items: center;
-        justify-content: space-between;
+        flex-direction: column;
         gap: 10px;
-        flex-wrap: wrap;
         background: #ffffff;
         border: 1px solid #e2e8f0;
-        border-radius: 12px;
-        padding: 10px 12px;
+        border-radius: 14px;
+        padding: 12px;
         margin-bottom: 12px;
     }
-    .cm-period-form {
-        display: flex;
-        align-items: center;
+    .cm-period-selects {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 6px;
-        flex-wrap: wrap;
-        margin: 0;
+        width: 100%;
+    }
+    .cm-period-selects.no-week {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .cm-period-select {
-        height: 34px;
-        padding: 0 10px;
+        width: 100%;
+        min-width: 0;
+        height: 36px;
+        padding: 0 8px;
         background: #f8fafc;
         border: 1px solid #cbd5e1;
-        border-radius: 8px;
+        border-radius: 9px;
         font-family: inherit;
         font-size: 12.5px;
         font-weight: 600;
         color: var(--cm-navy);
         cursor: pointer;
     }
-    .cm-period-select:focus {
+    .cm-period-select:focus,
+    .cm-date-input:focus {
         outline: none;
         border-color: var(--cm-blue);
     }
-    .cm-period-stat {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        background: #eff6ff;
-        border: 1px solid #bfdbfe;
-        color: #1d4ed8;
-        border-radius: 999px;
-        padding: 5px 12px;
-        font-size: 12px;
-        font-weight: 600;
+    .cm-date-box {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px 8px;
+        align-items: end;
+        padding-top: 8px;
+        border-top: 1px dashed #e2e8f0;
     }
-    .cm-period-stat strong {
-        font-weight: 800;
-        color: #1e3a8a;
-    }
-    .cm-date-row {
+    .cm-date-field {
         display: flex;
-        align-items: center;
-        gap: 6px;
-        flex-wrap: wrap;
-        width: 100%;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+    }
+    .cm-date-field label {
+        font-size: 10.5px;
+        font-weight: 700;
+        color: var(--cm-text-muted);
     }
     .cm-date-input {
-        flex: 1 1 120px;
+        width: 100%;
         min-width: 0;
-        height: 34px;
+        height: 36px;
         padding: 0 8px;
         background: #f8fafc;
         border: 1px solid #cbd5e1;
-        border-radius: 8px;
+        border-radius: 9px;
         font-family: inherit;
         font-size: 12px;
         font-weight: 600;
         color: var(--cm-navy);
     }
+    .cm-date-actions {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
     .cm-date-btn {
-        height: 34px;
+        flex: 1;
+        height: 36px;
         padding: 0 12px;
         background: var(--cm-blue);
         color: #ffffff;
         border: none;
-        border-radius: 8px;
+        border-radius: 9px;
         font-family: inherit;
-        font-size: 12px;
+        font-size: 12.5px;
         font-weight: 700;
         cursor: pointer;
     }
     .cm-date-reset {
         display: inline-flex;
         align-items: center;
-        height: 34px;
-        padding: 0 10px;
+        justify-content: center;
+        height: 36px;
+        padding: 0 12px;
         background: #ffffff;
-        color: #64748b;
+        color: #475569;
         border: 1px solid #cbd5e1;
-        border-radius: 8px;
+        border-radius: 9px;
         font-size: 12px;
         font-weight: 600;
         text-decoration: none;
     }
-    .cm-weekly-pills {
+    .cm-period-stat {
         display: flex;
         align-items: center;
-        gap: 6px;
+        justify-content: space-between;
+        gap: 8px;
         flex-wrap: wrap;
-        width: 100%;
-        padding-top: 4px;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        color: #1d4ed8;
+        border-radius: 10px;
+        padding: 8px 12px;
+        font-size: 12.5px;
+        font-weight: 600;
     }
-    .cm-week-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        padding: 4px 9px;
-        border-radius: 999px;
+    .cm-period-stat strong {
+        font-weight: 800;
+        color: #1e3a8a;
+    }
+    .cm-weekly-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+    .cm-weekly-title {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--cm-text-muted);
+    }
+    .cm-weekly-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+        gap: 6px;
+    }
+    .cm-week-card {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        padding: 7px 9px;
+        border-radius: 9px;
         border: 1px solid #e2e8f0;
         background: #f8fafc;
         color: #334155;
-        font-size: 11px;
-        font-weight: 600;
         text-decoration: none;
     }
-    .cm-week-pill.active {
+    .cm-week-card.active {
         background: #eff6ff;
         border-color: #1d6fe8;
         color: #1d4ed8;
-        font-weight: 700;
+    }
+    .cm-week-card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 10.5px;
+        font-weight: 600;
+        color: #64748b;
+    }
+    .cm-week-card.active .cm-week-card-top {
+        color: #1d6fe8;
+    }
+    .cm-week-card-val {
+        font-size: 12.5px;
+        font-weight: 800;
+        color: var(--cm-navy);
+    }
+    .cm-week-card.active .cm-week-card-val {
+        color: #1d4ed8;
     }
 
     /* Summary Badges (KPI Ringkas) */
@@ -653,58 +701,76 @@
             $cmHasCustomDate = $hasCustomDateRange ?? false;
         @endphp
         <div class="cm-period-bar">
-            <form method="GET" action="{{ route('admin.couriers.mobile') }}" class="cm-period-form" style="width:100%;">
+            <form method="GET" action="{{ route('admin.couriers.mobile') }}" style="display:flex;flex-direction:column;gap:8px;margin:0;">
                 @if(request('courier')) <input type="hidden" name="courier" value="{{ request('courier') }}"> @endif
                 @if(request('tab')) <input type="hidden" name="tab" value="{{ request('tab') }}"> @endif
                 @if($search !== '') <input type="hidden" name="q" value="{{ $search }}"> @endif
-                <select name="month" class="cm-period-select" aria-label="Pilih bulan" onchange="var f=this.form;if(f.date_from)f.date_from.value='';if(f.date_to)f.date_to.value='';f.submit();">
-                    <option value="0" {{ $selectedMonth === 0 ? 'selected' : '' }}>Semua Bulan</option>
-                    @foreach($monthOptions as $mNum => $mName)
-                        <option value="{{ $mNum }}" {{ $selectedMonth === $mNum ? 'selected' : '' }}>{{ $mName }}</option>
-                    @endforeach
-                </select>
-                <select name="year" class="cm-period-select" aria-label="Pilih tahun" onchange="var f=this.form;if(f.date_from)f.date_from.value='';if(f.date_to)f.date_to.value='';f.submit();">
-                    @foreach($availableYears as $yr)
-                        <option value="{{ $yr }}" {{ $selectedYear === $yr ? 'selected' : '' }}>{{ $yr }}</option>
-                    @endforeach
-                </select>
-                @if($selectedMonth > 0 && ! $cmHasCustomDate && ! empty($cmWeekDateRanges))
-                    <select name="week" class="cm-period-select" aria-label="Pilih minggu" onchange="var f=this.form;if(f.date_from)f.date_from.value='';if(f.date_to)f.date_to.value='';f.submit();">
-                        <option value="0" {{ $cmSelectedWeek === 0 ? 'selected' : '' }}>Semua Minggu</option>
-                        @foreach($cmWeekDateRanges as $wNum => $wInfo)
-                            <option value="{{ $wNum }}" {{ $cmSelectedWeek === (int) $wNum ? 'selected' : '' }}>{{ $wInfo['short'] }} ({{ $wInfo['compact'] ?? $wInfo['range'] }})</option>
+
+                <div class="cm-period-selects {{ ($selectedMonth > 0 && ! $cmHasCustomDate && ! empty($cmWeekDateRanges)) ? '' : 'no-week' }}">
+                    <select name="month" class="cm-period-select" aria-label="Pilih bulan" onchange="var f=this.form;if(f.date_from)f.date_from.value='';if(f.date_to)f.date_to.value='';f.submit();">
+                        <option value="0" {{ $selectedMonth === 0 ? 'selected' : '' }}>Semua Bulan</option>
+                        @foreach($monthOptions as $mNum => $mName)
+                            <option value="{{ $mNum }}" {{ $selectedMonth === $mNum ? 'selected' : '' }}>{{ $mName }}</option>
                         @endforeach
                     </select>
-                @endif
-                <div class="cm-date-row">
-                    <input type="date" name="date_from" value="{{ $cmDateFrom }}" class="cm-date-input" aria-label="Dari tanggal">
-                    <span style="font-size:11.5px;color:#94a3b8;font-weight:700;">–</span>
-                    <input type="date" name="date_to" value="{{ $cmDateTo }}" class="cm-date-input" aria-label="Sampai tanggal">
-                    <button type="submit" class="cm-date-btn">Cari Tgl</button>
-                    @if($cmHasCustomDate)
-                        <a href="{{ route('admin.couriers.mobile', array_filter(['courier' => request('courier'), 'tab' => request('tab'), 'q' => $search !== '' ? $search : null, 'month' => $selectedMonth, 'year' => $selectedYear])) }}" class="cm-date-reset">Reset</a>
+                    <select name="year" class="cm-period-select" aria-label="Pilih tahun" onchange="var f=this.form;if(f.date_from)f.date_from.value='';if(f.date_to)f.date_to.value='';f.submit();">
+                        @foreach($availableYears as $yr)
+                            <option value="{{ $yr }}" {{ $selectedYear === $yr ? 'selected' : '' }}>{{ $yr }}</option>
+                        @endforeach
+                    </select>
+                    @if($selectedMonth > 0 && ! $cmHasCustomDate && ! empty($cmWeekDateRanges))
+                        <select name="week" class="cm-period-select" aria-label="Pilih minggu" onchange="var f=this.form;if(f.date_from)f.date_from.value='';if(f.date_to)f.date_to.value='';f.submit();">
+                            <option value="0" {{ $cmSelectedWeek === 0 ? 'selected' : '' }}>Semua Minggu</option>
+                            @foreach($cmWeekDateRanges as $wNum => $wInfo)
+                                <option value="{{ $wNum }}" {{ $cmSelectedWeek === (int) $wNum ? 'selected' : '' }}>{{ $wInfo['short'] }} ({{ $wInfo['compact'] ?? $wInfo['range'] }})</option>
+                            @endforeach
+                        </select>
                     @endif
                 </div>
+
+                <div class="cm-date-box">
+                    <div class="cm-date-field">
+                        <label for="cmDateFrom">Dari Tanggal</label>
+                        <input id="cmDateFrom" type="date" name="date_from" value="{{ $cmDateFrom }}" class="cm-date-input">
+                    </div>
+                    <div class="cm-date-field">
+                        <label for="cmDateTo">Sampai Tanggal</label>
+                        <input id="cmDateTo" type="date" name="date_to" value="{{ $cmDateTo }}" class="cm-date-input">
+                    </div>
+                    <div class="cm-date-actions">
+                        <button type="submit" class="cm-date-btn">Cari Tanggal</button>
+                        @if($cmHasCustomDate)
+                            <a href="{{ route('admin.couriers.mobile', array_filter(['courier' => request('courier'), 'tab' => request('tab'), 'q' => $search !== '' ? $search : null, 'month' => $selectedMonth, 'year' => $selectedYear])) }}" class="cm-date-reset">Reset</a>
+                        @endif
+                    </div>
+                </div>
             </form>
+
             <div class="cm-period-stat">
                 <span>Antar {{ $periodLabel }}:</span>
-                <strong>{{ number_format($monthlyDeliveredGallons, 0, ',', '.') }} galon</strong>
-                <span>({{ number_format($monthlyDeliveredOrdersCount, 0, ',', '.') }} pesanan)</span>
+                <span><strong>{{ number_format($monthlyDeliveredGallons, 0, ',', '.') }} galon</strong> ({{ number_format($monthlyDeliveredOrdersCount, 0, ',', '.') }} pesanan)</span>
             </div>
+
             @if($selectedMonth > 0 && ! $cmHasCustomDate && ! empty($cmWeekDateRanges))
-                <div class="cm-weekly-pills">
-                    @foreach($cmWeekDateRanges as $wNum => $wInfo)
-                        @php
-                            $wGal = (int) ($cmWeeklyBreakdown[$wNum]['gallons'] ?? 0);
-                            $isActW = $cmSelectedWeek === (int) $wNum;
-                            $cmWQuery = array_merge(request()->query(), ['month' => $selectedMonth, 'year' => $selectedYear, 'week' => $isActW ? 0 : $wNum]);
-                            unset($cmWQuery['date_from'], $cmWQuery['date_to']);
-                        @endphp
-                        <a href="{{ route('admin.couriers.mobile', $cmWQuery) }}" class="cm-week-pill {{ $isActW ? 'active' : '' }}" title="{{ $wInfo['label'] }}">
-                            <span>{{ $wInfo['short'] }} ({{ $wInfo['compact'] ?? $wInfo['range'] }}):</span>
-                            <strong>{{ number_format($wGal, 0, ',', '.') }} gln</strong>
-                        </a>
-                    @endforeach
+                <div class="cm-weekly-wrap">
+                    <div class="cm-weekly-title">Rekap per Minggu (ketuk untuk filter):</div>
+                    <div class="cm-weekly-grid">
+                        @foreach($cmWeekDateRanges as $wNum => $wInfo)
+                            @php
+                                $wGal = (int) ($cmWeeklyBreakdown[$wNum]['gallons'] ?? 0);
+                                $isActW = $cmSelectedWeek === (int) $wNum;
+                                $cmWQuery = array_merge(request()->query(), ['month' => $selectedMonth, 'year' => $selectedYear, 'week' => $isActW ? 0 : $wNum]);
+                                unset($cmWQuery['date_from'], $cmWQuery['date_to']);
+                            @endphp
+                            <a href="{{ route('admin.couriers.mobile', $cmWQuery) }}" class="cm-week-card {{ $isActW ? 'active' : '' }}" title="{{ $wInfo['label'] }}">
+                                <div class="cm-week-card-top">
+                                    <span>Minggu {{ $wNum }}</span>
+                                    <span>{{ $wInfo['compact'] ?? $wInfo['range'] }}</span>
+                                </div>
+                                <div class="cm-week-card-val">{{ number_format($wGal, 0, ',', '.') }} galon</div>
+                            </a>
+                        @endforeach
+                    </div>
                 </div>
             @endif
         </div>
