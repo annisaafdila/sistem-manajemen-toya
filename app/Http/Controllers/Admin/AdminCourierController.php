@@ -62,9 +62,19 @@ class AdminCourierController extends Controller
             $selectedYear = (int) $now->year;
         }
 
-        // Jika belum ada filter bulan eksplisit dan bulan berjalan masih 0 antaran,
+        $dateRange = $this->normalizeDateRangeFilter(
+            $request->query('date_from'),
+            $request->query('date_to')
+        );
+        $hasCustomDateRange = $dateRange['active'];
+        $dateFrom = $dateRange['date_from'];
+        $dateTo = $dateRange['date_to'];
+        $dateFromCarbon = $dateRange['start'];
+        $dateToCarbon = $dateRange['end'];
+
+        // Jika belum ada filter bulan/tanggal eksplisit dan bulan berjalan masih 0 antaran,
         // arahkan otomatis ke bulan terbaru yang memiliki data pengantaran agar langsung tampil.
-        if (! $hasExplicitPeriod) {
+        if (! $hasExplicitPeriod && ! $hasCustomDateRange) {
             $currentMonthHasDeliveries = Order::query()
                 ->where('delivery_method', 'diantar')
                 ->where('status', '!=', 'dibatalkan')
@@ -84,33 +94,21 @@ class AdminCourierController extends Controller
                     $selectedMonth = (int) $latestCarbon->month;
                 }
             }
+        } elseif ($hasCustomDateRange && ! $hasExplicitPeriod && $dateFromCarbon) {
+            $selectedYear = (int) $dateFromCarbon->year;
+            $selectedMonth = (int) $dateFromCarbon->month;
         }
 
-        $selectedWeek = $selectedMonth === 0 ? 0 : (int) $request->query('week', 0);
-        if ($selectedWeek < 0 || $selectedWeek > 4) {
+        $calendarMonth = $selectedMonth > 0 ? $selectedMonth : (int) $now->month;
+        $weekDateRanges = $this->buildCalendarWeeksForMonth($selectedYear, $calendarMonth);
+        $maxWeeksInMonth = count($weekDateRanges);
+
+        $selectedWeek = ($selectedMonth === 0 || $hasCustomDateRange) ? 0 : (int) $request->query('week', 0);
+        if ($selectedWeek < 0 || $selectedWeek > $maxWeeksInMonth) {
             $selectedWeek = 0;
         }
 
-        $weekDateRanges = [
-            1 => ['label' => 'Minggu 1 (Tgl 1–7)', 'short' => 'M1', 'start' => 1, 'end' => 7],
-            2 => ['label' => 'Minggu 2 (Tgl 8–14)', 'short' => 'M2', 'start' => 8, 'end' => 14],
-            3 => ['label' => 'Minggu 3 (Tgl 15–21)', 'short' => 'M3', 'start' => 15, 'end' => 21],
-            4 => ['label' => 'Minggu 4 (Tgl 22–Akhir)', 'short' => 'M4', 'start' => 22, 'end' => 31],
-        ];
-        $resolveWeekBucket = static function (Carbon $date): int {
-            $day = (int) $date->day;
-            if ($day <= 7) {
-                return 1;
-            }
-            if ($day <= 14) {
-                return 2;
-            }
-            if ($day <= 21) {
-                return 3;
-            }
-
-            return 4;
-        };
+        $resolveWeekBucket = fn (Carbon $date): int => $this->resolveCalendarWeekBucket($date, $weekDateRanges);
 
         $couriersQuery = Courier::query();
         if ($search !== '') {
@@ -165,16 +163,33 @@ class AdminCourierController extends Controller
 
         $monthDeliveredQuery = Order::query()
             ->where('delivery_method', 'diantar')
-            ->where('status', '!=', 'dibatalkan')
-            ->whereYear('created_at', $selectedYear);
-        if ($selectedMonth > 0) {
-            $monthDeliveredQuery->whereMonth('created_at', $selectedMonth);
+            ->where('status', '!=', 'dibatalkan');
+        if ($hasCustomDateRange) {
+            if ($dateFromCarbon) {
+                $monthDeliveredQuery->where('created_at', '>=', $dateFromCarbon);
+            }
+            if ($dateToCarbon) {
+                $monthDeliveredQuery->where('created_at', '<=', $dateToCarbon);
+            }
+        } else {
+            $monthDeliveredQuery->whereYear('created_at', $selectedYear);
+            if ($selectedMonth > 0) {
+                $monthDeliveredQuery->whereMonth('created_at', $selectedMonth);
+            }
+            if ($selectedWeek > 0 && $selectedMonth > 0) {
+                $monthDeliveredQuery
+                    ->whereDay('created_at', '>=', $weekDateRanges[$selectedWeek]['start'])
+                    ->whereDay('created_at', '<=', $weekDateRanges[$selectedWeek]['end']);
+            }
         }
         $monthDeliveredGallons = (int) $monthDeliveredQuery->sum('quantity');
 
         $weekDeliveredGallons = 0;
         $weekKpiSubtitle = '7 hari terakhir';
-        if ($selectedWeek > 0 && $selectedMonth > 0) {
+        if ($hasCustomDateRange) {
+            $weekDeliveredGallons = $monthDeliveredGallons;
+            $weekKpiSubtitle = $dateRange['label'];
+        } elseif ($selectedWeek > 0 && $selectedMonth > 0) {
             $range = $weekDateRanges[$selectedWeek];
             $weekDeliveredGallons = (int) Order::query()
                 ->where('delivery_method', 'diantar')
@@ -186,45 +201,62 @@ class AdminCourierController extends Controller
                 ->sum('quantity');
             $weekKpiSubtitle = $range['label'].' '.(ChartFormatter::monthNames()[$selectedMonth] ?? '');
         } else {
-            $recent7DaysGallons = (int) Order::query()
-                ->where('delivery_method', 'diantar')
-                ->where('status', '!=', 'dibatalkan')
-                ->where('created_at', '>=', $oneWeekAgo)
-                ->sum('quantity');
+            $targetWeekMonth = $selectedMonth;
+            if ($targetWeekMonth === 0) {
+                $latestInYear = Order::query()
+                    ->where('delivery_method', 'diantar')
+                    ->where('status', '!=', 'dibatalkan')
+                    ->whereYear('created_at', $selectedYear)
+                    ->max('created_at');
+                $targetWeekMonth = $latestInYear ? (int) Carbon::parse($latestInYear)->month : 0;
+            }
 
-            if ($recent7DaysGallons > 0 && $selectedYear === (int) $now->year && ($selectedMonth === 0 || $selectedMonth === (int) $now->month)) {
-                $weekDeliveredGallons = $recent7DaysGallons;
-                $weekKpiSubtitle = '7 hari terakhir';
-            } else {
-                $targetWeekMonth = $selectedMonth;
-                if ($targetWeekMonth === 0) {
-                    $latestInYear = Order::query()
+            if ($targetWeekMonth > 0) {
+                $targetWeekRanges = $targetWeekMonth === $calendarMonth
+                    ? $weekDateRanges
+                    : $this->buildCalendarWeeksForMonth($selectedYear, $targetWeekMonth);
+
+                if ($selectedYear === (int) $now->year && $targetWeekMonth === (int) $now->month) {
+                    $curWeek = $this->resolveCalendarWeekBucket($now, $targetWeekRanges);
+                    $curRange = $targetWeekRanges[$curWeek];
+                    $curSum = (int) Order::query()
                         ->where('delivery_method', 'diantar')
                         ->where('status', '!=', 'dibatalkan')
                         ->whereYear('created_at', $selectedYear)
-                        ->max('created_at');
-                    $targetWeekMonth = $latestInYear ? (int) Carbon::parse($latestInYear)->month : 0;
+                        ->whereMonth('created_at', $targetWeekMonth)
+                        ->whereDay('created_at', '>=', $curRange['start'])
+                        ->whereDay('created_at', '<=', $curRange['end'])
+                        ->sum('quantity');
+                    if ($curSum > 0) {
+                        $weekDeliveredGallons = $curSum;
+                        $weekKpiSubtitle = $curRange['label'].' '.(ChartFormatter::monthNames()[$targetWeekMonth] ?? '');
+                    }
                 }
 
-                if ($targetWeekMonth > 0) {
+                if ($weekDeliveredGallons === 0) {
                     // Tampilkan minggu terakhir pada bulan terpilih yang memiliki pengantaran
-                    for ($w = 4; $w >= 1; $w--) {
+                    for ($w = count($targetWeekRanges); $w >= 1; $w--) {
                         $wSum = (int) Order::query()
                             ->where('delivery_method', 'diantar')
                             ->where('status', '!=', 'dibatalkan')
                             ->whereYear('created_at', $selectedYear)
                             ->whereMonth('created_at', $targetWeekMonth)
-                            ->whereDay('created_at', '>=', $weekDateRanges[$w]['start'])
-                            ->whereDay('created_at', '<=', $weekDateRanges[$w]['end'])
+                            ->whereDay('created_at', '>=', $targetWeekRanges[$w]['start'])
+                            ->whereDay('created_at', '<=', $targetWeekRanges[$w]['end'])
                             ->sum('quantity');
                         if ($wSum > 0) {
                             $weekDeliveredGallons = $wSum;
-                            $weekKpiSubtitle = $weekDateRanges[$w]['label'].' '.(ChartFormatter::monthNames()[$targetWeekMonth] ?? '');
+                            $weekKpiSubtitle = $targetWeekRanges[$w]['label'].' '.(ChartFormatter::monthNames()[$targetWeekMonth] ?? '');
                             break;
                         }
                     }
                 }
             }
+        }
+
+        $overallWeeklyBreakdown = [];
+        foreach ($weekDateRanges as $wNum => $wInfo) {
+            $overallWeeklyBreakdown[$wNum] = ['gallons' => 0, 'orders' => 0];
         }
 
         // Statistik per staff/pengantar
@@ -278,13 +310,27 @@ class AdminCourierController extends Controller
 
             foreach ($firstOrderByCustomer as $fInfo) {
                 $cAt = $fInfo['created_at'];
-                if ($cAt && $cAt->year === $selectedYear && ($selectedMonth === 0 || $cAt->month === $selectedMonth)) {
+                if (! $cAt) {
+                    continue;
+                }
+                if ($hasCustomDateRange) {
+                    if ((! $dateFromCarbon || $cAt->gte($dateFromCarbon)) && (! $dateToCarbon || $cAt->lte($dateToCarbon))) {
+                        $ck = $fInfo['courier_key'];
+                        $monthNewCustMap[$ck] = ($monthNewCustMap[$ck] ?? 0) + 1;
+                        $periodNewCustMap[$ck] = ($periodNewCustMap[$ck] ?? 0) + 1;
+                    }
+                } elseif ($cAt->year === $selectedYear && ($selectedMonth === 0 || $cAt->month === $selectedMonth)) {
                     $ck = $fInfo['courier_key'];
                     $monthNewCustMap[$ck] = ($monthNewCustMap[$ck] ?? 0) + 1;
                     if ($selectedWeek === 0 || $resolveWeekBucket($cAt) === $selectedWeek) {
                         $periodNewCustMap[$ck] = ($periodNewCustMap[$ck] ?? 0) + 1;
                     }
                 }
+            }
+
+            $emptyWeeklyTemplate = [];
+            foreach ($weekDateRanges as $wNum => $wInfo) {
+                $emptyWeeklyTemplate[$wNum] = ['gallons' => 0, 'orders' => 0];
             }
 
             foreach ($deliveryOrdersAll as $ord) {
@@ -316,12 +362,7 @@ class AdminCourierController extends Controller
                         'period_daily_wage' => 0,
                         'period_new_customer_fee' => 0,
                         'period_wage' => 0,
-                        'weekly_breakdown' => [
-                            1 => ['gallons' => 0, 'orders' => 0],
-                            2 => ['gallons' => 0, 'orders' => 0],
-                            3 => ['gallons' => 0, 'orders' => 0],
-                            4 => ['gallons' => 0, 'orders' => 0],
-                        ],
+                        'weekly_breakdown' => $emptyWeeklyTemplate,
                         'today_gallons' => 0,
                         'today_orders' => 0,
                         'today_cod_amount' => 0,
@@ -341,16 +382,33 @@ class AdminCourierController extends Controller
                     if ($ordCreated && $ordCreated->gte($oneWeekAgo)) {
                         $courierStatsMap[$key]['week_gallons'] += (int) $ord->quantity;
                     }
-                    if ($ordCreated && $ordCreated->year === $selectedYear && ($selectedMonth === 0 || $ordCreated->month === $selectedMonth)) {
+                    if ($hasCustomDateRange) {
+                        if ($ordCreated && (! $dateFromCarbon || $ordCreated->gte($dateFromCarbon)) && (! $dateToCarbon || $ordCreated->lte($dateToCarbon))) {
+                            $qty = (int) $ord->quantity;
+                            $courierStatsMap[$key]['month_gallons'] += $qty;
+                            $courierStatsMap[$key]['month_orders']++;
+                            $courierStatsMap[$key]['period_gallons'] += $qty;
+                            $courierStatsMap[$key]['period_orders']++;
+                            $monthWorkDaysMap[$key][$ordCreated->toDateString()] = true;
+                            $periodWorkDaysMap[$key][$ordCreated->toDateString()] = true;
+                        }
+                    } elseif ($ordCreated && $ordCreated->year === $selectedYear && ($selectedMonth === 0 || $ordCreated->month === $selectedMonth)) {
                         $wBucket = $resolveWeekBucket($ordCreated);
-                        $courierStatsMap[$key]['month_gallons'] += (int) $ord->quantity;
+                        $qty = (int) $ord->quantity;
+                        $courierStatsMap[$key]['month_gallons'] += $qty;
                         $courierStatsMap[$key]['month_orders']++;
-                        $courierStatsMap[$key]['weekly_breakdown'][$wBucket]['gallons'] += (int) $ord->quantity;
-                        $courierStatsMap[$key]['weekly_breakdown'][$wBucket]['orders']++;
+                        if (isset($courierStatsMap[$key]['weekly_breakdown'][$wBucket])) {
+                            $courierStatsMap[$key]['weekly_breakdown'][$wBucket]['gallons'] += $qty;
+                            $courierStatsMap[$key]['weekly_breakdown'][$wBucket]['orders']++;
+                        }
+                        if ($selectedMonth > 0 && isset($overallWeeklyBreakdown[$wBucket])) {
+                            $overallWeeklyBreakdown[$wBucket]['gallons'] += $qty;
+                            $overallWeeklyBreakdown[$wBucket]['orders']++;
+                        }
                         $monthWorkDaysMap[$key][$ordCreated->toDateString()] = true;
 
                         if ($selectedWeek === 0 || $wBucket === $selectedWeek) {
-                            $courierStatsMap[$key]['period_gallons'] += (int) $ord->quantity;
+                            $courierStatsMap[$key]['period_gallons'] += $qty;
                             $courierStatsMap[$key]['period_orders']++;
                             $periodWorkDaysMap[$key][$ordCreated->toDateString()] = true;
                         }
@@ -380,10 +438,19 @@ class AdminCourierController extends Controller
             // Gabungkan hari hadir dari presensi staff jika ada
             if (Schema::hasTable('staff_attendances') && Schema::hasColumn('staff_attendances', 'date')) {
                 $attQuery = StaffAttendance::query()
-                    ->whereYear('date', $selectedYear)
                     ->whereIn('status', ['hadir', 'terlambat']);
-                if ($selectedMonth > 0) {
-                    $attQuery->whereMonth('date', $selectedMonth);
+                if ($hasCustomDateRange) {
+                    if ($dateFromCarbon) {
+                        $attQuery->whereDate('date', '>=', $dateFromCarbon->toDateString());
+                    }
+                    if ($dateToCarbon) {
+                        $attQuery->whereDate('date', '<=', $dateToCarbon->toDateString());
+                    }
+                } else {
+                    $attQuery->whereYear('date', $selectedYear);
+                    if ($selectedMonth > 0) {
+                        $attQuery->whereMonth('date', $selectedMonth);
+                    }
                 }
                 $attRows = $attQuery->get();
                 foreach ($attRows as $att) {
@@ -392,7 +459,7 @@ class AdminCourierController extends Controller
                         $attDate = Carbon::parse($att->date);
                         $dStr = $attDate->toDateString();
                         $monthWorkDaysMap[$attKey][$dStr] = true;
-                        if ($selectedWeek === 0 || $resolveWeekBucket($attDate) === $selectedWeek) {
+                        if ($hasCustomDateRange || $selectedWeek === 0 || $resolveWeekBucket($attDate) === $selectedWeek) {
                             $periodWorkDaysMap[$attKey][$dStr] = true;
                         }
                     }
@@ -426,11 +493,13 @@ class AdminCourierController extends Controller
                 $courierStatsMap[$k]['period_new_customer_fee'] = $pNewCustFee;
                 $courierStatsMap[$k]['period_wage'] = $pGallonWage + $pDailyWage + $pNewCustFee;
 
-                if ($selectedWeek > 0) {
+                if ($hasCustomDateRange) {
+                    $courierStatsMap[$k]['week_gallons'] = $vals['month_gallons'];
+                } elseif ($selectedWeek > 0 && isset($vals['weekly_breakdown'][$selectedWeek])) {
                     $courierStatsMap[$k]['week_gallons'] = $vals['weekly_breakdown'][$selectedWeek]['gallons'];
                 } elseif ($vals['week_gallons'] === 0 && $vals['month_gallons'] > 0) {
-                    for ($w = 4; $w >= 1; $w--) {
-                        if ($vals['weekly_breakdown'][$w]['gallons'] > 0) {
+                    for ($w = $maxWeeksInMonth; $w >= 1; $w--) {
+                        if (($vals['weekly_breakdown'][$w]['gallons'] ?? 0) > 0) {
                             $courierStatsMap[$k]['week_gallons'] = $vals['weekly_breakdown'][$w]['gallons'];
                             break;
                         }
@@ -468,20 +537,30 @@ class AdminCourierController extends Controller
             ->limit(100)
             ->get();
 
-        // Rekap pengantaran & COD per kurir pada bulan/tahun/minggu terpilih
+        // Rekap pengantaran & COD per kurir pada bulan/tahun/minggu atau rentang tanggal terpilih
         $periodOrdersQuery = Order::with('customer')
             ->where('delivery_method', 'diantar')
-            ->where('status', '!=', 'dibatalkan')
-            ->whereYear('created_at', $selectedYear);
+            ->where('status', '!=', 'dibatalkan');
 
-        if ($selectedMonth > 0) {
-            $periodOrdersQuery->whereMonth('created_at', $selectedMonth);
-        }
+        if ($hasCustomDateRange) {
+            if ($dateFromCarbon) {
+                $periodOrdersQuery->where('created_at', '>=', $dateFromCarbon);
+            }
+            if ($dateToCarbon) {
+                $periodOrdersQuery->where('created_at', '<=', $dateToCarbon);
+            }
+        } else {
+            $periodOrdersQuery->whereYear('created_at', $selectedYear);
 
-        if ($selectedWeek > 0 && $selectedMonth > 0) {
-            $periodOrdersQuery
-                ->whereDay('created_at', '>=', $weekDateRanges[$selectedWeek]['start'])
-                ->whereDay('created_at', '<=', $weekDateRanges[$selectedWeek]['end']);
+            if ($selectedMonth > 0) {
+                $periodOrdersQuery->whereMonth('created_at', $selectedMonth);
+            }
+
+            if ($selectedWeek > 0 && $selectedMonth > 0) {
+                $periodOrdersQuery
+                    ->whereDay('created_at', '>=', $weekDateRanges[$selectedWeek]['start'])
+                    ->whereDay('created_at', '<=', $weekDateRanges[$selectedWeek]['end']);
+            }
         }
 
         $periodOrders = $periodOrdersQuery
@@ -572,6 +651,11 @@ class AdminCourierController extends Controller
             'selectedYear' => $selectedYear,
             'selectedWeek' => $selectedWeek,
             'weekDateRanges' => $weekDateRanges,
+            'overallWeeklyBreakdown' => $overallWeeklyBreakdown,
+            'dateFrom' => $dateFrom,
+            'dateTo' => $dateTo,
+            'hasCustomDateRange' => $hasCustomDateRange,
+            'dateRangeLabel' => $dateRange['label'],
             'monthOptions' => ChartFormatter::monthNames(),
             'availableYears' => ChartFormatter::availableYears($selectedYear),
         ]);
@@ -902,7 +986,17 @@ class AdminCourierController extends Controller
         $now = now();
         $todayStr = $now->toDateString();
 
-        $hasExplicitPeriod = $request->has('month') || $request->has('year');
+        $dateRange = $this->normalizeDateRangeFilter(
+            $request->query('date_from'),
+            $request->query('date_to')
+        );
+        $hasCustomDateRange = $dateRange['active'];
+        $dateFrom = $dateRange['date_from'];
+        $dateTo = $dateRange['date_to'];
+        $dateFromCarbon = $dateRange['start'];
+        $dateToCarbon = $dateRange['end'];
+
+        $hasExplicitPeriod = $request->has('month') || $request->has('year') || $request->has('week') || $hasCustomDateRange;
         $selectedMonth = (int) $request->query('month', $now->month);
         if ($selectedMonth < 0 || $selectedMonth > 12) {
             $selectedMonth = (int) $now->month;
@@ -911,11 +1005,28 @@ class AdminCourierController extends Controller
         if ($selectedYear < 2020 || $selectedYear > $now->year + 2) {
             $selectedYear = (int) $now->year;
         }
+        if ($hasCustomDateRange && ! $request->has('month') && ! $request->has('year') && $dateFromCarbon) {
+            $selectedYear = (int) $dateFromCarbon->year;
+            $selectedMonth = (int) $dateFromCarbon->month;
+        }
+
+        $weekDateRanges = $selectedMonth > 0 ? $this->buildCalendarWeeksForMonth($selectedYear, $selectedMonth) : [];
+        $selectedWeek = ($selectedMonth === 0 || $hasCustomDateRange) ? 0 : (int) $request->query('week', 0);
+        if ($selectedWeek < 0 || $selectedWeek > count($weekDateRanges)) {
+            $selectedWeek = 0;
+        }
+
         $monthOptions = ChartFormatter::monthNames();
         $availableYears = ChartFormatter::availableYears($selectedYear);
-        $periodLabel = $selectedMonth === 0
-            ? 'Tahun '.$selectedYear
-            : (($monthOptions[$selectedMonth] ?? '').' '.$selectedYear);
+        if ($hasCustomDateRange) {
+            $periodLabel = $dateRange['label'];
+        } elseif ($selectedMonth === 0) {
+            $periodLabel = 'Tahun '.$selectedYear;
+        } elseif ($selectedWeek > 0 && isset($weekDateRanges[$selectedWeek])) {
+            $periodLabel = $weekDateRanges[$selectedWeek]['short'].' ('.$weekDateRanges[$selectedWeek]['range'].') '.($monthOptions[$selectedMonth] ?? '').' '.$selectedYear;
+        } else {
+            $periodLabel = ($monthOptions[$selectedMonth] ?? '').' '.$selectedYear;
+        }
 
         $baseQuery = Order::query()
             ->where('delivery_method', 'diantar')
@@ -977,14 +1088,54 @@ class AdminCourierController extends Controller
             ->where('payment_status', '!=', 'lunas')
             ->sum('total');
 
+        $weeklyBreakdown = [];
+        foreach ($weekDateRanges as $wNum => $wInfo) {
+            $weeklyBreakdown[$wNum] = ['gallons' => 0, 'orders' => 0];
+        }
+
+        if ($selectedMonth > 0 && ! empty($weekDateRanges)) {
+            $weeklySourceQuery = (clone $baseQuery)
+                ->where('status', 'selesai')
+                ->whereYear('created_at', $selectedYear)
+                ->whereMonth('created_at', $selectedMonth);
+            if ($selectedCourier !== '' && $selectedCourier !== 'all') {
+                $weeklySourceQuery->where('courier_name', $selectedCourier);
+            }
+            $weeklySourceOrders = $weeklySourceQuery->get(['id', 'quantity', 'created_at']);
+            foreach ($weeklySourceOrders as $wOrd) {
+                if (! $wOrd->created_at) {
+                    continue;
+                }
+                $wBucket = $this->resolveCalendarWeekBucket(Carbon::parse($wOrd->created_at), $weekDateRanges);
+                if (isset($weeklyBreakdown[$wBucket])) {
+                    $weeklyBreakdown[$wBucket]['gallons'] += (int) $wOrd->quantity;
+                    $weeklyBreakdown[$wBucket]['orders']++;
+                }
+            }
+        }
+
         $monthlyDeliveredQuery = (clone $baseQuery)
-            ->where('status', 'selesai')
-            ->whereYear('created_at', $selectedYear);
+            ->where('status', 'selesai');
         if ($selectedCourier !== '' && $selectedCourier !== 'all') {
             $monthlyDeliveredQuery->where('courier_name', $selectedCourier);
         }
-        if ($selectedMonth > 0) {
-            $monthlyDeliveredQuery->whereMonth('created_at', $selectedMonth);
+        if ($hasCustomDateRange) {
+            if ($dateFromCarbon) {
+                $monthlyDeliveredQuery->where('created_at', '>=', $dateFromCarbon);
+            }
+            if ($dateToCarbon) {
+                $monthlyDeliveredQuery->where('created_at', '<=', $dateToCarbon);
+            }
+        } else {
+            $monthlyDeliveredQuery->whereYear('created_at', $selectedYear);
+            if ($selectedMonth > 0) {
+                $monthlyDeliveredQuery->whereMonth('created_at', $selectedMonth);
+            }
+            if ($selectedWeek > 0 && $selectedMonth > 0 && isset($weekDateRanges[$selectedWeek])) {
+                $monthlyDeliveredQuery
+                    ->whereDay('created_at', '>=', $weekDateRanges[$selectedWeek]['start'])
+                    ->whereDay('created_at', '<=', $weekDateRanges[$selectedWeek]['end']);
+            }
         }
         $monthlyDeliveredOrdersCount = (clone $monthlyDeliveredQuery)->count();
         $monthlyDeliveredGallons = (int) (clone $monthlyDeliveredQuery)->sum('quantity');
@@ -1014,10 +1165,22 @@ class AdminCourierController extends Controller
                         });
                 });
             }
-            if ($hasExplicitPeriod) {
+            if ($hasCustomDateRange) {
+                if ($dateFromCarbon) {
+                    $allTabQuery->where('created_at', '>=', $dateFromCarbon);
+                }
+                if ($dateToCarbon) {
+                    $allTabQuery->where('created_at', '<=', $dateToCarbon);
+                }
+            } elseif ($hasExplicitPeriod) {
                 $allTabQuery->whereYear('created_at', $selectedYear);
                 if ($selectedMonth > 0) {
                     $allTabQuery->whereMonth('created_at', $selectedMonth);
+                }
+                if ($selectedWeek > 0 && $selectedMonth > 0 && isset($weekDateRanges[$selectedWeek])) {
+                    $allTabQuery
+                        ->whereDay('created_at', '>=', $weekDateRanges[$selectedWeek]['start'])
+                        ->whereDay('created_at', '<=', $weekDateRanges[$selectedWeek]['end']);
                 }
             }
             $orders = $allTabQuery
@@ -1079,6 +1242,12 @@ class AdminCourierController extends Controller
             'courierPendingCounts' => $courierPendingCounts,
             'selectedMonth' => $selectedMonth,
             'selectedYear' => $selectedYear,
+            'selectedWeek' => $selectedWeek,
+            'weekDateRanges' => $weekDateRanges,
+            'weeklyBreakdown' => $weeklyBreakdown,
+            'dateFrom' => $dateFrom,
+            'dateTo' => $dateTo,
+            'hasCustomDateRange' => $hasCustomDateRange,
             'monthOptions' => $monthOptions,
             'availableYears' => $availableYears,
             'periodLabel' => $periodLabel,
@@ -1608,5 +1777,121 @@ class AdminCourierController extends Controller
             : 'https://wa.me/?text='.rawurlencode($msg);
 
         return redirect()->away($waUrl);
+    }
+
+    /**
+     * Membentuk daftar minggu kalender (Minggu–Sabtu) sesuai tanggal nyata di bulan terpilih.
+     *
+     * @return array<int, array{label: string, short: string, range: string, compact: string, start: int, end: int}>
+     */
+    private function buildCalendarWeeksForMonth(int $year, int $month): array
+    {
+        $firstDay = Carbon::create($year, $month, 1)->startOfDay();
+        $daysInMonth = (int) $firstDay->daysInMonth;
+        $weeks = [];
+        $weekNum = 1;
+        $startDay = 1;
+
+        while ($startDay <= $daysInMonth) {
+            $dayOfWeek = (int) Carbon::create($year, $month, $startDay)->dayOfWeek;
+            $endDay = min($daysInMonth, $startDay + (6 - $dayOfWeek));
+            $rangeText = $startDay === $endDay ? 'Tgl '.$startDay : 'Tgl '.$startDay.'–'.$endDay;
+            $compactText = $startDay === $endDay ? (string) $startDay : $startDay.'–'.$endDay;
+
+            $weeks[$weekNum] = [
+                'label' => 'Minggu '.$weekNum.' ('.$rangeText.')',
+                'short' => 'M'.$weekNum,
+                'range' => $rangeText,
+                'compact' => $compactText,
+                'start' => $startDay,
+                'end' => $endDay,
+            ];
+
+            $startDay = $endDay + 1;
+            $weekNum++;
+        }
+
+        return $weeks;
+    }
+
+    /**
+     * Menentukan indeks minggu kalender (1..N) untuk sebuah tanggal.
+     *
+     * @param  array<int, array{start: int, end: int}>  $weekDateRanges
+     */
+    private function resolveCalendarWeekBucket(Carbon $date, array $weekDateRanges): int
+    {
+        $day = (int) $date->day;
+        foreach ($weekDateRanges as $weekNum => $range) {
+            if ($day >= $range['start'] && $day <= $range['end']) {
+                return (int) $weekNum;
+            }
+        }
+
+        return (int) (array_key_last($weekDateRanges) ?? 1);
+    }
+
+    /**
+     * Menormalisasi input filter rentang tanggal (date_from & date_to).
+     *
+     * @return array{date_from: string, date_to: string, start: ?Carbon, end: ?Carbon, active: bool, label: string}
+     */
+    private function normalizeDateRangeFilter(mixed $rawFrom, mixed $rawTo): array
+    {
+        $parseDate = static function (mixed $val): ?Carbon {
+            $str = trim((string) $val);
+            if ($str === '' || ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $str)) {
+                return null;
+            }
+            try {
+                $dt = Carbon::createFromFormat('Y-m-d', $str);
+
+                return $dt ? $dt->startOfDay() : null;
+            } catch (\Throwable) {
+                return null;
+            }
+        };
+
+        $fromCarbon = $parseDate($rawFrom);
+        $toCarbon = $parseDate($rawTo);
+
+        if ($fromCarbon && $toCarbon && $fromCarbon->gt($toCarbon)) {
+            [$fromCarbon, $toCarbon] = [$toCarbon, $fromCarbon];
+        }
+
+        $active = $fromCarbon !== null || $toCarbon !== null;
+        $start = $fromCarbon ? $fromCarbon->copy()->startOfDay() : null;
+        $end = $toCarbon ? $toCarbon->copy()->endOfDay() : null;
+
+        $shortMonths = [
+            1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr',
+            5 => 'Mei', 6 => 'Jun', 7 => 'Jul', 8 => 'Agu',
+            9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des',
+        ];
+        $fmtDate = static function (Carbon $c) use ($shortMonths): string {
+            $mShort = $shortMonths[(int) $c->month] ?? $c->format('M');
+
+            return $c->day.' '.$mShort.' '.$c->year;
+        };
+
+        $label = '';
+        if ($fromCarbon && $toCarbon) {
+            $label = $fromCarbon->isSameDay($toCarbon)
+                ? $fmtDate($fromCarbon)
+                : $fmtDate($fromCarbon).' – '.$fmtDate($toCarbon);
+        } elseif ($fromCarbon) {
+            $label = 'Mulai '.$fmtDate($fromCarbon);
+        } elseif ($toCarbon) {
+            $label = 'S.d. '.$fmtDate($toCarbon);
+        }
+
+        return [
+            'date_from' => $fromCarbon ? $fromCarbon->toDateString() : '',
+            'date_to' => $toCarbon ? $toCarbon->toDateString() : '',
+            'start' => $start,
+            'end' => $end,
+            'active' => $active,
+            'label' => $label,
+        ];
     }
 }

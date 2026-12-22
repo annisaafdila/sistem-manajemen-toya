@@ -150,9 +150,135 @@
         color: #1e293b;
         cursor: pointer;
     }
-    .courier-period-inline select:focus {
+    .courier-period-inline select:focus,
+    .courier-period-inline input[type="date"]:focus {
         outline: none;
         border-color: #1d6fe8;
+    }
+    .courier-period-inline input[type="date"] {
+        height: 34px;
+        padding: 0 8px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        background: #ffffff;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 500;
+        color: #1e293b;
+    }
+    .courier-date-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        flex-wrap: wrap;
+    }
+    .courier-date-sep {
+        font-size: 11.5px;
+        color: #94a3b8;
+        font-weight: 600;
+    }
+    .courier-date-btn {
+        height: 34px;
+        padding: 0 12px;
+        border-radius: 8px;
+        border: 1px solid #1d6fe8;
+        background: #1d6fe8;
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .courier-date-btn:hover {
+        background: #1d4ed8;
+    }
+    .courier-date-reset {
+        display: inline-flex;
+        align-items: center;
+        height: 34px;
+        padding: 0 10px;
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .courier-date-reset:hover {
+        background: #f8fafc;
+        color: #0f172a;
+    }
+    .courier-weekly-strip {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        padding: 10px 16px;
+        background: #f8fafc;
+        border-bottom: 1px solid #eef2f6;
+    }
+    .courier-weekly-strip-title {
+        font-size: 12px;
+        font-weight: 600;
+        color: #475569;
+        margin-right: 4px;
+    }
+    .courier-week-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        font-size: 11.5px;
+        color: #334155;
+        text-decoration: none;
+        transition: all 0.15s ease;
+    }
+    .courier-week-chip:hover {
+        border-color: #93c5fd;
+        background: #eff6ff;
+    }
+    .courier-week-chip.active {
+        border-color: #1d6fe8;
+        background: #eff6ff;
+        color: #1d4ed8;
+        font-weight: 700;
+    }
+    .courier-week-chip strong {
+        color: #0f172a;
+        font-weight: 700;
+    }
+    .courier-week-chip.active strong {
+        color: #1d4ed8;
+    }
+    .courier-inline-weeks {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-top: 5px;
+    }
+    .courier-inline-week-tag {
+        display: inline-block;
+        padding: 1px 6px;
+        border-radius: 6px;
+        font-size: 10.5px;
+        background: #f1f5f9;
+        color: #475569;
+        border: 1px solid #e2e8f0;
+        white-space: nowrap;
+    }
+    .courier-inline-week-tag.active {
+        background: #eff6ff;
+        border-color: #93c5fd;
+        color: #1d4ed8;
+        font-weight: 700;
+    }
+    .courier-inline-week-tag.has-qty {
+        color: #0f172a;
+        font-weight: 600;
     }
     .courier-tab-pill {
         display: inline-flex;
@@ -463,6 +589,15 @@
             min-width: 0;
             font-size: 12px;
         }
+        .courier-date-group {
+            grid-column: 1 / -1;
+            width: 100%;
+        }
+        .courier-date-group input[type="date"] {
+            flex: 1 1 115px;
+            min-width: 0;
+            font-size: 11.5px;
+        }
         .courier-filter-bar {
             display: grid !important;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -667,17 +802,27 @@
 
 @php
     $selectedWeek = $selectedWeek ?? 0;
+    $hasCustomDateRange = $hasCustomDateRange ?? false;
+    $dateFrom = $dateFrom ?? '';
+    $dateTo = $dateTo ?? '';
+    $dateRangeLabel = $dateRangeLabel ?? '';
+    $overallWeeklyBreakdown = $overallWeeklyBreakdown ?? [];
     $weekDateRanges = $weekDateRanges ?? [
-        1 => ['label' => 'Minggu 1 (Tgl 1–7)', 'short' => 'M1'],
-        2 => ['label' => 'Minggu 2 (Tgl 8–14)', 'short' => 'M2'],
-        3 => ['label' => 'Minggu 3 (Tgl 15–21)', 'short' => 'M3'],
-        4 => ['label' => 'Minggu 4 (Tgl 22–Akhir)', 'short' => 'M4'],
+        1 => ['label' => 'Minggu 1 (Tgl 1–7)', 'short' => 'M1', 'range' => 'Tgl 1–7', 'compact' => '1–7'],
+        2 => ['label' => 'Minggu 2 (Tgl 8–14)', 'short' => 'M2', 'range' => 'Tgl 8–14', 'compact' => '8–14'],
+        3 => ['label' => 'Minggu 3 (Tgl 15–21)', 'short' => 'M3', 'range' => 'Tgl 15–21', 'compact' => '15–21'],
+        4 => ['label' => 'Minggu 4 (Tgl 22–Akhir)', 'short' => 'M4', 'range' => 'Tgl 22–Akhir', 'compact' => '22–Akhir'],
     ];
-    $periodHeadingLabel = $selectedMonth === 0
-        ? 'Semua Bulan — Tahun '.$selectedYear
-        : ($selectedWeek > 0
-            ? ($weekDateRanges[$selectedWeek]['label'] ?? ('Minggu '.$selectedWeek)).' — '.($monthOptions[$selectedMonth] ?? $selectedMonth).' '.$selectedYear
-            : ($monthOptions[$selectedMonth] ?? $selectedMonth).' '.$selectedYear);
+    $periodHeadingLabel = $hasCustomDateRange
+        ? ($dateRangeLabel ?: 'Rentang Tanggal')
+        : ($selectedMonth === 0
+            ? 'Semua Bulan — Tahun '.$selectedYear
+            : ($selectedWeek > 0
+                ? ($weekDateRanges[$selectedWeek]['label'] ?? ('Minggu '.$selectedWeek)).' — '.($monthOptions[$selectedMonth] ?? $selectedMonth).' '.$selectedYear
+                : ($monthOptions[$selectedMonth] ?? $selectedMonth).' '.$selectedYear));
+    $baseDateParams = $hasCustomDateRange
+        ? array_filter(['date_from' => $dateFrom, 'date_to' => $dateTo], fn ($v): bool => $v !== '')
+        : [];
 @endphp
 
 {{-- 4 Kartu Ringkasan --}}
@@ -704,29 +849,31 @@
             {{ number_format($weekDeliveredGallons ?? 0, 0, ',', '.') }}
             <span style="font-size:13px;font-weight:500;color:#64748b;">galon</span>
         </div>
-        <div style="font-size:11.5px;color:#64748b;margin-top:3px;">{{ $weekKpiSubtitle ?? '7 hari terakhir' }}</div>
+        <div style="font-size:11.5px;color:#64748b;margin-top:3px;">{{ $weekKpiSubtitle ?? 'Minggu berjalan' }}</div>
     </div>
 
     <div class="courier-kpi-card">
-        <div class="courier-kpi-label">{{ $selectedMonth === 0 ? 'Tahunan' : 'Bulanan' }}</div>
+        <div class="courier-kpi-label">{{ $hasCustomDateRange ? 'Rentang Tanggal' : ($selectedMonth === 0 ? 'Tahunan' : 'Bulanan') }}</div>
         <div class="courier-kpi-val" style="color:#16a34a;">
             {{ number_format($monthDeliveredGallons, 0, ',', '.') }}
             <span style="font-size:13px;font-weight:500;color:#64748b;">galon</span>
         </div>
-        <div style="font-size:11.5px;color:#64748b;margin-top:3px;">{{ $selectedMonth === 0 ? 'Tahun '.$selectedYear : ($monthOptions[$selectedMonth] ?? 'Bulan ini').' '.$selectedYear }}</div>
+        <div style="font-size:11.5px;color:#64748b;margin-top:3px;">
+            {{ $hasCustomDateRange ? ($dateRangeLabel ?: 'Tanggal dipilih') : ($selectedMonth === 0 ? 'Tahun '.$selectedYear : ($monthOptions[$selectedMonth] ?? 'Bulan ini').' '.$selectedYear) }}
+        </div>
     </div>
 </div>
 
 {{-- Tab Navigasi + Filter Periode Ringkas (1 Baris) --}}
 <div class="courier-toolbar-row">
     <div class="courier-tabs-row">
-        <a href="{{ route('admin.couriers.index', ['tab' => 'tim', 'month' => $selectedMonth, 'year' => $selectedYear]) }}"
+        <a href="{{ route('admin.couriers.index', array_merge(['tab' => 'tim', 'month' => $selectedMonth, 'year' => $selectedYear, 'week' => $selectedWeek], $baseDateParams)) }}"
            class="courier-tab-pill {{ $activeTab === 'tim' ? 'active' : '' }}">
             <span>Tim Pengantar</span>
             <span class="courier-tab-badge">{{ $totalStaffCount }}</span>
         </a>
 
-        <a href="{{ route('admin.couriers.index', ['tab' => 'tugas', 'month' => $selectedMonth, 'year' => $selectedYear]) }}"
+        <a href="{{ route('admin.couriers.index', array_merge(['tab' => 'tugas', 'month' => $selectedMonth, 'year' => $selectedYear], $baseDateParams)) }}"
            class="courier-tab-pill {{ $activeTab === 'tugas' ? 'active' : '' }}">
             <span>Antrean</span>
             @if($unassignedDeliveriesCount > 0)
@@ -736,12 +883,12 @@
             @endif
         </a>
 
-        <a href="{{ route('admin.couriers.index', ['tab' => 'upah', 'month' => $selectedMonth, 'year' => $selectedYear, 'week' => $selectedWeek]) }}"
+        <a href="{{ route('admin.couriers.index', array_merge(['tab' => 'upah', 'month' => $selectedMonth, 'year' => $selectedYear, 'week' => $selectedWeek], $baseDateParams)) }}"
            class="courier-tab-pill {{ $activeTab === 'upah' ? 'active' : '' }}">
             <span>Upah</span>
         </a>
 
-        <a href="{{ route('admin.couriers.index', ['tab' => 'rekap', 'month' => $selectedMonth, 'year' => $selectedYear]) }}"
+        <a href="{{ route('admin.couriers.index', array_merge(['tab' => 'rekap', 'month' => $selectedMonth, 'year' => $selectedYear, 'week' => $selectedWeek], $baseDateParams)) }}"
            class="courier-tab-pill {{ $activeTab === 'rekap' ? 'active' : '' }}">
             <span>Rekap &amp; COD</span>
         </a>
@@ -755,27 +902,37 @@
         @if(request('queue'))<input type="hidden" name="queue" value="{{ request('queue') }}">@endif
         @if(request('courier'))<input type="hidden" name="courier" value="{{ request('courier') }}">@endif
 
-        <select name="month" onchange="this.form.submit()" title="Pilih bulan">
+        <select name="month" onchange="var f=this.form;if(f.date_from)f.date_from.value='';if(f.date_to)f.date_to.value='';f.submit();" title="Pilih bulan">
             <option value="0" {{ $selectedMonth === 0 ? 'selected' : '' }}>Semua Bulan</option>
             @foreach($monthOptions as $mNum => $mName)
                 <option value="{{ $mNum }}" {{ $selectedMonth === (int) $mNum ? 'selected' : '' }}>{{ $mName }}</option>
             @endforeach
         </select>
 
-        <select name="year" onchange="this.form.submit()" title="Pilih tahun">
+        <select name="year" onchange="var f=this.form;if(f.date_from)f.date_from.value='';if(f.date_to)f.date_to.value='';f.submit();" title="Pilih tahun">
             @foreach($availableYears as $yNum)
                 <option value="{{ $yNum }}" {{ $selectedYear === (int) $yNum ? 'selected' : '' }}>{{ $yNum }}</option>
             @endforeach
         </select>
 
-        @if($selectedMonth > 0)
-            <select name="week" onchange="this.form.submit()" title="Pilih minggu">
+        @if($selectedMonth > 0 && ! $hasCustomDateRange)
+            <select name="week" onchange="var f=this.form;if(f.date_from)f.date_from.value='';if(f.date_to)f.date_to.value='';f.submit();" title="Pilih minggu">
                 <option value="0" {{ $selectedWeek === 0 ? 'selected' : '' }}>Semua Minggu</option>
                 @foreach($weekDateRanges as $wNum => $wInfo)
                     <option value="{{ $wNum }}" {{ $selectedWeek === (int) $wNum ? 'selected' : '' }}>{{ $wInfo['label'] }}</option>
                 @endforeach
             </select>
         @endif
+
+        <div class="courier-date-group" title="Cari pengiriman berdasarkan rentang tanggal">
+            <input type="date" name="date_from" value="{{ $dateFrom }}" aria-label="Dari tanggal">
+            <span class="courier-date-sep">–</span>
+            <input type="date" name="date_to" value="{{ $dateTo }}" aria-label="Sampai tanggal">
+            <button type="submit" class="courier-date-btn">Cari Tgl</button>
+            @if($hasCustomDateRange)
+                <a href="{{ route('admin.couriers.index', ['tab' => $activeTab, 'month' => $selectedMonth, 'year' => $selectedYear]) }}" class="courier-date-reset">Reset Tgl</a>
+            @endif
+        </div>
     </form>
 </div>
 
@@ -787,6 +944,10 @@
             <input type="hidden" name="month" value="{{ $selectedMonth }}">
             <input type="hidden" name="year" value="{{ $selectedYear }}">
             @if($selectedWeek > 0)<input type="hidden" name="week" value="{{ $selectedWeek }}">@endif
+            @if($hasCustomDateRange)
+                @if($dateFrom)<input type="hidden" name="date_from" value="{{ $dateFrom }}">@endif
+                @if($dateTo)<input type="hidden" name="date_to" value="{{ $dateTo }}">@endif
+            @endif
 
             <input type="text"
                    name="q"
@@ -815,6 +976,33 @@
             @endif
         </form>
 
+        @if($hasCustomDateRange)
+            <div class="courier-weekly-strip">
+                <span class="courier-weekly-strip-title">Pencarian Tanggal: {{ $dateRangeLabel }}</span>
+                <span class="courier-week-chip active">Total: <strong>{{ number_format($monthDeliveredGallons, 0, ',', '.') }} galon</strong></span>
+            </div>
+        @elseif($selectedMonth > 0)
+            <div class="courier-weekly-strip">
+                <span class="courier-weekly-strip-title">Kirim per Minggu ({{ $monthOptions[$selectedMonth] ?? '' }} {{ $selectedYear }}):</span>
+                @foreach($weekDateRanges as $wNum => $wInfo)
+                    @php
+                        $oWeekGal = $overallWeeklyBreakdown[$wNum]['gallons'] ?? 0;
+                        $isActWeek = $selectedWeek === (int) $wNum;
+                        $wFilterUrl = route('admin.couriers.index', [
+                            'tab' => 'tim',
+                            'month' => $selectedMonth,
+                            'year' => $selectedYear,
+                            'week' => $isActWeek ? 0 : $wNum,
+                        ]);
+                    @endphp
+                    <a href="{{ $wFilterUrl }}" class="courier-week-chip {{ $isActWeek ? 'active' : '' }}" title="{{ $wInfo['label'] }}">
+                        <span>{{ $wInfo['short'] }} ({{ $wInfo['compact'] ?? $wInfo['range'] }}):</span>
+                        <strong>{{ number_format($oWeekGal, 0, ',', '.') }} gln</strong>
+                    </a>
+                @endforeach
+            </div>
+        @endif
+
         <div class="table-responsive">
             <table class="courier-table courier-table-tim">
                 <thead>
@@ -823,7 +1011,7 @@
                         <th>Pengantar</th>
                         <th>Wilayah &amp; Peran</th>
                         <th>Hari Ini</th>
-                        <th>Diantar ({{ $selectedMonth === 0 ? $selectedYear : ($monthOptions[$selectedMonth] ?? 'Bulan').' '.$selectedYear }})</th>
+                        <th>Diantar ({{ $periodHeadingLabel }})</th>
                         <th style="text-align:right;">Tindakan</th>
                     </tr>
                 </thead>
@@ -886,12 +1074,27 @@
                                 @endif
                             </td>
                             <td>
+                                @php
+                                    $dispGallons = ($hasCustomDateRange || $selectedWeek > 0) ? ($stats['period_gallons'] ?? 0) : ($stats['month_gallons'] ?? 0);
+                                    $dispOrders = ($hasCustomDateRange || $selectedWeek > 0) ? ($stats['period_orders'] ?? 0) : ($stats['month_orders'] ?? 0);
+                                    $cWeekly = $stats['weekly_breakdown'] ?? [];
+                                @endphp
                                 <div style="font-size:14px;font-weight:700;color:#16a34a;line-height:1.25;">
-                                    {{ number_format($stats['month_gallons'] ?? 0, 0, ',', '.') }} <span style="font-size:12px;font-weight:500;color:#475569;">galon</span>
+                                    {{ number_format($dispGallons, 0, ',', '.') }} <span style="font-size:12px;font-weight:500;color:#475569;">galon</span>
                                 </div>
                                 <div style="font-size:11.5px;color:#64748b;margin-top:2px;">
-                                    {{ number_format($stats['month_orders'] ?? 0, 0, ',', '.') }} pesanan
+                                    {{ number_format($dispOrders, 0, ',', '.') }} pesanan
                                 </div>
+                                @if($selectedMonth > 0 && ! $hasCustomDateRange)
+                                    <div class="courier-inline-weeks">
+                                        @foreach($weekDateRanges as $wNum => $wInfo)
+                                            @php $wQty = (int) ($cWeekly[$wNum]['gallons'] ?? 0); @endphp
+                                            <span class="courier-inline-week-tag {{ $selectedWeek === (int) $wNum ? 'active' : ($wQty > 0 ? 'has-qty' : '') }}" title="{{ $wInfo['label'] }}">
+                                                {{ $wInfo['short'] }} ({{ $wInfo['compact'] ?? $wInfo['range'] }}): {{ number_format($wQty, 0, ',', '.') }}
+                                            </span>
+                                        @endforeach
+                                    </div>
+                                @endif
                             </td>
                             <td style="text-align:right;">
                                 <div class="courier-actions-desktop" style="display:inline-flex;align-items:center;gap:6px;justify-content:flex-end;">
@@ -1008,6 +1211,19 @@
                                             <div style="font-size:11px;color:#b45309;font-weight:600;">COD: Rp {{ number_format($stats['today_cod_amount'], 0, ',', '.') }}</div>
                                         @endif
                                     </div>
+                                    @if($selectedMonth > 0 && ! $hasCustomDateRange)
+                                        <div style="grid-column:1 / -1;">
+                                            <div class="courier-mob-detail-lbl">Kirim per Minggu ({{ $monthOptions[$selectedMonth] ?? '' }})</div>
+                                            <div class="courier-inline-weeks">
+                                                @foreach($weekDateRanges as $wNum => $wInfo)
+                                                    @php $wQty = (int) (($stats['weekly_breakdown'] ?? [])[$wNum]['gallons'] ?? 0); @endphp
+                                                    <span class="courier-inline-week-tag {{ $selectedWeek === (int) $wNum ? 'active' : ($wQty > 0 ? 'has-qty' : '') }}">
+                                                        {{ $wInfo['short'] }} ({{ $wInfo['compact'] ?? $wInfo['range'] }}): {{ number_format($wQty, 0, ',', '.') }} gln
+                                                    </span>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    @endif
                                     @if($c->notes)
                                         <div style="grid-column:1 / -1;">
                                             <div class="courier-mob-detail-lbl">Catatan</div>
@@ -1331,15 +1547,10 @@
                     $pNewCustFee = $cstat['period_new_customer_fee'] ?? ($pNewCust * ($newCustomerFeeRate ?? 2000));
                     $pWage = $cstat['period_wage'] ?? ($pGalWage + $pDayWage + $pNewCustFee);
                     $allTimeGal = $cstat['completed_gallons'] ?? 0;
-                    $weeklyBreakdown = $cstat['weekly_breakdown'] ?? [
-                        1 => ['gallons' => 0, 'orders' => 0],
-                        2 => ['gallons' => 0, 'orders' => 0],
-                        3 => ['gallons' => 0, 'orders' => 0],
-                        4 => ['gallons' => 0, 'orders' => 0],
-                    ];
+                    $weeklyBreakdown = $cstat['weekly_breakdown'] ?? [];
                     $inProg = $cstat['in_progress_orders'] ?? 0;
                     $savedPay = $savedPayrolls[$ckey] ?? null;
-                    $displayWage = ($selectedWeek === 0 && $savedPay) ? $savedPay->net_wage : $pWage;
+                    $displayWage = ($selectedWeek === 0 && ! $hasCustomDateRange && $savedPay) ? $savedPay->net_wage : $pWage;
                 @endphp
 
                 <div style="border:1px solid #e2e8f0;border-radius:12px;background:#ffffff;padding:18px 20px;">
@@ -1360,7 +1571,7 @@
 
                             <div style="padding:12px 14px;background:#f8fafc;border:1px solid #eef2f6;border-radius:10px;margin-bottom:10px;">
                                 <div style="font-size:11.5px;color:#64748b;margin-bottom:2px;">
-                                    {{ $selectedMonth === 0 ? 'Semua Bulan — Tahun '.$selectedYear : ($selectedWeek > 0 ? ($weekDateRanges[$selectedWeek]['label'] ?? 'Minggu '.$selectedWeek) : ($monthOptions[$selectedMonth] ?? $selectedMonth).' '.$selectedYear) }}
+                                    {{ $periodHeadingLabel }}
                                 </div>
                                 <div style="font-size:26px;font-weight:800;color:#0f172a;line-height:1.15;">
                                     {{ number_format($pGal, 0, ',', '.') }} <span style="font-size:13.5px;font-weight:600;color:#64748b;">galon</span>
@@ -1376,11 +1587,11 @@
                                 </div>
                             </div>
 
-                            @if($selectedMonth > 0)
+                            @if($selectedMonth > 0 && ! $hasCustomDateRange)
                                 <div style="font-size:11px;font-weight:600;color:#64748b;margin-bottom:6px;">
                                     Rincian per minggu (klik untuk filter):
                                 </div>
-                                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
+                                <div style="display:grid;grid-template-columns:repeat({{ max(4, count($weekDateRanges)) }},minmax(0,1fr));gap:8px;">
                                     @foreach($weekDateRanges as $wNum => $wInfo)
                                         @php
                                             $wGal = $weeklyBreakdown[$wNum]['gallons'] ?? 0;
@@ -1396,6 +1607,7 @@
                                            style="display:block;text-decoration:none;text-align:center;padding:8px 6px;border-radius:8px;border:1px solid {{ $isActiveWeek ? '#1d6fe8' : '#e2e8f0' }};background:{{ $isActiveWeek ? '#eff6ff' : '#ffffff' }};"
                                            title="{{ $wInfo['label'] }}: {{ number_format($wGal, 0, ',', '.') }} galon">
                                             <div style="font-size:11px;font-weight:600;color:{{ $isActiveWeek ? '#1d6fe8' : '#64748b' }};">{{ $wInfo['short'] }}</div>
+                                            <div style="font-size:10px;color:#94a3b8;">{{ $wInfo['compact'] ?? $wInfo['range'] }}</div>
                                             <div style="font-size:15px;font-weight:800;color:{{ $isActiveWeek ? '#1d4ed8' : '#0f172a' }};margin-top:2px;">{{ number_format($wGal, 0, ',', '.') }}</div>
                                         </a>
                                     @endforeach
@@ -1408,7 +1620,7 @@
                             <div>
                                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
                                     <span style="font-size:13px;font-weight:700;color:#0f172a;">Rincian Upah</span>
-                                    @if($savedPay && $selectedWeek === 0)
+                                    @if($savedPay && $selectedWeek === 0 && ! $hasCustomDateRange)
                                         <span style="font-size:11px;font-weight:700;color:#15803d;background:#ecfdf5;border:1px solid #bbf7d0;padding:2px 8px;border-radius:999px;">
                                             Slip Tersimpan
                                         </span>
@@ -1429,7 +1641,7 @@
                                         <strong style="color:#0f172a;">Rp {{ number_format($pNewCustFee, 0, ',', '.') }}</strong>
                                     </div>
                                     <div style="display:flex;justify-content:space-between;gap:12px;padding-top:10px;margin-top:4px;border-top:1px dashed #cbd5e1;font-size:15px;font-weight:800;color:#1d4ed8;">
-                                        <span>{{ ($savedPay && $selectedWeek === 0) ? 'Upah Bersih (Slip)' : 'Total Upah' }}</span>
+                                        <span>{{ ($savedPay && $selectedWeek === 0 && ! $hasCustomDateRange) ? 'Upah Bersih (Slip)' : 'Total Upah' }}</span>
                                         <span>Rp {{ number_format($displayWage, 0, ',', '.') }}</span>
                                     </div>
                                 </div>
@@ -1479,6 +1691,28 @@
             </div>
         </div>
 
+        @if($selectedMonth > 0 && ! $hasCustomDateRange)
+            <div class="courier-weekly-strip">
+                <span class="courier-weekly-strip-title">Kirim per Minggu:</span>
+                @foreach($weekDateRanges as $wNum => $wInfo)
+                    @php
+                        $oWeekGal = $overallWeeklyBreakdown[$wNum]['gallons'] ?? 0;
+                        $isActWeek = $selectedWeek === (int) $wNum;
+                        $wFilterUrl = route('admin.couriers.index', [
+                            'tab' => 'rekap',
+                            'month' => $selectedMonth,
+                            'year' => $selectedYear,
+                            'week' => $isActWeek ? 0 : $wNum,
+                        ]);
+                    @endphp
+                    <a href="{{ $wFilterUrl }}" class="courier-week-chip {{ $isActWeek ? 'active' : '' }}" title="{{ $wInfo['label'] }}">
+                        <span>{{ $wInfo['short'] }} ({{ $wInfo['compact'] ?? $wInfo['range'] }}):</span>
+                        <strong>{{ number_format($oWeekGal, 0, ',', '.') }} gln</strong>
+                    </a>
+                @endforeach
+            </div>
+        @endif
+
         <div class="table-responsive">
             <table class="courier-table courier-table-rekap">
                 <thead>
@@ -1503,7 +1737,7 @@
                             $rcpStats = $courierStatsMap[$rcpKey] ?? [];
                             $rcpDays = $rcpStats['period_working_days'] ?? ($rcpStats['month_working_days'] ?? 0);
                             $rcpNewCust = $rcpStats['period_new_customers'] ?? ($rcpStats['month_new_customers'] ?? 0);
-                            $rcpWage = ($selectedWeek === 0 && $rcpSaved)
+                            $rcpWage = ($selectedWeek === 0 && ! $hasCustomDateRange && $rcpSaved)
                                 ? $rcpSaved->net_wage
                                 : ($rcpStats['period_wage'] ?? ($rcp['total_gallons'] * $wageRate));
                         @endphp

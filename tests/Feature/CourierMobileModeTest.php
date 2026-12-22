@@ -367,4 +367,131 @@ class CourierMobileModeTest extends TestCase
         $novEkoView->assertSee('Pelanggan Nov Eko');
         $novEkoView->assertDontSee('Pelanggan Nov Abcd');
     }
+
+    public function test_courier_admin_uses_calendar_weeks_for_december_2026_and_supports_date_search(): void
+    {
+        $admin = $this->createUser('admin');
+
+        Courier::create([
+            'name' => 'Eko',
+            'role_title' => 'Pengantar',
+            'is_active' => true,
+        ]);
+
+        Courier::create([
+            'name' => 'Abcd',
+            'role_title' => 'Pengantar',
+            'is_active' => true,
+        ]);
+
+        // Desember 2026: M1 = Tgl 1-5, M2 = Tgl 6-12, ..., M5 = Tgl 27-31
+        $oM1 = Order::create([
+            'order_number' => 'TY-20261205-EKO',
+            'customer_name' => 'Pelanggan M1',
+            'customer_phone' => '628111111101',
+            'address' => 'Jl. M1 No. 5',
+            'delivery_method' => 'diantar',
+            'courier_name' => 'Eko',
+            'status' => 'selesai',
+            'payment_method' => 'tunai',
+            'payment_status' => 'lunas',
+            'product_type' => 'isi_ulang',
+            'qty_isi_ulang' => 3,
+            'qty_galon_baru' => 0,
+            'quantity' => 3,
+            'unit_price' => 8000,
+            'shipping_cost' => 0,
+            'total' => 24000,
+        ]);
+        Order::where('id', $oM1->id)->update(['created_at' => '2026-12-05 09:00:00']);
+
+        $oM2 = Order::create([
+            'order_number' => 'TY-20261206-EKO',
+            'customer_name' => 'Pelanggan M2',
+            'customer_phone' => '628111111102',
+            'address' => 'Jl. M2 No. 6',
+            'delivery_method' => 'diantar',
+            'courier_name' => 'Eko',
+            'status' => 'selesai',
+            'payment_method' => 'tunai',
+            'payment_status' => 'lunas',
+            'product_type' => 'isi_ulang',
+            'qty_isi_ulang' => 5,
+            'qty_galon_baru' => 0,
+            'quantity' => 5,
+            'unit_price' => 8000,
+            'shipping_cost' => 0,
+            'total' => 40000,
+        ]);
+        Order::where('id', $oM2->id)->update(['created_at' => '2026-12-06 09:00:00']);
+
+        $oM5 = Order::create([
+            'order_number' => 'TY-20261231-ABCD',
+            'customer_name' => 'Pelanggan M5',
+            'customer_phone' => '628222222205',
+            'address' => 'Jl. M5 No. 31',
+            'delivery_method' => 'diantar',
+            'courier_name' => 'Abcd',
+            'status' => 'selesai',
+            'payment_method' => 'tunai',
+            'payment_status' => 'lunas',
+            'product_type' => 'isi_ulang',
+            'qty_isi_ulang' => 7,
+            'qty_galon_baru' => 0,
+            'quantity' => 7,
+            'unit_price' => 8000,
+            'shipping_cost' => 0,
+            'total' => 56000,
+        ]);
+        Order::where('id', $oM5->id)->update(['created_at' => '2026-12-31 09:00:00']);
+
+        $timResponse = $this->actingAs($admin)->get(route('admin.couriers.index', [
+            'tab' => 'tim',
+            'month' => 12,
+            'year' => 2026,
+        ]));
+        $timResponse->assertOk();
+        $timResponse->assertSee('Minggu 1 (Tgl 1–5)');
+        $timResponse->assertSee('Minggu 2 (Tgl 6–12)');
+        $timResponse->assertSee('Minggu 5 (Tgl 27–31)');
+        $timResponse->assertSee('M1 (1–5):');
+        $timResponse->assertSee('M2 (6–12):');
+        $timResponse->assertSee('M5 (27–31):');
+        $timResponse->assertSee('M1 (1–5): 3');
+        $timResponse->assertSee('M2 (6–12): 5');
+        $timResponse->assertSee('M5 (27–31): 7');
+
+        // Filter Minggu 2 (Tgl 6-12 Des 2026) -> hanya order tgl 6 (5 galon), tidak termasuk tgl 5
+        $week2Response = $this->actingAs($admin)->get(route('admin.couriers.index', [
+            'tab' => 'rekap',
+            'month' => 12,
+            'year' => 2026,
+            'week' => 2,
+        ]));
+        $week2Response->assertOk();
+        $week2Response->assertSee('5 galon');
+
+        // Pencarian rentang tanggal 2026-12-06 s.d. 2026-12-31 -> 5 + 7 = 12 galon (tidak termasuk tgl 5)
+        $dateSearchAdmin = $this->actingAs($admin)->get(route('admin.couriers.index', [
+            'tab' => 'tim',
+            'date_from' => '2026-12-06',
+            'date_to' => '2026-12-31',
+        ]));
+        $dateSearchAdmin->assertOk();
+        $dateSearchAdmin->assertSee('6 Des 2026 – 31 Des 2026');
+        $dateSearchAdmin->assertSee('12 galon');
+
+        // Pencarian rentang tanggal di Mode Kurir HP
+        $dateSearchMobile = $this->actingAs($admin)->get(route('admin.couriers.mobile', [
+            'courier' => 'Eko',
+            'tab' => 'selesai',
+            'date_from' => '2026-12-01',
+            'date_to' => '2026-12-05',
+        ]));
+        $dateSearchMobile->assertOk();
+        $dateSearchMobile->assertSee('1 Des 2026 – 5 Des 2026');
+        $dateSearchMobile->assertSee('3 galon');
+        $dateSearchMobile->assertSee('Pelanggan M1');
+        $dateSearchMobile->assertDontSee('Pelanggan M2');
+    }
 }
