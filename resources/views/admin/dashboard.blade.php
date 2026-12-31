@@ -638,9 +638,22 @@
 
 {{-- Baris 1: 4 Kartu KPI Minimalis (Pemasukan, Pengeluaran, Galon terjual, Pelanggan aktif) --}}
 <div class="dash-kpi-grid">
-    <div class="dash-kpi-card" title="Total penjualan {{ $periodLabel }}: Rp {{ number_format($yearlyRevenue, 0, ',', '.') }}">
+    <div class="dash-kpi-card" title="Uang masuk lunas + pemasukan lain {{ $periodLabel }}: Rp {{ number_format($yearlyRevenue, 0, ',', '.') }}">
         <div class="dash-kpi-label">Pemasukan</div>
         <div class="dash-kpi-value">Rp {{ number_format($yearlyRevenue, 0, ',', '.') }}</div>
+        @if(($yearlyPiutang ?? 0) > 0 || ($yearlyOtherIncome ?? 0) > 0)
+            <div style="font-size:11px;color:#64748b;margin-top:4px;line-height:1.35;">
+                @if(($yearlyPiutang ?? 0) > 0)
+                    Piutang: Rp {{ number_format($yearlyPiutang, 0, ',', '.') }}
+                @endif
+                @if(($yearlyPiutang ?? 0) > 0 && ($yearlyOtherIncome ?? 0) > 0)
+                    &middot;
+                @endif
+                @if(($yearlyOtherIncome ?? 0) > 0)
+                    Lain: Rp {{ number_format($yearlyOtherIncome, 0, ',', '.') }}
+                @endif
+            </div>
+        @endif
     </div>
 
     <div class="dash-kpi-card" title="Total pengeluaran operasional {{ $periodLabel }}: Rp {{ number_format($yearlyExpenses, 0, ',', '.') }}">

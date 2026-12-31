@@ -192,11 +192,7 @@ class AdminFinanceReportController extends Controller
         ];
 
         foreach ($validOrdersCollection as $ord) {
-            if ($ord->payment_status === 'lunas' || $ord->status === 'selesai') {
-                $realizedRevenue += (int) $ord->total;
-            } elseif ($ord->payment_status === 'sebagian') {
-                $realizedRevenue += $ord->effectivePaidAmount();
-            }
+            $realizedRevenue += $ord->effectivePaidAmount();
 
             $srcKey = $ord->orderSourceKey();
             $salesBySource[$srcKey]['orders']++;

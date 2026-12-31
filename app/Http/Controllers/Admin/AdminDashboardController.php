@@ -7,6 +7,7 @@ use App\Models\ActivityLog;
 use App\Models\Customer;
 use App\Models\Expense;
 use App\Models\GallonLoan;
+use App\Models\Income;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderStatusHistory;
@@ -69,8 +70,9 @@ class AdminDashboardController extends Controller
                 'created_at',
             ]);
 
-        $yearlyRevenue = 0;
-        $yearlyRealized = 0;
+        $yearlyOrderTotal = 0;
+        $yearlyOrderPaid = 0;
+        $yearlyPiutang = 0;
         $yearlyGallons = 0;
 
         $monthNames = [
@@ -98,15 +100,15 @@ class AdminDashboardController extends Controller
             $m = $ord->created_at ? (int) $ord->created_at->month : (int) now()->month;
             $matchesSelectedPeriod = $selectedMonth === null || $m === $selectedMonth;
 
-            if ($matchesSelectedPeriod) {
-                $yearlyRevenue += (int) $ord->total;
-                $yearlyGallons += $qty;
+            $orderTotal = (int) $ord->total;
+            $orderReceivable = (int) $ord->remainingReceivable();
+            $orderPaid = max(0, $orderTotal - $orderReceivable);
 
-                if ($ord->payment_status === 'lunas' || $ord->status === 'selesai') {
-                    $yearlyRealized += (int) $ord->total;
-                } elseif ($ord->payment_status === 'sebagian') {
-                    $yearlyRealized += $ord->effectivePaidAmount();
-                }
+            if ($matchesSelectedPeriod) {
+                $yearlyOrderTotal += $orderTotal;
+                $yearlyOrderPaid += $orderPaid;
+                $yearlyPiutang += $orderReceivable;
+                $yearlyGallons += $qty;
 
                 $phone = trim((string) $ord->customer_phone);
                 if (! empty($ord->customer_id)) {
@@ -119,11 +121,37 @@ class AdminDashboardController extends Controller
             }
 
             if (isset($monthlySeries[$m])) {
-                $monthlySeries[$m]['income'] += (int) $ord->total;
+                $monthlySeries[$m]['income'] += $orderPaid;
                 $monthlySeries[$m]['gallons'] += $qty;
                 $monthlySeries[$m]['orders']++;
             }
         }
+
+        // Pemasukan lain non-galon (tabel incomes) disinkronkan dengan Laporan Keuangan
+        $yearlyOtherIncome = 0;
+        try {
+            if (Schema::hasTable('incomes')) {
+                $incomeRows = Income::query()
+                    ->whereYear('income_date', $selectedYear)
+                    ->get(['amount', 'income_date']);
+
+                foreach ($incomeRows as $inc) {
+                    $amt = (int) $inc->amount;
+                    $m = $inc->income_date ? (int) $inc->income_date->month : (int) now()->month;
+                    if ($selectedMonth === null || $m === $selectedMonth) {
+                        $yearlyOtherIncome += $amt;
+                    }
+                    if (isset($monthlySeries[$m])) {
+                        $monthlySeries[$m]['income'] += $amt;
+                    }
+                }
+            }
+        } catch (\Throwable) {
+        }
+
+        $yearlyRealized = $yearlyOrderPaid + $yearlyOtherIncome;
+        $yearlyRevenue = $yearlyRealized;
+        $yearlySalesTotal = $yearlyOrderTotal + $yearlyOtherIncome;
 
         // Pengeluaran tahun berjalan (dan bulan terpilih bila ada)
         $yearlyExpenses = 0;
@@ -249,6 +277,10 @@ class AdminDashboardController extends Controller
             'monthOptions' => $monthOptions,
             'yearlyRevenue' => $yearlyRevenue,
             'yearlyRealized' => $yearlyRealized,
+            'yearlySalesTotal' => $yearlySalesTotal,
+            'yearlyPiutang' => $yearlyPiutang,
+            'yearlyOtherIncome' => $yearlyOtherIncome,
+            'pureOrderRevenue' => $yearlyOrderPaid,
             'compactRevenue' => $this->formatCompactRupiah($yearlyRevenue),
             'yearlyExpenses' => $yearlyExpenses,
             'compactExpenses' => $this->formatCompactRupiah($yearlyExpenses),
