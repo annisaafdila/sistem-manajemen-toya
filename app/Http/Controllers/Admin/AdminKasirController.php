@@ -499,8 +499,12 @@ class AdminKasirController extends Controller
             }
 
             $settings = Setting::getAllMerged();
-            $depotAddress = $settings['receipt_address'] ?? $settings['depot_address'] ?? 'Jl. Wayu, Tritih, Cilacap';
-            $storePhone = $settings['receipt_phone'] ?? $settings['admin_wa'] ?? '0812-0000-0000';
+            $depotAddress = trim((string) ($settings['receipt_address'] ?? ''))
+                ?: (trim((string) ($settings['depot_address'] ?? '')) ?: 'Jl. Wayu, Tritih, Cilacap');
+            $storePhone = trim((string) ($settings['receipt_phone'] ?? ''))
+                ?: (trim((string) ($settings['admin_wa'] ?? '')) ?: '0812-0000-0000');
+            $receiptFooter = trim((string) ($settings['receipt_footer_note'] ?? ''))
+                ?: 'Terimakasih telah memilih toya';
 
             $notaData = [
                 'order_id' => $order->id,
@@ -545,7 +549,7 @@ class AdminKasirController extends Controller
                 'remaining_receivable' => (int) $order->remainingReceivable(),
                 'depot_address' => $depotAddress,
                 'store_phone' => $storePhone,
-                'footer_text' => 'Terimakasih telah memilih toya',
+                'footer_text' => $receiptFooter,
                 'print_url' => route('admin.orders.print-invoice', ['order' => $order->id, 'format' => 'thermal58', 'autoprint' => '1']),
                 'print_url_58' => route('admin.orders.print-invoice', ['order' => $order->id, 'format' => 'thermal58', 'autoprint' => '1']),
                 'print_url_80' => route('admin.orders.print-invoice', ['order' => $order->id, 'format' => 'thermal80', 'autoprint' => '1']),

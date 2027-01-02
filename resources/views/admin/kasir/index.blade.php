@@ -970,10 +970,19 @@
         {{-- Kertas Struk Thermal Sesuai Mockup Referensi Pengguna --}}
         <div class="kasir-thermal-paper" id="kasirThermalPaper" style="font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12.5px;color:#1e293b;letter-spacing:-0.01em;line-height:1.45;background:#ffffff;padding:20px 18px;border-radius:10px;border:1px solid #e2e8f0;box-shadow:0 4px 14px rgba(0,0,0,0.05);">
             {{-- Header Struk --}}
+            @php
+                $kasirSettings = \App\Models\Setting::getAllMerged();
+                $kasirReceiptAddress = trim((string) ($kasirSettings['receipt_address'] ?? ''))
+                    ?: (trim((string) ($kasirSettings['depot_address'] ?? '')) ?: 'Jl. Wayu, Tritih, Cilacap');
+                $kasirReceiptPhone = trim((string) ($kasirSettings['receipt_phone'] ?? ''))
+                    ?: (trim((string) ($kasirSettings['admin_wa'] ?? '')) ?: '0812-0000-0000');
+                $kasirReceiptFooter = trim((string) ($kasirSettings['receipt_footer_note'] ?? ''))
+                    ?: 'Terimakasih telah memilih toya';
+            @endphp
             <div style="text-align:center;margin-bottom:6px;">
-                <img src="{{ asset(\App\Models\Setting::getValue('app_logo', 'images/logo-toya-transparan.png')) }}" alt="TOYA+ Mata Air Pegunungan" style="max-height:46px;width:auto;margin:0 auto 4px;display:block;">
-                <div style="font-size:11.5px;color:#475569;margin-top:2px;" id="stkReceiptAddress">Jl. Wayu, Tritih, Cilacap</div>
-                <div style="font-size:11.5px;color:#64748b;" id="stkReceiptPhone">0812-0000-0000</div>
+                <img src="{{ asset($kasirSettings['app_logo'] ?? 'images/logo-toya-transparan.png') }}" alt="TOYA+ Mata Air Pegunungan" style="max-height:46px;width:auto;margin:0 auto 10px;display:block;">
+                <div style="font-size:11.5px;color:#475569;margin-top:2px;" id="stkReceiptAddress">{{ $kasirReceiptAddress }}</div>
+                <div style="font-size:11.5px;color:#64748b;" id="stkReceiptPhone">{{ $kasirReceiptPhone }}</div>
             </div>
 
             <div class="kasir-thermal-divider" style="border-top:1px dashed #cbd5e1;margin:10px 0;"></div>
@@ -1056,9 +1065,9 @@
 
             <div class="kasir-thermal-divider" style="border-top:1px dashed #cbd5e1;margin:10px 0;"></div>
 
-            {{-- Footer Teks Sesuai Gambar --}}
-            <div style="text-align:center;font-size:11.5px;color:#475569;padding-top:4px;">
-                Terimakasih telah memilih toya
+            {{-- Footer Teks Sesuai Pengaturan Struk --}}
+            <div id="stkReceiptFooter" style="text-align:center;font-size:11.5px;color:#475569;padding-top:4px;">
+                {{ $kasirReceiptFooter }}
             </div>
         </div>
 
@@ -1601,10 +1610,13 @@
         document.getElementById('notaModalHeading').textContent = 'Nota ' + ordNum;
 
         if (document.getElementById('stkReceiptAddress')) {
-            document.getElementById('stkReceiptAddress').textContent = data.depot_address || 'Jl. Wayu, Tritih, Cilacap';
+            document.getElementById('stkReceiptAddress').textContent = data.depot_address || @json($kasirReceiptAddress);
         }
         if (document.getElementById('stkReceiptPhone')) {
-            document.getElementById('stkReceiptPhone').textContent = data.store_phone || '0812-0000-0000';
+            document.getElementById('stkReceiptPhone').textContent = data.store_phone || @json($kasirReceiptPhone);
+        }
+        if (document.getElementById('stkReceiptFooter')) {
+            document.getElementById('stkReceiptFooter').textContent = data.footer_text || @json($kasirReceiptFooter);
         }
         if (document.getElementById('stkReceiptQueue')) {
             document.getElementById('stkReceiptQueue').textContent = data.queue_no || '1';

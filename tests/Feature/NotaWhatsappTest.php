@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Order;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -236,5 +237,64 @@ class NotaWhatsappTest extends TestCase
         ]);
         $updateRes->assertSessionHas('success');
         $this->assertSame('Eko', $order->fresh()->courier_name);
+    }
+
+    public function test_receipt_phone_address_and_footer_settings_apply_to_nota_and_print_invoice_and_canvas_centers_header(): void
+    {
+        $owner = User::factory()->create([
+            'role' => 'admin',
+            'is_active' => true,
+        ]);
+
+        Setting::setValue('receipt_address', 'Jl. Wayu No. 99, Tritih');
+        Setting::setValue('receipt_phone', '088229592555');
+        Setting::setValue('receipt_footer_note', 'Terima kasih atas pesanan Anda! Air murni, higienis & segar.');
+
+        $order = Order::create([
+            'order_number' => 'TY-20270102-DHTHOD',
+            'customer_name' => 'GSC Pusat',
+            'customer_phone' => '081234567890',
+            'product_type' => 'isi_ulang',
+            'qty_isi_ulang' => 2,
+            'qty_galon_baru' => 0,
+            'quantity' => 2,
+            'unit_price' => 7000,
+            'shipping_cost' => 0,
+            'total' => 14000,
+            'delivery_method' => 'diantar',
+            'courier_name' => 'Eko',
+            'payment_method' => 'tunai',
+            'status' => 'selesai',
+            'payment_status' => 'lunas',
+        ]);
+
+        // 1. Halaman Daftar Pesanan (Modal & Canvas Share WA)
+        $indexRes = $this->actingAs($owner)->get(route('admin.orders.index'));
+        $indexRes->assertOk();
+        $indexRes->assertSee('id="notaReceiptPhone">088229592555<', false);
+        $indexRes->assertSee('id="notaReceiptAddress">Jl. Wayu No. 99, Tritih<', false);
+        $indexRes->assertSee('Terima kasih atas pesanan Anda! Air murni, higienis &amp; segar.', false);
+        $indexRes->assertSee('ctx.textAlign = \'center\';', false);
+
+        // 2. Halaman Detail Pesanan (Modal & Canvas Share WA)
+        $showRes = $this->actingAs($owner)->get(route('admin.orders.show', $order));
+        $showRes->assertOk();
+        $showRes->assertSee('id="notaReceiptPhone">088229592555<', false);
+        $showRes->assertSee('id="notaReceiptAddress">Jl. Wayu No. 99, Tritih<', false);
+        $showRes->assertSee('Terima kasih atas pesanan Anda! Air murni, higienis &amp; segar.', false);
+        $showRes->assertSee('ctx.textAlign = \'center\';', false);
+
+        // 3. Halaman Cetak Nota Thermal & A5
+        $printRes = $this->actingAs($owner)->get(route('admin.orders.print-invoice', ['order' => $order, 'format' => 'thermal58']));
+        $printRes->assertOk();
+        $printRes->assertSee('088229592555');
+        $printRes->assertSee('Jl. Wayu No. 99, Tritih');
+        $printRes->assertSee('Terima kasih atas pesanan Anda! Air murni, higienis &amp; segar.', false);
+
+        // 4. Kasir POS Nota
+        $kasirRes = $this->actingAs($owner)->get(route('admin.kasir.index'));
+        $kasirRes->assertOk();
+        $kasirRes->assertSee('088229592555');
+        $kasirRes->assertSee('Jl. Wayu No. 99, Tritih');
     }
 }

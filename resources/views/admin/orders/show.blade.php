@@ -344,8 +344,14 @@
         $queueNo = 1;
     }
 
-    $depotAddress = 'Jl. Wayu, Tritih, Cilacap';
-    $storePhone = $settings['store_phone'] ?? $settings['admin_wa'] ?? '0812-0000-0000';
+    $notaSettings = \App\Models\Setting::getAllMerged();
+    $depotAddress = trim((string) ($notaSettings['receipt_address'] ?? ''))
+        ?: (trim((string) ($notaSettings['depot_address'] ?? '')) ?: 'Jl. Wayu, Tritih, Cilacap');
+    $storePhone = trim((string) ($notaSettings['receipt_phone'] ?? ''))
+        ?: (trim((string) ($notaSettings['store_phone'] ?? '')) ?: (trim((string) ($notaSettings['admin_wa'] ?? '')) ?: '0812-0000-0000'));
+    $receiptFooterText = trim((string) ($notaSettings['receipt_footer_note'] ?? ''))
+        ?: 'Terimakasih telah memilih toya';
+    $notaLogoPath = $notaSettings['app_logo'] ?? 'images/logo-toya-transparan.png';
 
     $payLabel = match(strtolower((string)$order->payment_method)) {
         'cod', 'tunai' => 'Cash',
@@ -392,7 +398,7 @@
         'remaining_receivable' => (int) $order->remainingReceivable(),
         'depot_address' => $depotAddress,
         'store_phone' => $storePhone,
-        'footer_text' => 'Terimakasih telah memilih toya',
+        'footer_text' => $receiptFooterText,
         'payment_status' => $order->payment_status,
         'print_url' => route('admin.orders.print-invoice', ['order' => $order, 'format' => 'thermal58']),
         'wa_url' => $order->whatsappNotaUrl($notaPetugas),
@@ -856,7 +862,7 @@
         <div class="nota-receipt-card" id="notaThermalPaper" style="font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12.5px;color:#1e293b;letter-spacing:-0.01em;line-height:1.45;background:#ffffff;padding:20px 18px;border-radius:10px;border:1px solid #e2e8f0;box-shadow:0 4px 14px rgba(0,0,0,0.05);">
             {{-- Header Struk --}}
             <div style="text-align:center;margin-bottom:6px;">
-                <img id="notaThermalLogoImg" src="{{ asset('images/logo-toya-transparan.png') }}" alt="TOYA+ Mata Air Pegunungan" style="max-height:46px;width:auto;margin:0 auto 4px;display:block;">
+                <img id="notaThermalLogoImg" src="{{ asset($notaLogoPath) }}" alt="TOYA+ Mata Air Pegunungan" style="max-height:46px;width:auto;margin:0 auto 10px;display:block;">
                 <div style="font-size:11.5px;color:#475569;margin-top:2px;" id="notaReceiptAddress">{{ $notaData['depot_address'] }}</div>
                 <div style="font-size:11.5px;color:#64748b;" id="notaReceiptPhone">{{ $notaData['store_phone'] }}</div>
             </div>
@@ -950,9 +956,9 @@
 
             <div class="nota-receipt-divider" style="border-top:1px dashed #cbd5e1;margin:10px 0;"></div>
 
-            {{-- Footer Teks Sesuai Gambar --}}
-            <div style="text-align:center;font-size:12px;color:#1e293b;padding-top:4px;">
-                Terimakasih telah memilih toya
+            {{-- Footer Teks Sesuai Pengaturan Struk --}}
+            <div id="notaReceiptFooter" style="text-align:center;font-size:12px;color:#1e293b;padding-top:4px;">
+                {{ $notaData['footer_text'] }}
             </div>
         </div>
 
@@ -1010,6 +1016,25 @@
         card.style.display = card.style.display === 'none' ? 'block' : 'none';
     }
 
+    function wrapNotaCanvasLines(ctx, text, maxWidth) {
+        const clean = String(text || '').trim();
+        if (!clean) return [];
+        const words = clean.split(/\s+/);
+        const lines = [];
+        let current = '';
+        words.forEach((w) => {
+            const candidate = current ? (current + ' ' + w) : w;
+            if (ctx.measureText(candidate).width > maxWidth && current) {
+                lines.push(current);
+                current = w;
+            } else {
+                current = candidate;
+            }
+        });
+        if (current) lines.push(current);
+        return lines;
+    }
+
     function generateNotaCanvas(data) {
         const scale = 2; // High-DPI 2x scale
         const width = 360;
@@ -1019,20 +1044,27 @@
         const hasShipping = Number(data.shipping_cost || 0) > 0;
         const hasPiutang = Number(data.remaining_receivable || 0) > 0;
         const isDiantar = data.delivery_method === 'diantar' || (data.delivery_method_label && data.delivery_method_label.toLowerCase().includes('antar'));
+        const footerRaw = data.footer_text || 'Terimakasih telah memilih toya';
 
-        let height = 445 + (itemCount * 40) + (isDiantar ? 24 : 0) + (hasShipping ? 18 : 0) + (hasPiutang ? 20 : 0);
+        const measureCanvas = document.createElement('canvas');
+        const measureCtx = measureCanvas.getContext('2d');
+        measureCtx.font = '400 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif';
+        const footerLines = wrapNotaCanvasLines(measureCtx, footerRaw, width - padX * 2);
+
+        let height = 462 + (itemCount * 40) + (isDiantar ? 24 : 0) + (hasShipping ? 18 : 0) + (hasPiutang ? 20 : 0) + (Math.max(1, footerLines.length) - 1) * 16;
 
         const canvas = document.createElement('canvas');
         canvas.width = width * scale;
         canvas.height = height * scale;
         const ctx = canvas.getContext('2d');
         ctx.scale(scale, scale);
+        ctx.textBaseline = 'alphabetic';
 
         // Background Putih Bersih
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, width, height);
 
-        let curY = 28;
+        let curY = 26;
 
         function drawDashedLine(y) {
             ctx.save();
@@ -1052,7 +1084,7 @@
             const logoW = 92;
             const logoH = Math.round((logoImg.naturalHeight / logoImg.naturalWidth) * logoW);
             ctx.drawImage(logoImg, (width - logoW) / 2, curY, logoW, logoH);
-            curY += logoH + 6;
+            curY += logoH + 16;
         } else {
             ctx.fillStyle = '#0077cc';
             ctx.font = '700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif';
@@ -1066,7 +1098,8 @@
             curY += 16;
         }
 
-        // Alamat & No Telp
+        // Alamat & No Telp (Selalu center di tengah struk)
+        ctx.textAlign = 'center';
         ctx.fillStyle = '#475569';
         ctx.font = '400 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif';
         ctx.fillText(data.depot_address || 'Jl. Wayu, Tritih, Cilacap', width / 2, curY);
@@ -1236,9 +1269,10 @@
         ctx.textAlign = 'center';
         ctx.font = '400 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif';
         ctx.fillStyle = '#475569';
-        ctx.fillText('Terimakasih telah memilih toya', width / 2, curY);
-
-        return canvas;
+        footerLines.forEach((fLine) => {
+            ctx.fillText(fLine, width / 2, curY);
+            curY += 15;
+        });
 
         return canvas;
     }

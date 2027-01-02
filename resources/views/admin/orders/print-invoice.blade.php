@@ -286,8 +286,13 @@
             : (int) $order->effectivePaidAmount();
         $kembali = max(0, $effectivePaid - (int) $order->total);
 
-        $depotAddress = $settings['depot_address'] ?? 'Jl. Wayu, Tritih, Cilacap';
-        $storePhone = $settings['store_phone'] ?? $settings['admin_wa'] ?? '0812-0000-0000';
+        $depotAddress = trim((string) ($settings['receipt_address'] ?? ''))
+            ?: (trim((string) ($settings['depot_address'] ?? '')) ?: 'Jl. Wayu, Tritih, Cilacap');
+        $storePhone = trim((string) ($settings['receipt_phone'] ?? ''))
+            ?: (trim((string) ($settings['store_phone'] ?? '')) ?: (trim((string) ($settings['admin_wa'] ?? '')) ?: '0812-0000-0000'));
+        $receiptFooter = trim((string) ($settings['receipt_footer_note'] ?? ''))
+            ?: 'Terima kasih telah memilih TOYA+';
+        $receiptLogo = $settings['app_logo'] ?? 'images/logo-toya-transparan.png';
     @endphp
 
     {{-- Toolbar Navigasi & Aksi (Tidak Ikut Dicetak) --}}
@@ -345,7 +350,7 @@
         {{-- ================= FORMAT STRUK KASIR THERMAL (58 MM / 80 MM) ================= --}}
         <div class="sheet-thermal {{ $activeFormat === 'thermal80' ? 'sheet-thermal-80' : 'sheet-thermal-58' }}">
             <div class="thermal-center" style="margin-bottom:6px;">
-                <img src="{{ asset('images/logo-toya-transparan.png') }}" alt="TOYA+ Mata Air Pegunungan" style="max-height:44px;width:auto;margin:0 auto 4px;display:block;">
+                <img src="{{ asset($receiptLogo) }}" alt="TOYA+ Mata Air Pegunungan" style="max-height:44px;width:auto;margin:0 auto 10px;display:block;">
                 <div style="font-size:11px;color:#475569;margin-top:2px;">{{ $depotAddress }}</div>
                 <div style="font-size:11px;color:#64748b;">{{ $storePhone }}</div>
             </div>
@@ -464,8 +469,7 @@
             <div class="thermal-divider"></div>
 
             <div class="thermal-center" style="font-size:11.5px;color:#1e293b;padding-top:4px;">
-                Terima kasih telah memilih TOYA+<br>
-                <span style="font-size:10px;color:#64748b;">Air Minum Segar & Higienis</span>
+                {{ $receiptFooter }}
             </div>
         </div>
 
@@ -474,9 +478,9 @@
         <div class="sheet-a5">
             <div class="header-a5">
                 <div>
-                    <img src="{{ asset('images/logo-toya-transparan.png') }}" alt="TOYA+ Mata Air Pegunungan" style="max-height:44px;width:auto;margin-bottom:6px;display:block;">
+                    <img src="{{ asset($receiptLogo) }}" alt="TOYA+ Mata Air Pegunungan" style="max-height:44px;width:auto;margin-bottom:6px;display:block;">
                     <div>Alamat Depot: {{ $depotAddress }}</div>
-                    <div>WhatsApp Admin: {{ $settings['admin_wa'] ?? '-' }}</div>
+                    <div>No. Telp / WA: {{ $storePhone }}</div>
                 </div>
                 <div class="doc-title-a5">
                     NOTA PENJUALAN GALON<br>
