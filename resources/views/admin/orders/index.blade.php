@@ -2153,12 +2153,9 @@
                 <tbody>
                     @php
                         $notaSettings = \App\Models\Setting::getAllMerged();
-                        $notaDepotAddress = trim((string) ($notaSettings['receipt_address'] ?? ''))
-                            ?: (trim((string) ($notaSettings['depot_address'] ?? '')) ?: 'Jl. Wayu, Tritih, Cilacap');
-                        $notaStorePhone = trim((string) ($notaSettings['receipt_phone'] ?? ''))
-                            ?: (trim((string) ($notaSettings['store_phone'] ?? '')) ?: (trim((string) ($notaSettings['admin_wa'] ?? '')) ?: '0812-0000-0000'));
-                        $notaFooterText = trim((string) ($notaSettings['receipt_footer_note'] ?? ''))
-                            ?: 'Terimakasih telah memilih toya';
+                        $notaDepotAddress = \App\Models\Setting::receiptAddress();
+                        $notaStorePhone = \App\Models\Setting::receiptPhone();
+                        $notaFooterText = \App\Models\Setting::receiptFooterNote();
                         $notaLogoPath = $notaSettings['app_logo'] ?? 'images/logo-toya-transparan.png';
                     @endphp
                     @foreach($orders as $order)

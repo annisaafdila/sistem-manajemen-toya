@@ -286,12 +286,9 @@
             : (int) $order->effectivePaidAmount();
         $kembali = max(0, $effectivePaid - (int) $order->total);
 
-        $depotAddress = trim((string) ($settings['receipt_address'] ?? ''))
-            ?: (trim((string) ($settings['depot_address'] ?? '')) ?: 'Jl. Wayu, Tritih, Cilacap');
-        $storePhone = trim((string) ($settings['receipt_phone'] ?? ''))
-            ?: (trim((string) ($settings['store_phone'] ?? '')) ?: (trim((string) ($settings['admin_wa'] ?? '')) ?: '0812-0000-0000'));
-        $receiptFooter = trim((string) ($settings['receipt_footer_note'] ?? ''))
-            ?: 'Terima kasih telah memilih TOYA+';
+        $depotAddress = \App\Models\Setting::receiptAddress();
+        $storePhone = \App\Models\Setting::receiptPhone();
+        $receiptFooter = \App\Models\Setting::receiptFooterNote('Terima kasih telah memilih TOYA+');
         $receiptLogo = $settings['app_logo'] ?? 'images/logo-toya-transparan.png';
     @endphp
 

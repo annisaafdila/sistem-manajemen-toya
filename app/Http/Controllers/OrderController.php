@@ -571,8 +571,8 @@ class OrderController extends Controller
             'whatsappMessage' => $order->whatsappMessage(),
             'bankInfo' => Order::bankInfo(),
             'qrisImage' => Order::qrisImagePath(),
-            'depotAddress' => Setting::getValue('depot_address', 'Jl. Wayu, Tritih, Cilacap'),
-            'storePhone' => Setting::getValue('store_phone', Setting::getValue('admin_wa', '0812-0000-0000')),
+            'depotAddress' => Setting::receiptAddress(),
+            'storePhone' => Setting::receiptPhone(),
         ]);
     }
 

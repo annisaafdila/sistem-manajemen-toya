@@ -972,12 +972,9 @@
             {{-- Header Struk --}}
             @php
                 $kasirSettings = \App\Models\Setting::getAllMerged();
-                $kasirReceiptAddress = trim((string) ($kasirSettings['receipt_address'] ?? ''))
-                    ?: (trim((string) ($kasirSettings['depot_address'] ?? '')) ?: 'Jl. Wayu, Tritih, Cilacap');
-                $kasirReceiptPhone = trim((string) ($kasirSettings['receipt_phone'] ?? ''))
-                    ?: (trim((string) ($kasirSettings['admin_wa'] ?? '')) ?: '0812-0000-0000');
-                $kasirReceiptFooter = trim((string) ($kasirSettings['receipt_footer_note'] ?? ''))
-                    ?: 'Terimakasih telah memilih toya';
+                $kasirReceiptAddress = \App\Models\Setting::receiptAddress();
+                $kasirReceiptPhone = \App\Models\Setting::receiptPhone();
+                $kasirReceiptFooter = \App\Models\Setting::receiptFooterNote();
             @endphp
             <div style="text-align:center;margin-bottom:6px;">
                 <img src="{{ asset($kasirSettings['app_logo'] ?? 'images/logo-toya-transparan.png') }}" alt="TOYA+ Mata Air Pegunungan" style="max-height:46px;width:auto;margin:0 auto 10px;display:block;">

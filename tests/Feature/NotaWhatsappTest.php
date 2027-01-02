@@ -296,5 +296,10 @@ class NotaWhatsappTest extends TestCase
         $kasirRes->assertOk();
         $kasirRes->assertSee('088229592555');
         $kasirRes->assertSee('Jl. Wayu No. 99, Tritih');
+
+        // 5. Jika receipt_phone masih bawaan dummy 0812-0000-0000 namun admin_wa sudah diisi admin, nota otomatis memakai admin_wa
+        Setting::setValue('receipt_phone', '0812-0000-0000');
+        Setting::setValue('admin_wa', '6288229592555');
+        $this->assertSame('088229592555', Setting::receiptPhone());
     }
 }

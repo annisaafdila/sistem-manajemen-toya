@@ -121,6 +121,66 @@ class Setting extends Model
     }
 
     /**
+     * Mengambil alamat depot untuk tampilan nota & struk.
+     */
+    public static function receiptAddress(): string
+    {
+        $settings = self::getAllMerged();
+        $receiptAddr = trim((string) ($settings['receipt_address'] ?? ''));
+        if ($receiptAddr !== '' && $receiptAddr !== 'Jl. Wayu, Tritih, Cilacap') {
+            return $receiptAddr;
+        }
+
+        $depotAddr = trim((string) ($settings['depot_address'] ?? ''));
+        if ($depotAddr !== '') {
+            return $depotAddr;
+        }
+
+        return $receiptAddr !== '' ? $receiptAddr : 'Jl. Wayu, Tritih, Cilacap';
+    }
+
+    /**
+     * Mengambil nomor telepon resmi untuk tampilan nota & struk.
+     * Jika No. Telp Struk masih berisi bawaan dummy (0812-0000-0000),
+     * otomatis gunakan Nomor WhatsApp Admin bila sudah diisi.
+     */
+    public static function receiptPhone(): string
+    {
+        $settings = self::getAllMerged();
+        $receiptPhone = trim((string) ($settings['receipt_phone'] ?? ''));
+        if ($receiptPhone !== '' && $receiptPhone !== '0812-0000-0000') {
+            return $receiptPhone;
+        }
+
+        $storePhone = trim((string) ($settings['store_phone'] ?? ''));
+        if ($storePhone !== '' && $storePhone !== '0812-0000-0000') {
+            return $storePhone;
+        }
+
+        $adminWa = trim((string) ($settings['admin_wa'] ?? ''));
+        if ($adminWa !== '' && $adminWa !== '6281234567890' && $adminWa !== '0812-0000-0000') {
+            if (preg_match('/^62(\d{7,})$/', $adminWa, $m)) {
+                return '0'.$m[1];
+            }
+
+            return $adminWa;
+        }
+
+        return $receiptPhone !== '' ? $receiptPhone : '0812-0000-0000';
+    }
+
+    /**
+     * Mengambil pesan kaki / ucapan terima kasih untuk nota & struk.
+     */
+    public static function receiptFooterNote(string $fallback = 'Terimakasih telah memilih toya'): string
+    {
+        $settings = self::getAllMerged();
+        $note = trim((string) ($settings['receipt_footer_note'] ?? ''));
+
+        return $note !== '' ? $note : $fallback;
+    }
+
+    /**
      * Daftar pertanyaan FAQ bawaan halaman depan TOYA+.
      *
      * @return array<int, array{question: string, answer: string}>

@@ -498,13 +498,9 @@ class AdminKasirController extends Controller
                 $queueNo = 1;
             }
 
-            $settings = Setting::getAllMerged();
-            $depotAddress = trim((string) ($settings['receipt_address'] ?? ''))
-                ?: (trim((string) ($settings['depot_address'] ?? '')) ?: 'Jl. Wayu, Tritih, Cilacap');
-            $storePhone = trim((string) ($settings['receipt_phone'] ?? ''))
-                ?: (trim((string) ($settings['admin_wa'] ?? '')) ?: '0812-0000-0000');
-            $receiptFooter = trim((string) ($settings['receipt_footer_note'] ?? ''))
-                ?: 'Terimakasih telah memilih toya';
+            $depotAddress = Setting::receiptAddress();
+            $storePhone = Setting::receiptPhone();
+            $receiptFooter = Setting::receiptFooterNote();
 
             $notaData = [
                 'order_id' => $order->id,

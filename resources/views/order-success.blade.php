@@ -661,7 +661,7 @@
                 const logoW = 100;
                 const logoH = Math.round((logoImg.naturalHeight / logoImg.naturalWidth) * logoW);
                 ctx.drawImage(logoImg, (width - logoW) / 2, curY, logoW, logoH);
-                curY += logoH + 6;
+                curY += logoH + 16;
             } else {
                 ctx.fillStyle = '#087bd0';
                 ctx.font = '800 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif';
